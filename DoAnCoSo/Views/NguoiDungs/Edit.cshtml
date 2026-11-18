@@ -1,54 +1,82 @@
 ﻿@model DoAnCoSo.Models.NguoiDung
 
 @{
-    ViewData["Title"] = "Sửa người dùng";
+    ViewData["Title"] = "Chỉnh sửa người dùng";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
 }
 
-<h2>Sửa người dùng</h2>
+<div class="d-flex flex-column gap-3.5" style="max-width: 900px; margin: 0 auto;">
 
-<form asp-action="Edit" method="post">
-    <input type="hidden" asp-for="MaNguoiDung" />
-
-    <div class="mb-3">
-        <label asp-for="MaTaiKhoan" class="form-label">Tài khoản</label>
-        <select asp-for="MaTaiKhoan" asp-items="ViewBag.MaTaiKhoan" class="form-control"></select>
+    <!-- TOP HEADER & BACK BUTTON -->
+    <div class="d-flex align-items-center justify-content-between gap-2.5">
+        <div>
+            <h2 class="font-display fw-bold mb-1" style="font-size: 20px;">Sửa Hồ Sơ Người Dùng #@Model.MaNguoiDung</h2>
+            <p class="text-muted mb-0" style="font-size: 12px;">Cập nhật thông tin cá nhân, liên kết tài khoản và số đo khách hàng</p>
+        </div>
+        <a asp-action="Index" class="v22-btn-secondary py-2 px-3">
+            <i class="bi bi-arrow-left me-1"></i> Quay lại danh sách
+        </a>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="HoTen" class="form-label">Họ tên</label>
-        <input asp-for="HoTen" class="form-control" />
+    <!-- MAIN FORM CARD -->
+    <div class="v22-card bento-card p-4">
+        <form asp-action="Edit" method="post">
+            @Html.AntiForgeryToken()
+            <input type="hidden" asp-for="MaNguoiDung" />
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label asp-for="MaTaiKhoan" class="font-mono text-muted text-uppercase mb-1" style="font-size: 11px; font-weight: 600;">Tài khoản liên kết</label>
+                    <select asp-for="MaTaiKhoan" asp-items="ViewBag.MaTaiKhoan" class="v22-input w-100"></select>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="HoTen" class="font-mono text-muted text-uppercase mb-1" style="font-size: 11px; font-weight: 600;">Họ và tên <span class="text-danger">*</span></label>
+                    <input asp-for="HoTen" class="v22-input w-100" placeholder="Ví dụ: Trần Thị Mai" required />
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="GioiTinh" class="font-mono text-muted text-uppercase mb-1" style="font-size: 11px; font-weight: 600;">Giới tính</label>
+                    <select asp-for="GioiTinh" class="v22-input w-100">
+                        <option value="Nam">Nam</option>
+                        <option value="Nữ">Nữ</option>
+                        <option value="Khác">Khác</option>
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label asp-for="NgaySinh" class="font-mono text-muted text-uppercase mb-1" style="font-size: 11px; font-weight: 600;">Ngày sinh</label>
+                    <input asp-for="NgaySinh" type="date" class="v22-input w-100" />
+                </div>
+
+                <div class="col-md-12">
+                    <label asp-for="DiaChi" class="font-mono text-muted text-uppercase mb-1" style="font-size: 11px; font-weight: 600;">Địa chỉ giao hàng</label>
+                    <input asp-for="DiaChi" class="v22-input w-100" placeholder="Ví dụ: 123 Nguyễn Huệ, Quận 1, TP.HCM" />
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="ChieuCao" class="font-mono text-muted text-uppercase mb-1" style="font-size: 11px; font-weight: 600;">Chiều cao (cm)</label>
+                    <input asp-for="ChieuCao" type="number" step="0.1" class="v22-input w-100" placeholder="170" />
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="CanNang" class="font-mono text-muted text-uppercase mb-1" style="font-size: 11px; font-weight: 600;">Cân nặng (kg)</label>
+                    <input asp-for="CanNang" type="number" step="0.1" class="v22-input w-100" placeholder="62" />
+                </div>
+
+                <div class="col-md-4">
+                    <label asp-for="AnhDaiDien" class="font-mono text-muted text-uppercase mb-1" style="font-size: 11px; font-weight: 600;">URL ảnh đại diện</label>
+                    <input asp-for="AnhDaiDien" class="v22-input w-100" placeholder="https://..." />
+                </div>
+            </div>
+
+            <div class="d-flex align-items-center justify-content-end gap-2.5 mt-4 pt-3 border-top">
+                <a asp-action="Index" class="v22-btn-secondary py-2 px-3">Hủy bỏ</a>
+                <button type="submit" class="v22-btn-primary py-2 px-4" style="border-radius: 9999px;">
+                    <i class="bi bi-save2 me-1"></i> Lưu Thay Đổi
+                </button>
+            </div>
+        </form>
     </div>
 
-    <div class="mb-3">
-        <label asp-for="GioiTinh" class="form-label">Giới tính</label>
-        <input asp-for="GioiTinh" class="form-control" />
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="NgaySinh" class="form-label">Ngày sinh</label>
-        <input asp-for="NgaySinh" type="date" class="form-control" />
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="DiaChi" class="form-label">Địa chỉ</label>
-        <input asp-for="DiaChi" class="form-control" />
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="ChieuCao" class="form-label">Chiều cao</label>
-        <input asp-for="ChieuCao" class="form-control" />
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="CanNang" class="form-label">Cân nặng</label>
-        <input asp-for="CanNang" class="form-control" />
-    </div>
-
-    <div class="mb-3">
-        <label asp-for="AnhDaiDien" class="form-label">Ảnh đại diện</label>
-        <input asp-for="AnhDaiDien" class="form-control" />
-    </div>
-
-    <button type="submit" class="btn btn-primary">Cập nhật</button>
-    <a asp-action="Index" class="btn btn-secondary">Quay lại</a>
-</form>
+</div>

@@ -13,8 +13,13 @@ builder.Services.AddControllersWithViews();
 
 // 2. Cấu hình và kết nối cơ sở dữ liệu SQL Server thông qua Entity Framework Core (EF Core)
 // Sử dụng Connection String "DefaultConnection" được cấu hình trong file appsettings.json
+var defaultConn = builder.Configuration.GetConnectionString("DefaultConnection") ?? string.Empty;
+if (!string.IsNullOrWhiteSpace(defaultConn) && !defaultConn.Contains("TrustServerCertificate", StringComparison.OrdinalIgnoreCase))
+{
+    defaultConn = defaultConn.TrimEnd(';') + ";TrustServerCertificate=True;";
+}
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    options.UseSqlServer(defaultConn));
 
 // 3. Cấu hình Session (Phiên làm việc)
 // Sử dụng để lưu trữ trạng thái người dùng tạm thời giữa các request (ví dụ: thông tin giỏ hàng, thông tin đăng nhập)
@@ -28,6 +33,7 @@ builder.Services.AddSession(options =>
 // 4. Đăng ký HttpContextAccessor
 // Cho phép truy cập vào HttpContext (Session, Request, Response, User...) từ các lớp/dịch vụ bên ngoài Controller nếu cần
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddHttpClient();
 
 // 5. Đăng ký HttpClient và GeminiService với Timeout 5 phút
 builder.Services.AddHttpClient<DoAnCoSo.Services.GeminiService>(client => 

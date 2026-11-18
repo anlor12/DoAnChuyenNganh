@@ -597,6 +597,7 @@ namespace DoAnCoSo.Data
                 new CauHinhHeThong { Key = "ShippingFee", Value = "30000", Description = "Phí giao hàng mặc định (VNĐ)" },
                 new CauHinhHeThong { Key = "FreeShippingThreshold", Value = "500000", Description = "Mức đơn hàng tối thiểu để được miễn phí ship (VNĐ)" },
                 new CauHinhHeThong { Key = "Gemini_API_Key", Value = "", Description = "Khóa API Google Gemini" },
+                new CauHinhHeThong { Key = "Google_ClientId", Value = "868843920368-i33dijkkat3t0a0c5qqv2cjfk1gd3rpl.apps.googleusercontent.com", Description = "Google OAuth 2.0 Client ID" },
 
                 // Cấu hình nội dung trang Giới thiệu (About Us)
                 new CauHinhHeThong { Key = "About_Hero_Eyebrow", Value = "Fashion Store — Câu chuyện của chúng tôi", Description = "Tiêu đề phụ trên banner giới thiệu" },
@@ -898,6 +899,43 @@ IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('TaiKhoans'
 
 IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('TaiKhoans') AND name = 'OAuthId')
     ALTER TABLE TaiKhoans ADD OAuthId NVARCHAR(100) NULL;
+
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('TaiKhoans') AND name = 'HoTen')
+    ALTER TABLE TaiKhoans ADD HoTen NVARCHAR(100) NOT NULL DEFAULT N'';
+
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('NguoiDungs') AND name = 'AnhDaiDien')
+    ALTER TABLE NguoiDungs ADD AnhDaiDien NVARCHAR(255) NULL;
+
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('SanPhams') AND name = 'KieuCoAo')
+    ALTER TABLE SanPhams ADD KieuCoAo NVARCHAR(50) NULL;
+
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('SanPhams') AND name = 'ChatLieu')
+    ALTER TABLE SanPhams ADD ChatLieu NVARCHAR(50) NULL;
+
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('SanPhams') AND name = 'FormDang')
+    ALTER TABLE SanPhams ADD FormDang NVARCHAR(50) NULL;
+
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('SanPhams') AND name = 'IsNoiBat')
+    ALTER TABLE SanPhams ADD IsNoiBat BIT NOT NULL DEFAULT 0;
+
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('SanPhams') AND name = 'IsBanChay')
+    ALTER TABLE SanPhams ADD IsBanChay BIT NOT NULL DEFAULT 0;
+
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('DanhGias') AND name = 'CamXucAi')
+    ALTER TABLE DanhGias ADD CamXucAi NVARCHAR(50) NULL;
+
+IF NOT EXISTS (SELECT * FROM sys.columns WHERE object_id = OBJECT_ID('DanhGias') AND name = 'TuKhoaAi')
+    ALTER TABLE DanhGias ADD TuKhoaAi NVARCHAR(200) NULL;
+
+IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'CauHinhHeThongs')
+BEGIN
+    CREATE TABLE CauHinhHeThongs (
+        Id INT IDENTITY(1,1) PRIMARY KEY,
+        [Key] NVARCHAR(100) NOT NULL,
+        [Value] NVARCHAR(MAX) NOT NULL,
+        [Description] NVARCHAR(255) NULL
+    );
+END
 
 -- Kiểm soát nội bộ: Bảng Nhật ký thao tác hệ thống (NhatKyHeThongs)
 IF NOT EXISTS (SELECT * FROM sys.tables WHERE name = 'NhatKyHeThongs')

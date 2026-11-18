@@ -127,6 +127,124 @@
             </div>
         </div>
 
+        <!-- 2-COLUMN BENTO: REAL GOOGLE & FACEBOOK OAUTH 2.0 INTEGRATION -->
+        <div class="row g-3.5">
+            <!-- GOOGLE OAUTH 2.0 -->
+            <div class="col-lg-6">
+                <div class="v22-card h-100 p-4 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="d-flex align-items-center gap-2.5">
+                                <div class="rounded-3 d-flex align-items-center justify-content-center text-white" style="width: 40px; height: 40px; background: #ffffff; border: 1px solid rgba(0,0,0,0.1); font-size: 18px;">
+                                    <svg width="22" height="22" viewBox="0 0 48 48">
+                                        <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+                                        <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+                                        <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.79l7.97-6.2z"/>
+                                        <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+                                    </svg>
+                                </div>
+                                <div>
+                                    <h3 class="font-display fw-bold mb-0" style="font-size: 15.5px;">Google OAuth 2.0 Thật Sự</h3>
+                                    <span class="font-mono text-muted" style="font-size: 10.5px;">Đăng Nhập Tài Khoản Google Thật 100%</span>
+                                </div>
+                            </div>
+                            <span class="font-mono badge rounded-pill @(string.IsNullOrEmpty(ViewBag.GoogleClientId) ? "bg-warning bg-opacity-25 text-dark" : "bg-success bg-opacity-10 text-success")" style="font-size: 10.5px;">
+                                @(string.IsNullOrEmpty(ViewBag.GoogleClientId) ? "Chưa điền Client ID" : "● Đã kích hoạt")
+                            </span>
+                        </div>
+
+                        <p class="text-muted mb-3" style="font-size: 12px; line-height: 1.55;">
+                            Cho phép khách hàng đăng nhập thật sự bằng tài khoản Gmail của họ qua Google Cloud OAuth 2.0 Web Client.
+                        </p>
+
+                        <div class="mb-2.5">
+                            <label for="googleClientId" class="font-mono text-muted text-uppercase mb-1 d-block" style="font-size: 10px;">Google Client ID (.apps.googleusercontent.com)</label>
+                            <input type="text" name="googleClientId" id="googleClientId" class="v22-input font-mono w-100"
+                                   value="@ViewBag.GoogleClientId" placeholder="ví dụ: 123456789-xxxx.apps.googleusercontent.com" style="font-size: 11.5px;" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="googleClientSecret" class="font-mono text-muted text-uppercase mb-1 d-block" style="font-size: 10px;">Google Client Secret</label>
+                            <div class="d-flex gap-1.5">
+                                <input type="password" name="googleClientSecret" id="googleClientSecret" class="v22-input font-mono flex-grow-1"
+                                       value="@ViewBag.GoogleClientSecret" placeholder="GOCSPX-..." style="font-size: 11.5px;" />
+                                <button type="button" class="v22-btn-outline px-2.5" onclick="toggleKeyVisibility('googleClientSecret')" title="Ẩn/Hiện">👁</button>
+                            </div>
+                        </div>
+
+                        <div class="p-2.5 rounded-3 bg-light border mb-2">
+                            <span class="font-mono text-muted d-block" style="font-size: 10.5px; font-weight: 600;">Authorized Redirect URI (Copy vào Google Console):</span>
+                            <div class="d-flex align-items-center justify-content-between mt-1">
+                                <code class="text-dark font-mono" style="font-size: 11px;">@ViewBag.GoogleRedirectUri</code>
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-0.5 px-2" style="font-size: 10.5px;" onclick="navigator.clipboard.writeText('@ViewBag.GoogleRedirectUri'); alert('Đã sao chép URI!');">Copy</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-2">
+                        <span class="text-muted font-mono" style="font-size: 11px;">
+                            Lấy thông tin tại: <a href="https://console.cloud.google.com/apis/credentials" target="_blank" class="text-decoration-underline text-dark fw-bold">Google Cloud Console</a>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FACEBOOK OAUTH -->
+            <div class="col-lg-6">
+                <div class="v22-card h-100 p-4 d-flex flex-column justify-content-between">
+                    <div>
+                        <div class="d-flex align-items-center justify-content-between mb-3">
+                            <div class="d-flex align-items-center gap-2.5">
+                                <div class="rounded-3 d-flex align-items-center justify-content-center text-white" style="width: 40px; height: 40px; background: #1877F2; font-size: 20px;">
+                                    <i class="bi bi-facebook"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-display fw-bold mb-0" style="font-size: 15.5px;">Facebook Login Thật Sự</h3>
+                                    <span class="font-mono text-muted" style="font-size: 10.5px;">Meta for Developers Graph API</span>
+                                </div>
+                            </div>
+                            <span class="font-mono badge rounded-pill @(string.IsNullOrEmpty(ViewBag.FacebookAppId) ? "bg-warning bg-opacity-25 text-dark" : "bg-success bg-opacity-10 text-success")" style="font-size: 10.5px;">
+                                @(string.IsNullOrEmpty(ViewBag.FacebookAppId) ? "Chưa điền App ID" : "● Đã kích hoạt")
+                            </span>
+                        </div>
+
+                        <p class="text-muted mb-3" style="font-size: 12px; line-height: 1.55;">
+                            Khách hàng có thể đăng nhập bằng tài khoản Facebook thật qua Meta Graph API với độ trễ thấp và bảo mật cao.
+                        </p>
+
+                        <div class="mb-2.5">
+                            <label for="facebookAppId" class="font-mono text-muted text-uppercase mb-1 d-block" style="font-size: 10px;">Facebook App ID</label>
+                            <input type="text" name="facebookAppId" id="facebookAppId" class="v22-input font-mono w-100"
+                                   value="@ViewBag.FacebookAppId" placeholder="ví dụ: 102938475610293" style="font-size: 11.5px;" />
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="facebookAppSecret" class="font-mono text-muted text-uppercase mb-1 d-block" style="font-size: 10px;">Facebook App Secret</label>
+                            <div class="d-flex gap-1.5">
+                                <input type="password" name="facebookAppSecret" id="facebookAppSecret" class="v22-input font-mono flex-grow-1"
+                                       value="@ViewBag.FacebookAppSecret" placeholder="App Secret..." style="font-size: 11.5px;" />
+                                <button type="button" class="v22-btn-outline px-2.5" onclick="toggleKeyVisibility('facebookAppSecret')" title="Ẩn/Hiện">👁</button>
+                            </div>
+                        </div>
+
+                        <div class="p-2.5 rounded-3 bg-light border mb-2">
+                            <span class="font-mono text-muted d-block" style="font-size: 10.5px; font-weight: 600;">Valid OAuth Redirect URI (Copy vào Meta Developer):</span>
+                            <div class="d-flex align-items-center justify-content-between mt-1">
+                                <code class="text-dark font-mono" style="font-size: 11px;">@ViewBag.FacebookRedirectUri</code>
+                                <button type="button" class="btn btn-sm btn-outline-secondary py-0.5 px-2" style="font-size: 10.5px;" onclick="navigator.clipboard.writeText('@ViewBag.FacebookRedirectUri'); alert('Đã sao chép URI!');">Copy</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-2">
+                        <span class="text-muted font-mono" style="font-size: 11px;">
+                            Tạo ứng dụng tại: <a href="https://developers.facebook.com/apps/" target="_blank" class="text-decoration-underline text-dark fw-bold">developers.facebook.com</a>
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <!-- CSKH & GENERAL STORE CONFIGURATION CARD -->
         <div class="v22-card p-4">
             <h3 class="font-display fw-bold mb-3" style="font-size: 15.5px;">Liên Hệ Tư Vấn Zalo &amp; Thông Tin CSKH</h3>

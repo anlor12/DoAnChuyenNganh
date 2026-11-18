@@ -12,23 +12,23 @@
     <!-- TOP SUB-NAVIGATION PILL TABS -->
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2.5">
         <div class="v22-pill-tabs">
+            <a asp-controller="TaiKhoans" asp-action="Index" class="v22-pill-tab">
+                🛡️ Tài khoản
+            </a>
+            <a asp-controller="NguoiDungs" asp-action="Index" class="v22-pill-tab">
+                👥 Quản lý người dùng
+            </a>
+            <a asp-controller="Vip" asp-action="Index" class="v22-pill-tab active">
+                👑 Chính sách VIP 11 Bậc
+            </a>
             <a asp-controller="KhuyenMais" asp-action="Index" class="v22-pill-tab">
                 🎟️ Khuyến mãi &amp; Quà tặng
             </a>
             <a asp-controller="Marketing" asp-action="AbandonedCarts" class="v22-pill-tab">
                 🛒 Giải cứu giỏ hàng
             </a>
-            <a asp-controller="Vip" asp-action="Index" class="v22-pill-tab active">
-                👑 Chính sách VIP 11 Bậc
-            </a>
-            <a asp-controller="Marketing" asp-action="LoyaltyProgram" class="v22-pill-tab">
-                🪙 Điểm thưởng &amp; Giới thiệu
-            </a>
-            <a asp-controller="NguoiDungs" asp-action="Index" class="v22-pill-tab">
-                👥 Hồ sơ khách hàng
-            </a>
             <a asp-controller="DanhGias" asp-action="Index" class="v22-pill-tab">
-                ⭐ Đánh giá &amp; Gemini AI
+                ⭐ Đánh giá AI
             </a>
         </div>
     </div>
@@ -42,14 +42,14 @@
         </div>
     }
 
-    <!-- HERO FOREST BANNER (MATCHING DEMO #mktSub-vip11) -->
+    <!-- HERO STUDIO BANNER (MATCHING DEMO #mktSub-vip11) -->
     <div class="v22-hero-forest p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
         <div>
-            <span class="font-mono text-uppercase" style="font-size: 11px; letter-spacing: 0.12em; color: #7DD3B6;">HỆ THỐNG THÀNH VIÊN TỰ ĐỘNG • 11 CẤP ĐỘ</span>
-            <h3 class="font-display fw-bold text-white mt-1 mb-1" style="font-size: 22px;">
-                Chính Sách <span class="font-serif-italic fw-normal" style="color: #7DD3B6;">Tích Hạng VIP &amp; Chiết Khấu Tự Động (5% – 15%)</span>
+            <span class="font-mono text-uppercase fw-bold" style="font-size: 11px; letter-spacing: 0.12em; color: var(--accent-secondary);">HỆ THỐNG THÀNH VIÊN TỰ ĐỘNG • 11 CẤP ĐỘ</span>
+            <h3 class="font-display font-extrabold tracking-tight mt-1 mb-1" style="font-size: 24px; color: var(--text-main);">
+                Chính Sách <span style="color: var(--accent-secondary);">Tích Hạng VIP &amp; Chiết Khấu Tự Động (5% – 15%)</span>
             </h3>
-            <p class="mb-0" style="font-size: 12.5px; color: rgba(255,255,255,0.75);">
+            <p class="mb-0" style="font-size: 12.5px; color: var(--text-secondary);">
                 Hệ thống tự động nâng bậc dựa trên tổng chi tiêu đơn hàng đã hoàn tất • Đã trao ưu đãi <strong>@totalVipDiscounts.ToString("N0") ₫</strong> cho <strong>@customers.Count</strong> thành viên
             </p>
         </div>
@@ -138,7 +138,7 @@
                             <tr>
                                 <td>
                                     <div class="d-flex align-items-center gap-2.5">
-                                        <div class="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; background: #0C3226; font-size: 13px;">
+                                        <div class="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; background: var(--accent-primary); font-size: 13px;">
                                             @(string.IsNullOrEmpty(cus.HoTen) ? "K" : cus.HoTen.Substring(0, 1).ToUpper())
                                         </div>
                                         <div>

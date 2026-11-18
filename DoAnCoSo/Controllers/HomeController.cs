@@ -17,6 +17,7 @@ namespace DoAnCoSo.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly GeminiService _geminiService;
+        private static bool _assetsChecked = false;
 
         // DI thông qua Constructor để dùng ApplicationDbContext
         public HomeController(ApplicationDbContext context, GeminiService geminiService)
@@ -27,16 +28,18 @@ namespace DoAnCoSo.Controllers
 
         private async Task EnsureLocalAssetsAsync()
         {
+            if (_assetsChecked) return;
+            _assetsChecked = true;
+
             var urls = new Dictionary<string, string>
             {
                 { "https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=1200&q=80", "wwwroot/images/online_exclusive_banner.jpg" },
                 { "https://assets.braintreegateway.com/payment_method_logo/visa.png", "wwwroot/images/visa_logo.png" },
                 { "https://assets.braintreegateway.com/payment_method_logo/mastercard.png", "wwwroot/images/mastercard_logo.png" },
-                { "https://assets.braintreegateway.com/payment_method_logo/jcb.png", "wwwroot/images/jcb_logo.png" },
-                { "http://online.gov.vn/PublicImages/2015/08/27/11/20150827110756-dathongbao.png", "wwwroot/images/bo_cong_thuong.png" }
+                { "https://assets.braintreegateway.com/payment_method_logo/jcb.png", "wwwroot/images/jcb_logo.png" }
             };
 
-            using (var client = new HttpClient())
+            using (var client = new HttpClient { Timeout = TimeSpan.FromSeconds(3) })
             {
                 client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (Windows NT 10.0; Win64; x64)");
                 foreach (var pair in urls)

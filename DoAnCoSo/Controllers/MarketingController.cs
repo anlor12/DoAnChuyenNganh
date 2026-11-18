@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using DoAnCoSo.Data;
+using DoAnCoSo.Filters;
 using DoAnCoSo.Models;
 using DoAnCoSo.Services;
 using Microsoft.AspNetCore.Mvc;
@@ -14,6 +15,7 @@ namespace DoAnCoSo.Controllers
     /// - Cứu giỏ hàng bị bỏ quên (Abandoned Cart Recovery)
     /// - Quản lý Hệ thống Điểm tích lũy & Giới thiệu bạn bè (Loyalty Points & Referral)
     /// </summary>
+    [AdminAuthorize]
     public class MarketingController : Controller
     {
         private readonly ApplicationDbContext _context;

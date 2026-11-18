@@ -17,6 +17,9 @@ namespace DoAnCoSo.Models
         /// <summary>Ảnh đại diện từ Google/Facebook</summary>
         public string? Avatar { get; set; }
 
+        /// <summary>Credential Token (JWT ID Token từ Google GIS hoặc Access Token từ Facebook)</summary>
+        public string? Credential { get; set; }
+
         /// <summary>URL chuyển hướng sau khi hoàn tất đăng nhập</summary>
         public string? ReturnUrl { get; set; }
     }

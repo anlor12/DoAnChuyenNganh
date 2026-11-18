@@ -720,6 +720,13 @@
     string catDesc = "Khám phá các sản phẩm hàng mới về tại FASHION STORE đa dạng kiểu dáng từ hiện đại đến truyền thống, bạn có thể dễ dàng lựa chọn sản phẩm theo phong cách riêng với chất liệu mềm mại, thoáng mát, phom dáng vừa ý.";
     string bannerImg = "/images/banner_hang_moi_ve.jpg";
 
+    if (currentCat == null && sapXep == "online")
+    {
+        catTitle = "Chỉ Bán Online";
+        catSubTitle = "FASHION STORE | ONLINE EXCLUSIVE";
+        catDesc = "Bộ sưu tập thiết kế độc quyền chỉ mở bán trực tuyến tại FASHION STORE với số lượng giới hạn và nhiều ưu đãi đặc quyền.";
+    }
+
     if (currentCat != null)
     {
         catTitle = currentCat.TenLoaiSanPham;
@@ -815,6 +822,7 @@
     <div class="filter-pills-scroll-container">
         <a href="/SanPham" class="filter-pill-item @(maLoai == null && string.IsNullOrEmpty(sapXep) && !giaMax.HasValue ? "active" : "")">TẤT CẢ</a>
         <a href="/SanPham?sapXep=moi_nhat" class="filter-pill-item @(sapXep == "moi_nhat" ? "active" : "")">🔥 HÀNG MỚI VỀ</a>
+        <a href="/SanPham?sapXep=online" class="filter-pill-item @(sapXep == "online" ? "active" : "")">CHỈ BÁN ONLINE</a>
         <a href="/SanPham?sapXep=ban_chay" class="filter-pill-item @(sapXep == "ban_chay" ? "active" : "")">BỘ SƯU TẬP</a>
         <a href="/SanPham?giaMax=200000" class="filter-pill-item @(giaMax == 200000 ? "active" : "")">GIÁ TỐT</a>
         @if (loaiSanPhams != null)

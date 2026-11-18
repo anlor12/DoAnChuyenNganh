@@ -43,19 +43,19 @@
     <!-- HERO BANNER -->
     <div class="v22-hero-forest p-4 d-flex flex-wrap align-items-center justify-content-between gap-3">
         <div>
-            <span class="font-mono text-uppercase" style="font-size: 11px; letter-spacing: 0.12em; color: #7DD3B6;">ABANDONED CART RECOVERY • TỰ ĐỘNG GỬI EMAIL KÍCH CẦU</span>
-            <h2 class="font-display fw-bold text-white mt-1 mb-1" style="font-size: 22px;">
-                Giải Cứu Giỏ Hàng Bị Bỏ Quên &amp; <span class="font-editorial" style="color: #F4A28C; font-size: 26px;">Gửi Voucher Email</span>
+            <span class="font-mono text-uppercase fw-bold" style="font-size: 11px; letter-spacing: 0.12em; color: var(--accent-secondary);">ABANDONED CART RECOVERY • TỰ ĐỘNG GỬI EMAIL KÍCH CẦU</span>
+            <h2 class="font-display font-extrabold tracking-tight mt-1 mb-1" style="font-size: 24px; color: var(--text-main);">
+                Giải Cứu Giỏ Hàng Bị Bỏ Quên &amp; <span style="color: var(--accent-secondary);">Gửi Voucher Email</span>
             </h2>
-            <p class="text-white-50 mb-0" style="font-size: 12px; max-width: 640px;">
+            <p class="mb-0" style="font-size: 12px; max-width: 640px; color: var(--text-secondary);">
                 Tự động phát hiện khách hàng thêm sản phẩm vào giỏ nhưng chưa hoàn tất thanh toán sau <strong>@minHours giờ</strong> và gửi Email nhắc nhở kèm mã giảm giá kích cầu trực tiếp về hộp thư khách hàng.
             </p>
         </div>
 
-        <div class="p-3 rounded-4 text-end" style="background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14);">
-            <span class="font-mono text-white-50 d-block" style="font-size: 10px;">VOUCHER KÍCH CẦU MẶC ĐỊNH</span>
-            <div class="font-mono fw-bold mt-0.5" style="font-size: 20px; color: #FCD34D;">RECOVER10 (-10%)</div>
-            <span class="font-mono text-white-50" style="font-size: 10px;">Đính kèm trực tiếp trong Email HTML</span>
+        <div class="p-3 rounded-4 text-end" style="background: var(--bg-card); border: 1px solid var(--border-color);">
+            <span class="font-mono d-block" style="font-size: 10px; color: var(--text-muted);">VOUCHER KÍCH CẦU MẶC ĐỊNH</span>
+            <div class="font-mono fw-bold mt-0.5" style="font-size: 20px; color: var(--accent-secondary);">RECOVER10 (-10%)</div>
+            <span class="font-mono" style="font-size: 10px; color: var(--text-secondary);">Đính kèm trực tiếp trong Email HTML</span>
         </div>
     </div>
 
@@ -76,9 +76,9 @@
             <div class="v22-sage p-3.5 rounded-4">
                 <div class="d-flex justify-content-between align-items-start">
                     <span class="font-mono text-uppercase text-muted" style="font-size: 10px;">Doanh thu tiềm năng</span>
-                    <span class="badge rounded-pill text-white font-mono" style="background: #0C3226; font-size: 10px;">Cần khôi phục</span>
+                    <span class="badge rounded-pill text-white font-mono" style="background: var(--accent-primary); font-size: 10px;">Cần khôi phục</span>
                 </div>
-                <div class="font-mono fw-bold mt-1" style="font-size: 24px; color: #0C3226;">@totalPotentialValue.ToString("N0") ₫</div>
+                <div class="font-mono fw-bold mt-1" style="font-size: 24px; color: var(--accent-primary);">@totalPotentialValue.ToString("N0") ₫</div>
                 <div class="text-muted mt-1" style="font-size: 11px;">Tổng giá trị sản phẩm nằm trong giỏ</div>
             </div>
         </div>
@@ -168,9 +168,9 @@
                                 <div class="d-flex flex-column gap-1.5" style="max-width: 320px;">
                                     @foreach (var prod in item.Items.Take(2))
                                     {
-                                        var imgUrl = string.IsNullOrWhiteSpace(prod.HinhAnh) ? "/images/fashionstore/product_1.jpg" : prod.HinhAnh;
+                                        var imgUrl = string.IsNullOrWhiteSpace(prod.HinhAnh) ? "/images/no-image.png" : prod.HinhAnh;
                                         <div class="d-flex align-items-center gap-2">
-                                            <img src="@imgUrl" alt="@prod.TenSanPham" style="width: 38px; height: 38px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(12,50,38,0.1); flex-shrink: 0;" onerror="this.src='/images/fashionstore/product_1.jpg'" />
+                                            <img src="@imgUrl" alt="@prod.TenSanPham" style="width: 38px; height: 38px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(12,50,38,0.1); flex-shrink: 0;" onerror="this.onerror=null;this.src='/images/no-image.png';" />
                                             <div class="min-w-0">
                                                 <div class="fw-semibold text-truncate" style="font-size: 11.5px; max-width: 240px;">@prod.TenSanPham</div>
                                                 <div class="font-mono text-muted" style="font-size: 10px;">Size: @prod.KichCo • SL: @prod.SoLuong</div>

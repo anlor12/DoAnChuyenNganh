@@ -159,6 +159,12 @@ namespace DoAnCoSo.Controllers
             // 8. Áp dụng sắp xếp sản phẩm dựa trên tiêu chí người dùng chọn
             if (sapXep == "ban_chay")
                 query = query.Where(s => s.IsBanChay);
+            else if (sapXep == "online")
+            {
+                var hasOnlineHighlight = await query.AnyAsync(s => s.IsNoiBat || s.IsBanChay);
+                if (hasOnlineHighlight)
+                    query = query.Where(s => s.IsNoiBat || s.IsBanChay);
+            }
 
             query = sapXep switch
             {
@@ -168,6 +174,7 @@ namespace DoAnCoSo.Controllers
                 "ban_chay" => query.OrderByDescending(s => s.BienTheSanPhams!
                     .SelectMany(bt => _context.ChiTietDonHangs.Where(ct => ct.MaBienThe == bt.MaBienThe))
                     .Sum(ct => ct.SoLuong)), // Sắp xếp theo tổng số lượng bán ra
+                "online" => query.OrderByDescending(s => s.IsNoiBat).ThenByDescending(s => s.MaSanPham), // Sản phẩm độc quyền online nổi bật
                 "moi_nhat" => query.OrderByDescending(s => s.MaSanPham), // Sản phẩm mới nhập lên đầu (ID lớn nhất)
                 _ => query.OrderByDescending(s => s.MaSanPham) // Mặc định sắp xếp theo mã sản phẩm mới nhất
             };

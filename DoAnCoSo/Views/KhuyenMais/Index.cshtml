@@ -15,6 +15,12 @@
     <!-- TOP SUB-NAVIGATION PILL TABS + CONTROLS -->
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2.5">
         <div class="v22-pill-tabs">
+            <a asp-controller="TaiKhoans" asp-action="Index" class="v22-pill-tab">
+                🛡️ Tài khoản
+            </a>
+            <a asp-controller="NguoiDungs" asp-action="Index" class="v22-pill-tab">
+                👥 Quản lý người dùng
+            </a>
             <a asp-controller="KhuyenMais" asp-action="Index" class="v22-pill-tab active">
                 🎟️ Khuyến mãi &amp; Quà tặng (@totalCount)
             </a>
@@ -24,14 +30,8 @@
             <a asp-controller="Vip" asp-action="Index" class="v22-pill-tab">
                 👑 Chính sách VIP 11 Bậc
             </a>
-            <a asp-controller="Marketing" asp-action="LoyaltyProgram" class="v22-pill-tab">
-                🪙 Điểm thưởng &amp; Giới thiệu
-            </a>
-            <a asp-controller="NguoiDungs" asp-action="Index" class="v22-pill-tab">
-                👥 Hồ sơ khách hàng
-            </a>
             <a asp-controller="DanhGias" asp-action="Index" class="v22-pill-tab">
-                ⭐ Đánh giá &amp; Gemini AI
+                ⭐ Đánh giá AI
             </a>
         </div>
 

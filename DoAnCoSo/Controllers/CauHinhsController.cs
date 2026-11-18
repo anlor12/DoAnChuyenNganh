@@ -20,11 +20,13 @@ namespace DoAnCoSo.Controllers
     {
         private readonly ApplicationDbContext _context;
         private readonly IWebHostEnvironment _env;
+        private readonly IConfiguration _configuration;
 
-        public CauHinhsController(ApplicationDbContext context, IWebHostEnvironment env)
+        public CauHinhsController(ApplicationDbContext context, IWebHostEnvironment env, IConfiguration configuration)
         {
             _context = context;
             _env = env;
+            _configuration = configuration;
         }
 
         /// <summary>
@@ -40,12 +42,27 @@ namespace DoAnCoSo.Controllers
             var addressConfig = await _context.CauHinhHeThongs.FirstOrDefaultAsync(x => x.Key == "Address");
             var decartConfig = await _context.CauHinhHeThongs.FirstOrDefaultAsync(x => x.Key == "Decart_API_Key");
 
+            var googleClientIdConfig = await _context.CauHinhHeThongs.FirstOrDefaultAsync(x => x.Key == "Google_ClientId");
+            var googleClientSecretConfig = await _context.CauHinhHeThongs.FirstOrDefaultAsync(x => x.Key == "Google_ClientSecret");
+            var facebookAppIdConfig = await _context.CauHinhHeThongs.FirstOrDefaultAsync(x => x.Key == "Facebook_AppId");
+            var facebookAppSecretConfig = await _context.CauHinhHeThongs.FirstOrDefaultAsync(x => x.Key == "Facebook_AppSecret");
+
             ViewBag.GeminiApiKey = apiKeyConfig?.Value ?? string.Empty;
             ViewBag.DecartApiKey = decartConfig?.Value ?? "dct_test_EoXNbcuxWjeBFMaspizrmUwHXhbNDrOwOizJUoXLbdesVsagespbmGdvgcpxygqs";
             ViewBag.ZaloLink = zaloConfig?.Value ?? string.Empty;
             ViewBag.Hotline = hotlineConfig?.Value ?? "1900 8079";
             ViewBag.Email = emailConfig?.Value ?? "cskh@fashionstore.vn";
             ViewBag.Address = addressConfig?.Value ?? "Hà Nội, Việt Nam";
+
+            ViewBag.GoogleClientId = googleClientIdConfig?.Value ?? _configuration["Authentication:Google:ClientId"] ?? string.Empty;
+            ViewBag.GoogleClientSecret = googleClientSecretConfig?.Value ?? _configuration["Authentication:Google:ClientSecret"] ?? string.Empty;
+            ViewBag.FacebookAppId = facebookAppIdConfig?.Value ?? _configuration["Authentication:Facebook:AppId"] ?? string.Empty;
+            ViewBag.FacebookAppSecret = facebookAppSecretConfig?.Value ?? _configuration["Authentication:Facebook:AppSecret"] ?? string.Empty;
+
+            var scheme = Request.Scheme;
+            var host = Request.Host.Value;
+            ViewBag.GoogleRedirectUri = $"{scheme}://{host}/Auth/GoogleCallback";
+            ViewBag.FacebookRedirectUri = $"{scheme}://{host}/Auth/FacebookCallback";
 
             return View();
         }
@@ -55,7 +72,9 @@ namespace DoAnCoSo.Controllers
         /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Save(string geminiApiKey, string decartApiKey, string zaloLink, string hotline, string email, string address)
+        public async Task<IActionResult> Save(
+            string geminiApiKey, string decartApiKey, string zaloLink, string hotline, string email, string address,
+            string? googleClientId, string? googleClientSecret, string? facebookAppId, string? facebookAppSecret)
         {
             await SetConfigValueAsync("Gemini_API_Key", geminiApiKey?.Trim() ?? string.Empty, "Khóa API Google Gemini");
             await SetConfigValueAsync("Decart_API_Key", decartApiKey?.Trim() ?? string.Empty, "Khóa API Decart AI (Phòng thử đồ Anywear Live VTON)");
@@ -64,10 +83,15 @@ namespace DoAnCoSo.Controllers
             await SetConfigValueAsync("Email", email?.Trim() ?? string.Empty, "Email CSKH");
             await SetConfigValueAsync("Address", address?.Trim() ?? string.Empty, "Địa chỉ văn phòng");
 
+            await SetConfigValueAsync("Google_ClientId", googleClientId?.Trim() ?? string.Empty, "Google OAuth 2.0 Client ID");
+            await SetConfigValueAsync("Google_ClientSecret", googleClientSecret?.Trim() ?? string.Empty, "Google OAuth 2.0 Client Secret");
+            await SetConfigValueAsync("Facebook_AppId", facebookAppId?.Trim() ?? string.Empty, "Facebook OAuth App ID");
+            await SetConfigValueAsync("Facebook_AppSecret", facebookAppSecret?.Trim() ?? string.Empty, "Facebook OAuth App Secret");
+
             try
             {
                 await _context.SaveChangesAsync();
-                TempData["SettingsSuccess"] = "Cập nhật cấu hình hệ thống thành công!";
+                TempData["SettingsSuccess"] = "Cập nhật cấu hình hệ thống & OAuth Google/Facebook thành công!";
             }
             catch (Exception ex)
             {
