@@ -731,19 +731,55 @@ namespace DoAnCoSo.Controllers
         }
 
         /// <summary>
-        /// Lấy Decart API Key từ cấu hình hệ thống (Admin) để phục vụ luồng WebRTC thời gian thực.
+        /// Lấy credential Decart AI mới nhất từ cấu hình hệ thống (Admin) để phục vụ luồng WebRTC thời gian thực.
         /// GET: /api/Ai/DecartKey
         /// </summary>
         [HttpGet("DecartKey")]
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> GetDecartKey()
         {
-            var config = await _context.CauHinhHeThongs.FirstOrDefaultAsync(x => x.Key == "Decart_API_Key");
-            var key = config?.Value?.Trim();
-            if (string.IsNullOrEmpty(key))
+            var storedKey = await _vtonService.GetStoredDecartApiKeyAsync();
+            if (string.IsNullOrWhiteSpace(storedKey))
             {
-                key = "dct_test_EoXNbcuxWjeBFMaspizrmUwHXhbNDrOwOizJUoXLbdesVsagespbmGdvgcpxygqs";
+                return Ok(new
+                {
+                    key = string.Empty,
+                    isConfigured = false,
+                    error = "Hệ thống chưa được thiết lập Decart API Key. Vui lòng cập nhật trong Trang quản trị > API Keys."
+                });
             }
-            return Ok(new { key });
+
+            // Nếu là API key chuẩn (dct_...), đổi sang ephemeral client token ngắn hạn để xác thực key và bảo mật key gốc
+            if (storedKey.StartsWith("dct_", StringComparison.OrdinalIgnoreCase))
+            {
+                var tokenResult = await _vtonService.MintDecartClientTokenAsync(storedKey);
+                if (tokenResult.Success)
+                {
+                    return Ok(new
+                    {
+                        key = tokenResult.Token,
+                        isConfigured = true,
+                        isEphemeral = true
+                    });
+                }
+
+                if (tokenResult.IsUnauthorized)
+                {
+                    return BadRequest(new
+                    {
+                        key = string.Empty,
+                        isConfigured = true,
+                        error = "Decart API Key hiện tại không hợp lệ hoặc đã hết hạn. Vui lòng cập nhật key mới trong Admin > API Keys."
+                    });
+                }
+            }
+
+            return Ok(new
+            {
+                key = storedKey,
+                isConfigured = true,
+                isEphemeral = false
+            });
         }
     }
 }

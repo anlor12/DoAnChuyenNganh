@@ -37,7 +37,7 @@
         </div>
     }
 
-    <form asp-action="Save" method="post" class="d-flex flex-column gap-3.5 m-0">
+    <form asp-action="Save" method="post" id="systemSettingsForm" autocomplete="off" class="d-flex flex-column gap-3.5 m-0">
         @Html.AntiForgeryToken()
 
         <!-- 2-COLUMN BENTO SECURITY VAULT FOR AI INTEGRATIONS -->
@@ -56,7 +56,9 @@
                                     <span class="font-mono text-muted" style="font-size: 10.5px;">Chatbot Tư Vấn &amp; Phân Tích Cảm Xúc</span>
                                 </div>
                             </div>
-                            <span class="font-mono badge rounded-pill bg-success bg-opacity-10 text-success" style="font-size: 10.5px;">● Đã kết nối</span>
+                            <span class="font-mono badge rounded-pill @(string.IsNullOrWhiteSpace((string?)ViewBag.GeminiApiKey) ? "bg-warning bg-opacity-25 text-dark" : "bg-success bg-opacity-10 text-success")" style="font-size: 10.5px;">
+                                @(string.IsNullOrWhiteSpace((string?)ViewBag.GeminiApiKey) ? "Chưa có Key" : "● Đã cấu hình")
+                            </span>
                         </div>
 
                         <p class="text-muted mb-3" style="font-size: 12px; line-height: 1.55;">
@@ -66,7 +68,7 @@
                         <div class="mb-3">
                             <label for="geminiApiKey" class="font-mono text-muted text-uppercase mb-1.5 d-block" style="font-size: 10px;">Gemini API Key (AIzaSy...)</label>
                             <div class="d-flex gap-1.5">
-                                <input type="password" name="geminiApiKey" id="geminiApiKey" class="v22-input font-mono flex-grow-1"
+                                <input type="password" name="geminiApiKey" id="geminiApiKey" autocomplete="new-password" spellcheck="false" class="v22-input font-mono flex-grow-1"
                                        value="@ViewBag.GeminiApiKey" placeholder="AIzaSy..." style="font-size: 12px;" />
                                 <button type="button" class="v22-btn-outline px-2.5" onclick="toggleKeyVisibility('geminiApiKey')" title="Ẩn/Hiện khóa">👁</button>
                                 <button type="button" class="v22-btn-outline px-2.5" onclick="copyKeyField('geminiApiKey', 'Gemini API Key')" title="Sao chép nhanh">📋</button>
@@ -98,7 +100,9 @@
                                     <span class="font-mono text-muted" style="font-size: 10.5px;">AnyWear Live VTON • WebRTC Realtime</span>
                                 </div>
                             </div>
-                            <span class="font-mono badge rounded-pill bg-success bg-opacity-10 text-success" style="font-size: 10.5px;">● Live VTON</span>
+                            <span class="font-mono badge rounded-pill @(string.IsNullOrWhiteSpace((string?)ViewBag.DecartApiKey) ? "bg-warning bg-opacity-25 text-dark" : "bg-success bg-opacity-10 text-success")" style="font-size: 10.5px;">
+                                @(string.IsNullOrWhiteSpace((string?)ViewBag.DecartApiKey) ? "Chưa có Key" : "● Đã cấu hình")
+                            </span>
                         </div>
 
                         <p class="text-muted mb-3" style="font-size: 12px; line-height: 1.55;">
@@ -108,11 +112,13 @@
                         <div class="mb-3">
                             <label for="decartApiKey" class="font-mono text-muted text-uppercase mb-1.5 d-block" style="font-size: 10px;">Decart API Key</label>
                             <div class="d-flex gap-1.5">
-                                <input type="password" name="decartApiKey" id="decartApiKey" class="v22-input font-mono flex-grow-1"
-                                       value="@ViewBag.DecartApiKey" placeholder="dct_live_..." style="font-size: 12px;" />
+                                <input type="password" name="decartApiKey" id="decartApiKey" autocomplete="new-password" spellcheck="false" class="v22-input font-mono flex-grow-1"
+                                       value="@ViewBag.DecartApiKey" placeholder="dct_live_... hoặc dct_test_..." style="font-size: 12px;" />
                                 <button type="button" class="v22-btn-outline px-2.5" onclick="toggleKeyVisibility('decartApiKey')" title="Ẩn/Hiện khóa">👁</button>
                                 <button type="button" class="v22-btn-outline px-2.5" onclick="copyKeyField('decartApiKey', 'Decart API Key')" title="Sao chép nhanh">📋</button>
+                                <button type="button" class="v22-btn-outline px-2.5 font-mono" id="btnTestDecartKey" onclick="testDecartKeyField()" style="font-size: 11px; white-space: nowrap;">Kiểm tra</button>
                             </div>
+                            <div id="decartKeyTestStatus" class="font-mono mt-1.5 small d-none"></div>
                             <span class="text-muted font-mono mt-1.5 d-block" style="font-size: 11px;">
                                 Đăng ký nhận token tại: <a href="https://platform.decart.ai/" target="_blank" class="text-decoration-underline text-dark fw-bold">platform.decart.ai</a>
                             </span>
@@ -121,7 +127,7 @@
 
                     <div class="p-2.5 rounded-3 border bg-light bg-opacity-50 mt-2 d-flex align-items-center gap-2">
                         <i class="bi bi-camera-video text-primary"></i>
-                        <span class="font-mono text-muted" style="font-size: 11px;">Bảo mật phía máy chủ: Khách hàng không xem được khóa API này.</span>
+                        <span class="font-mono text-muted" style="font-size: 11px;">Hệ thống tự động cấp token tạm thời; key gốc không lưu cache cũ trên trình duyệt.</span>
                     </div>
                 </div>
             </div>
@@ -159,14 +165,14 @@
 
                         <div class="mb-2.5">
                             <label for="googleClientId" class="font-mono text-muted text-uppercase mb-1 d-block" style="font-size: 10px;">Google Client ID (.apps.googleusercontent.com)</label>
-                            <input type="text" name="googleClientId" id="googleClientId" class="v22-input font-mono w-100"
+                            <input type="text" name="googleClientId" id="googleClientId" autocomplete="off" spellcheck="false" class="v22-input font-mono w-100"
                                    value="@ViewBag.GoogleClientId" placeholder="ví dụ: 123456789-xxxx.apps.googleusercontent.com" style="font-size: 11.5px;" />
                         </div>
 
                         <div class="mb-3">
                             <label for="googleClientSecret" class="font-mono text-muted text-uppercase mb-1 d-block" style="font-size: 10px;">Google Client Secret</label>
                             <div class="d-flex gap-1.5">
-                                <input type="password" name="googleClientSecret" id="googleClientSecret" class="v22-input font-mono flex-grow-1"
+                                <input type="password" name="googleClientSecret" id="googleClientSecret" autocomplete="new-password" spellcheck="false" class="v22-input font-mono flex-grow-1"
                                        value="@ViewBag.GoogleClientSecret" placeholder="GOCSPX-..." style="font-size: 11.5px;" />
                                 <button type="button" class="v22-btn-outline px-2.5" onclick="toggleKeyVisibility('googleClientSecret')" title="Ẩn/Hiện">👁</button>
                             </div>
@@ -214,14 +220,14 @@
 
                         <div class="mb-2.5">
                             <label for="facebookAppId" class="font-mono text-muted text-uppercase mb-1 d-block" style="font-size: 10px;">Facebook App ID</label>
-                            <input type="text" name="facebookAppId" id="facebookAppId" class="v22-input font-mono w-100"
+                            <input type="text" name="facebookAppId" id="facebookAppId" autocomplete="off" spellcheck="false" class="v22-input font-mono w-100"
                                    value="@ViewBag.FacebookAppId" placeholder="ví dụ: 102938475610293" style="font-size: 11.5px;" />
                         </div>
 
                         <div class="mb-3">
                             <label for="facebookAppSecret" class="font-mono text-muted text-uppercase mb-1 d-block" style="font-size: 10px;">Facebook App Secret</label>
                             <div class="d-flex gap-1.5">
-                                <input type="password" name="facebookAppSecret" id="facebookAppSecret" class="v22-input font-mono flex-grow-1"
+                                <input type="password" name="facebookAppSecret" id="facebookAppSecret" autocomplete="new-password" spellcheck="false" class="v22-input font-mono flex-grow-1"
                                        value="@ViewBag.FacebookAppSecret" placeholder="App Secret..." style="font-size: 11.5px;" />
                                 <button type="button" class="v22-btn-outline px-2.5" onclick="toggleKeyVisibility('facebookAppSecret')" title="Ẩn/Hiện">👁</button>
                             </div>
@@ -283,3 +289,52 @@
         </div>
     </form>
 </div>
+
+@section Scripts {
+<script>
+    // Xóa cache key Decart cũ trong trình duyệt để tính năng Thử đồ luôn lấy key mới từ DB
+    try { localStorage.removeItem('DECART_API_KEY'); } catch (e) { }
+
+    document.getElementById('systemSettingsForm')?.addEventListener('submit', function () {
+        try { localStorage.removeItem('DECART_API_KEY'); } catch (e) { }
+    });
+
+    async function testDecartKeyField() {
+        const keyInput = document.getElementById('decartApiKey');
+        const statusEl = document.getElementById('decartKeyTestStatus');
+        const btn = document.getElementById('btnTestDecartKey');
+        const tokenInput = document.querySelector('#systemSettingsForm input[name="__RequestVerificationToken"]');
+        if (!statusEl || !btn) return;
+
+        btn.disabled = true;
+        btn.textContent = 'Đang thử...';
+        statusEl.className = 'font-mono mt-1.5 small text-muted';
+        statusEl.textContent = 'Đang kiểm tra kết nối tới Decart AI...';
+
+        try {
+            const res = await fetch('/CauHinhs/TestDecartKey', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'RequestVerificationToken': tokenInput ? tokenInput.value : ''
+                },
+                body: JSON.stringify({ decartApiKey: keyInput ? keyInput.value.trim() : '' })
+            });
+            const data = await res.json();
+            if (data.success) {
+                statusEl.className = 'font-mono mt-1.5 small text-success fw-bold';
+                statusEl.textContent = '✓ ' + (data.message || 'Key hợp lệ!');
+            } else {
+                statusEl.className = 'font-mono mt-1.5 small text-danger fw-bold';
+                statusEl.textContent = '✗ ' + (data.message || 'Key không hợp lệ hoặc đã hết hạn.');
+            }
+        } catch (err) {
+            statusEl.className = 'font-mono mt-1.5 small text-danger';
+            statusEl.textContent = '✗ Không thể kiểm tra key lúc này.';
+        } finally {
+            btn.disabled = false;
+            btn.textContent = 'Kiểm tra';
+        }
+    }
+</script>
+}

@@ -9,7 +9,7 @@ let decartRealtimeClient = null;
 let localMediaStream = null;
 let currentFacingMode = 'user';
 let vtonTimerInterval = null;
-let cachedDecartApiKey = null;
+let vtonModalBound = false;
 
 let currentVtonProduct = {
     id: 0,
@@ -20,44 +20,44 @@ let currentVtonProduct = {
 };
 
 /**
- * Lấy Decart API Key từ cấu hình hệ thống (Admin) một cách tự động
+ * Luôn lấy Decart credential mới nhất trực tiếp từ backend (DB), không dùng key cũ trong localStorage.
  */
 async function fetchDecartApiKey() {
-    if (cachedDecartApiKey) return cachedDecartApiKey;
-    
-    const localKey = localStorage.getItem('DECART_API_KEY');
-    if (localKey && localKey.trim()) {
-        cachedDecartApiKey = localKey.trim();
-        return cachedDecartApiKey;
-    }
+    try { localStorage.removeItem('DECART_API_KEY'); } catch (e) { }
 
+    const res = await fetch('/api/Ai/DecartKey?t=' + Date.now(), { cache: 'no-store' });
+    let data = null;
     try {
-        const res = await fetch('/api/Ai/DecartKey');
-        if (res.ok) {
-            const data = await res.json();
-            if (data && data.key) {
-                cachedDecartApiKey = data.key;
-                localStorage.setItem('DECART_API_KEY', data.key);
-                return cachedDecartApiKey;
-            }
-        }
+        data = await res.json();
     } catch (e) {
-        console.warn('Không thể nạp Decart API Key từ backend:', e);
+        data = null;
     }
 
-    cachedDecartApiKey = "dct_test_EoXNbcuxWjeBFMaspizrmUwHXhbNDrOwOizJUoXLbdesVsagespbmGdvgcpxygqs";
-    return cachedDecartApiKey;
+    if (!res.ok) {
+        throw new Error((data && data.error) || 'Decart API Key hiện tại không hợp lệ hoặc đã hết hạn.');
+    }
+
+    if (!data || !data.key || !String(data.key).trim()) {
+        throw new Error((data && data.error) || 'Hệ thống chưa được thiết lập Decart API Key. Vui lòng cập nhật trong Admin > API Keys.');
+    }
+
+    return String(data.key).trim();
 }
 
 /**
- * Chuyển đổi URL ảnh hoặc Base64 thành Blob cho Decart SDK
+ * Chuyển đổi URL ảnh hoặc Base64 thành Blob hợp lệ cho Decart SDK
  */
 async function getGarmentBlob(imageUrl) {
     if (!imageUrl) return null;
     if (imageUrl instanceof Blob) return imageUrl;
     try {
         const res = await fetch(imageUrl);
-        return await res.blob();
+        if (!res.ok) return null;
+        const blob = await res.blob();
+        if (!blob || !blob.size || (blob.type && !blob.type.startsWith('image/'))) {
+            return null;
+        }
+        return blob;
     } catch (e) {
         console.warn('Không thể fetch ảnh thành Blob:', e);
         return null;
@@ -68,6 +68,8 @@ async function getGarmentBlob(imageUrl) {
  * Mở modal thử đồ ảo
  */
 window.openVtonModal = function (productData) {
+    try { localStorage.removeItem('DECART_API_KEY'); } catch (e) { }
+
     if (productData) {
         currentVtonProduct = Object.assign(currentVtonProduct, productData);
     } else {
@@ -84,10 +86,15 @@ window.openVtonModal = function (productData) {
 
     const modalEl = document.getElementById('vtonModal');
     if (modalEl) {
+        if (!vtonModalBound) {
+            modalEl.addEventListener('hidden.bs.modal', () => {
+                window.stopDecartVtonSession();
+            });
+            vtonModalBound = true;
+        }
         const modal = bootstrap.Modal.getOrCreateInstance(modalEl);
         modal.show();
         loadQuickWardrobe();
-        fetchDecartApiKey();
     }
 };
 
@@ -165,12 +172,10 @@ window.switchDecartGarment = async function (item) {
         try {
             console.log('Đang đổi trang phục qua Decart WebRTC:', currentVtonProduct.name);
             const imageBlob = await getGarmentBlob(currentVtonProduct.imageUrl);
-            
+
             const payload = {
-                prompt: {
-                    text: `Wearing ${currentVtonProduct.name} with natural fitting`,
-                    enhance: true
-                }
+                prompt: `Wearing ${currentVtonProduct.name} with natural fitting`,
+                enhance: true
             };
             if (imageBlob) {
                 payload.image = new File([imageBlob], "garment.jpg", { type: imageBlob.type || "image/jpeg" });
@@ -208,9 +213,8 @@ window.uploadCustomGarmentForDecart = function (input) {
  * KÍCH HOẠT PHIÊN THỬ ĐỒ DECART AI LUCY-VTON THỜI GIAN THỰC (WEBRTC)
  */
 window.startDecartVtonSession = async function () {
-    const apiKey = await fetchDecartApiKey();
-    if (!apiKey) {
-        alert('Hệ thống chưa được thiết lập Decart API Key. Vui lòng liên hệ Quản trị viên!');
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        alert('Trình duyệt hoặc kết nối hiện tại không hỗ trợ truy cập Camera (cần chạy qua HTTPS hoặc localhost).');
         return;
     }
 
@@ -227,24 +231,42 @@ window.startDecartVtonSession = async function () {
     const timerSec = document.getElementById('vtonTimerSec');
 
     try {
+        window.stopDecartVtonSession();
+
         if (placeholder) placeholder.classList.add('d-none');
         if (loadingOverlay) loadingOverlay.classList.remove('d-none');
         if (statusBadge) statusBadge.classList.remove('d-none');
+        if (statusText) statusText.innerText = 'Đang xác thực Decart Key...';
+
+        // Luôn lấy token/key mới nhất từ database (không dùng key cũ cached)
+        let pendingCredential = await fetchDecartApiKey();
+
         if (statusText) statusText.innerText = 'Đang mở webcam...';
 
         // 1. Khởi tạo model Lucy V-TON từ Decart SDK
         const model = models.realtime("lucy-vton-3.6");
 
-        // 2. Mở Webcam của người dùng
-        localMediaStream = await navigator.mediaDevices.getUserMedia({
-            audio: false,
-            video: {
-                facingMode: currentFacingMode,
-                width: model.width || 720,
-                height: model.height || 720,
-                frameRate: model.fps || 24
+        // 2. Mở Webcam của người dùng (có fallback nếu webcam không hỗ trợ đúng 1280x720)
+        try {
+            localMediaStream = await navigator.mediaDevices.getUserMedia({
+                audio: false,
+                video: {
+                    facingMode: currentFacingMode,
+                    width: model.width || 1280,
+                    height: model.height || 720,
+                    frameRate: model.fps || 30
+                }
+            });
+        } catch (camErr) {
+            if (camErr && (camErr.name === 'OverconstrainedError' || camErr.name === 'ConstraintNotSatisfiedError')) {
+                localMediaStream = await navigator.mediaDevices.getUserMedia({
+                    audio: false,
+                    video: { facingMode: currentFacingMode }
+                });
+            } else {
+                throw camErr;
             }
-        });
+        }
 
         if (localVideo) {
             localVideo.srcObject = localMediaStream;
@@ -257,8 +279,17 @@ window.startDecartVtonSession = async function () {
 
         const garmentBlob = await getGarmentBlob(currentVtonProduct.imageUrl);
 
-        // 3. Khởi tạo Decart Client
-        const client = createDecartClient({ apiKey });
+        // 3. Khởi tạo Decart Client với apiKeyProvider luôn lấy credential tươi khi connect/reconnect
+        const client = createDecartClient({
+            apiKeyProvider: async () => {
+                if (pendingCredential) {
+                    const cred = pendingCredential;
+                    pendingCredential = null;
+                    return cred;
+                }
+                return await fetchDecartApiKey();
+            }
+        });
 
         const connectConfig = {
             model,
@@ -293,6 +324,18 @@ window.startDecartVtonSession = async function () {
         // 4. Kết nối WebRTC Realtime Stream
         decartRealtimeClient = await client.realtime.connect(localMediaStream, connectConfig);
 
+        decartRealtimeClient.on('error', (sdkErr) => {
+            console.error('Lỗi luồng Decart WebRTC:', sdkErr);
+            const msg = sdkErr?.message || sdkErr?.code || 'Kết nối AI bị gián đoạn.';
+            window.stopDecartVtonSession();
+            alert('Lỗi phiên thử đồ Decart AI: ' + msg);
+        });
+
+        decartRealtimeClient.on('sessionEnded', (ended) => {
+            console.warn('Phiên Decart đã kết thúc:', ended);
+            window.stopDecartVtonSession();
+        });
+
         // 5. Bắt đầu đếm ngược Timer 60s
         if (timerBadge) timerBadge.classList.remove('d-none');
         let remainingSeconds = 60;
@@ -313,11 +356,9 @@ window.startDecartVtonSession = async function () {
 
     } catch (err) {
         console.error('Lỗi khởi tạo phiên Decart AI:', err);
-        if (loadingOverlay) loadingOverlay.classList.add('d-none');
-        if (placeholder) placeholder.classList.remove('d-none');
-        if (statusBadge) statusBadge.classList.add('d-none');
-
-        alert('Lỗi kết nối Decart AI WebRTC: ' + (err.message || 'Kiểm tra lại kết nối mạng!'));
+        window.stopDecartVtonSession();
+        const detail = err?.message || err?.code || 'Kiểm tra lại Decart API Key hoặc kết nối mạng!';
+        alert('Lỗi kết nối Decart AI WebRTC: ' + detail);
     }
 };
 
@@ -342,6 +383,7 @@ window.stopDecartVtonSession = function () {
     const aiVideo = document.getElementById('vtonAiVideo');
     const localVideo = document.getElementById('vtonLocalVideo');
     const placeholder = document.getElementById('vtonStreamPlaceholder');
+    const loadingOverlay = document.getElementById('vtonLoadingOverlay');
     const btnStop = document.getElementById('btnStopStream');
     const statusBadge = document.getElementById('vtonStatusBadge');
     const timerBadge = document.getElementById('vtonTimerBadge');
@@ -354,6 +396,7 @@ window.stopDecartVtonSession = function () {
         localVideo.srcObject = null;
         localVideo.classList.add('d-none');
     }
+    if (loadingOverlay) loadingOverlay.classList.add('d-none');
     if (placeholder) placeholder.classList.remove('d-none');
     if (btnStop) btnStop.classList.add('d-none');
     if (statusBadge) statusBadge.classList.add('d-none');

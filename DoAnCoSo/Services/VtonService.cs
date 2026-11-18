@@ -27,6 +27,14 @@ namespace DoAnCoSo.Services
         public bool IsDemoMock { get; set; } = false; // Chế độ giả lập khi demo
     }
 
+    public class DecartTokenResult
+    {
+        public bool Success { get; set; }
+        public string Token { get; set; } = string.Empty;
+        public bool IsUnauthorized { get; set; }
+        public string ErrorMessage { get; set; } = string.Empty;
+    }
+
     public class VtonTryOnResponse
     {
         public bool Success { get; set; }
@@ -51,6 +59,90 @@ namespace DoAnCoSo.Services
             _httpClient = httpClient;
             _context = context;
             _logger = logger;
+        }
+
+        public async Task<string> GetStoredDecartApiKeyAsync()
+        {
+            var config = await _context.CauHinhHeThongs
+                .AsNoTracking()
+                .Where(x => x.Key == "Decart_API_Key")
+                .OrderBy(x => x.Id)
+                .FirstOrDefaultAsync();
+            return config?.Value?.Trim() ?? string.Empty;
+        }
+
+        /// <summary>
+        /// Đổi Decart API Key (dct_...) lấy ephemeral client token từ Decart để xác thực và bảo mật key phía server.
+        /// </summary>
+        public async Task<DecartTokenResult> MintDecartClientTokenAsync(string apiKey, CancellationToken cancellationToken = default)
+        {
+            var trimmedKey = apiKey?.Trim() ?? string.Empty;
+            if (string.IsNullOrWhiteSpace(trimmedKey))
+            {
+                return new DecartTokenResult
+                {
+                    Success = false,
+                    IsUnauthorized = true,
+                    ErrorMessage = "Decart API Key đang trống."
+                };
+            }
+
+            try
+            {
+                using var cts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
+                cts.CancelAfter(TimeSpan.FromSeconds(10));
+
+                using var req = new HttpRequestMessage(HttpMethod.Post, "https://api.decart.ai/v1/client/tokens")
+                {
+                    Content = new StringContent("{}", Encoding.UTF8, "application/json")
+                };
+                req.Headers.Add("X-API-KEY", trimmedKey);
+
+                using var resp = await _httpClient.SendAsync(req, cts.Token);
+                var body = await resp.Content.ReadAsStringAsync(cts.Token);
+
+                if (resp.IsSuccessStatusCode)
+                {
+                    using var doc = JsonDocument.Parse(body);
+                    if (doc.RootElement.TryGetProperty("apiKey", out var tokenProp))
+                    {
+                        var token = tokenProp.GetString()?.Trim() ?? string.Empty;
+                        if (!string.IsNullOrEmpty(token))
+                        {
+                            return new DecartTokenResult
+                            {
+                                Success = true,
+                                Token = token
+                            };
+                        }
+                    }
+                }
+
+                if ((int)resp.StatusCode == 401 || (int)resp.StatusCode == 403)
+                {
+                    return new DecartTokenResult
+                    {
+                        Success = false,
+                        IsUnauthorized = true,
+                        ErrorMessage = "Decart API Key không hợp lệ hoặc đã hết hạn (HTTP " + (int)resp.StatusCode + ")."
+                    };
+                }
+
+                return new DecartTokenResult
+                {
+                    Success = false,
+                    ErrorMessage = $"Decart phản hồi HTTP {(int)resp.StatusCode}: {body}"
+                };
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Không thể kết nối tới Decart token endpoint.");
+                return new DecartTokenResult
+                {
+                    Success = false,
+                    ErrorMessage = "Không thể kết nối tới máy chủ Decart: " + ex.Message
+                };
+            }
         }
 
         public async Task<string> GetVtonApiKeyAsync()

@@ -1,16 +1,24 @@
 using DoAnCoSo.Data;
 using DoAnCoSo.Filters;
 using DoAnCoSo.Models;
+using DoAnCoSo.Services;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace DoAnCoSo.Controllers
 {
+    public class DecartKeyTestRequest
+    {
+        public string? DecartApiKey { get; set; }
+    }
+
     /// <summary>
     /// Controller quản lý các cấu hình hệ thống & trang Giới thiệu dành cho Admin.
     /// Yêu cầu quyền truy cập Admin (AdminAuthorize).
@@ -21,43 +29,45 @@ namespace DoAnCoSo.Controllers
         private readonly ApplicationDbContext _context;
         private readonly IWebHostEnvironment _env;
         private readonly IConfiguration _configuration;
+        private readonly VtonService _vtonService;
 
-        public CauHinhsController(ApplicationDbContext context, IWebHostEnvironment env, IConfiguration configuration)
+        public CauHinhsController(
+            ApplicationDbContext context,
+            IWebHostEnvironment env,
+            IConfiguration configuration,
+            VtonService vtonService)
         {
             _context = context;
             _env = env;
             _configuration = configuration;
+            _vtonService = vtonService;
         }
 
         /// <summary>
         /// GET: CauHinhs
         /// Hiển thị trang cấu hình hệ thống chung (API Key, Zalo, Phí ship).
         /// </summary>
+        [ResponseCache(NoStore = true, Location = ResponseCacheLocation.None)]
         public async Task<IActionResult> Index()
         {
-            var apiKeyConfig = await _context.CauHinhHeThongs.FirstOrDefaultAsync(x => x.Key == "Gemini_API_Key");
-            var zaloConfig = await _context.CauHinhHeThongs.FirstOrDefaultAsync(x => x.Key == "Zalo_Link");
-            var hotlineConfig = await _context.CauHinhHeThongs.FirstOrDefaultAsync(x => x.Key == "Hotline");
-            var emailConfig = await _context.CauHinhHeThongs.FirstOrDefaultAsync(x => x.Key == "Email");
-            var addressConfig = await _context.CauHinhHeThongs.FirstOrDefaultAsync(x => x.Key == "Address");
-            var decartConfig = await _context.CauHinhHeThongs.FirstOrDefaultAsync(x => x.Key == "Decart_API_Key");
+            var configs = await _context.CauHinhHeThongs
+                .AsNoTracking()
+                .OrderBy(x => x.Id)
+                .ToListAsync();
 
-            var googleClientIdConfig = await _context.CauHinhHeThongs.FirstOrDefaultAsync(x => x.Key == "Google_ClientId");
-            var googleClientSecretConfig = await _context.CauHinhHeThongs.FirstOrDefaultAsync(x => x.Key == "Google_ClientSecret");
-            var facebookAppIdConfig = await _context.CauHinhHeThongs.FirstOrDefaultAsync(x => x.Key == "Facebook_AppId");
-            var facebookAppSecretConfig = await _context.CauHinhHeThongs.FirstOrDefaultAsync(x => x.Key == "Facebook_AppSecret");
+            string? GetVal(string key) => configs.FirstOrDefault(x => x.Key == key)?.Value;
 
-            ViewBag.GeminiApiKey = apiKeyConfig?.Value ?? string.Empty;
-            ViewBag.DecartApiKey = decartConfig?.Value ?? "dct_test_EoXNbcuxWjeBFMaspizrmUwHXhbNDrOwOizJUoXLbdesVsagespbmGdvgcpxygqs";
-            ViewBag.ZaloLink = zaloConfig?.Value ?? string.Empty;
-            ViewBag.Hotline = hotlineConfig?.Value ?? "1900 8079";
-            ViewBag.Email = emailConfig?.Value ?? "cskh@fashionstore.vn";
-            ViewBag.Address = addressConfig?.Value ?? "Hà Nội, Việt Nam";
+            ViewBag.GeminiApiKey = GetVal("Gemini_API_Key") ?? string.Empty;
+            ViewBag.DecartApiKey = GetVal("Decart_API_Key") ?? string.Empty;
+            ViewBag.ZaloLink = GetVal("Zalo_Link") ?? string.Empty;
+            ViewBag.Hotline = GetVal("Hotline") ?? "1900 8079";
+            ViewBag.Email = GetVal("Email") ?? "cskh@fashionstore.vn";
+            ViewBag.Address = GetVal("Address") ?? "Hà Nội, Việt Nam";
 
-            ViewBag.GoogleClientId = googleClientIdConfig?.Value ?? _configuration["Authentication:Google:ClientId"] ?? string.Empty;
-            ViewBag.GoogleClientSecret = googleClientSecretConfig?.Value ?? _configuration["Authentication:Google:ClientSecret"] ?? string.Empty;
-            ViewBag.FacebookAppId = facebookAppIdConfig?.Value ?? _configuration["Authentication:Facebook:AppId"] ?? string.Empty;
-            ViewBag.FacebookAppSecret = facebookAppSecretConfig?.Value ?? _configuration["Authentication:Facebook:AppSecret"] ?? string.Empty;
+            ViewBag.GoogleClientId = GetVal("Google_ClientId") ?? _configuration["Authentication:Google:ClientId"] ?? string.Empty;
+            ViewBag.GoogleClientSecret = GetVal("Google_ClientSecret") ?? _configuration["Authentication:Google:ClientSecret"] ?? string.Empty;
+            ViewBag.FacebookAppId = GetVal("Facebook_AppId") ?? _configuration["Authentication:Facebook:AppId"] ?? string.Empty;
+            ViewBag.FacebookAppSecret = GetVal("Facebook_AppSecret") ?? _configuration["Authentication:Facebook:AppSecret"] ?? string.Empty;
 
             var scheme = Request.Scheme;
             var host = Request.Host.Value;
@@ -73,7 +83,7 @@ namespace DoAnCoSo.Controllers
         [HttpPost]
         [ValidateAntiForgeryToken]
         public async Task<IActionResult> Save(
-            string geminiApiKey, string decartApiKey, string zaloLink, string hotline, string email, string address,
+            string? geminiApiKey, string? decartApiKey, string? zaloLink, string? hotline, string? email, string? address,
             string? googleClientId, string? googleClientSecret, string? facebookAppId, string? facebookAppSecret)
         {
             await SetConfigValueAsync("Gemini_API_Key", geminiApiKey?.Trim() ?? string.Empty, "Khóa API Google Gemini");
@@ -95,10 +105,39 @@ namespace DoAnCoSo.Controllers
             }
             catch (Exception ex)
             {
-                TempData["SettingsError"] = "Có lỗi xảy ra: " + ex.Message;
+                var detail = ex.InnerException?.Message ?? ex.Message;
+                TempData["SettingsError"] = "Có lỗi xảy ra khi lưu cấu hình: " + detail;
             }
 
             return RedirectToAction(nameof(Index));
+        }
+
+        /// <summary>
+        /// POST: CauHinhs/TestDecartKey
+        /// Kiểm tra trực tiếp Decart API Key với máy chủ Decart trước hoặc sau khi lưu.
+        /// </summary>
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> TestDecartKey([FromBody] DecartKeyTestRequest? request)
+        {
+            var key = request?.DecartApiKey?.Trim();
+            if (string.IsNullOrWhiteSpace(key))
+            {
+                key = await _vtonService.GetStoredDecartApiKeyAsync();
+            }
+
+            if (string.IsNullOrWhiteSpace(key))
+            {
+                return Json(new { success = false, message = "Vui lòng nhập Decart API Key trước khi kiểm tra." });
+            }
+
+            var result = await _vtonService.MintDecartClientTokenAsync(key);
+            if (result.Success)
+            {
+                return Json(new { success = true, message = "Key Decart hợp lệ và kết nối thành công!" });
+            }
+
+            return Json(new { success = false, message = result.ErrorMessage });
         }
 
         /// <summary>
@@ -217,17 +256,31 @@ namespace DoAnCoSo.Controllers
 
         private async Task SetConfigValueAsync(string key, string value, string description)
         {
-            var conf = await _context.CauHinhHeThongs.FirstOrDefaultAsync(c => c.Key == key);
-            if (conf == null)
+            var matches = await _context.CauHinhHeThongs
+                .Where(c => c.Key == key)
+                .OrderBy(c => c.Id)
+                .ToListAsync();
+
+            if (matches.Count == 0)
             {
-                conf = new CauHinhHeThong { Key = key, Value = value, Description = description };
-                _context.CauHinhHeThongs.Add(conf);
+                _context.CauHinhHeThongs.Add(new CauHinhHeThong
+                {
+                    Key = key,
+                    Value = value,
+                    Description = description
+                });
+                return;
             }
-            else
+
+            var primary = matches[0];
+            primary.Value = value;
+            if (!string.IsNullOrEmpty(description)) primary.Description = description;
+            _context.CauHinhHeThongs.Update(primary);
+
+            // Dọn các dòng trùng Key nếu có để tránh bị ghi đè/hiển thị key cũ
+            if (matches.Count > 1)
             {
-                conf.Value = value;
-                if (!string.IsNullOrEmpty(description)) conf.Description = description;
-                _context.CauHinhHeThongs.Update(conf);
+                _context.CauHinhHeThongs.RemoveRange(matches.Skip(1));
             }
         }
     }
