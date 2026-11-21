@@ -438,24 +438,47 @@
     }
 
     .btn-view-detail:hover {
-        background: #111;
+        background: #1e293b;
+        border-color: #1e293b;
         color: #fff;
+        transform: translateY(-2px) scale(1.02);
+        box-shadow: 0 6px 16px rgba(30, 41, 59, 0.18);
     }
 
     .btn-add-cart {
+        position: relative;
+        overflow: hidden;
         padding: 9px 14px;
-        background: #111;
+        background: #1e293b;
         color: #fff;
         border: none;
-        border-radius: 4px;
+        border-radius: 6px;
         font-size: 14px;
         cursor: pointer;
-        transition: background 0.2s, transform 0.1s;
+        transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, box-shadow 0.25s ease;
     }
 
-    .btn-add-cart:hover { background: #333; }
-    .btn-add-cart:active { transform: scale(0.95); }
-    .btn-add-cart:disabled { background: #ccc; cursor: not-allowed; }
+    .btn-add-cart::after {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: -120%;
+        width: 70%;
+        height: 100%;
+        background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.28), transparent);
+        transform: skewX(-20deg);
+        transition: left 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        pointer-events: none;
+    }
+
+    .btn-add-cart:hover {
+        background: #c8102e;
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 8px 18px rgba(200, 16, 46, 0.25);
+    }
+    .btn-add-cart:hover::after { left: 135%; }
+    .btn-add-cart:active { transform: translateY(0) scale(0.97); }
+    .btn-add-cart:disabled { background: #ccc; cursor: not-allowed; transform: none; box-shadow: none; }
 
     /* ==================== EMPTY STATE ==================== */
     .empty-state-wrap {

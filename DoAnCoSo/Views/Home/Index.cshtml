@@ -55,12 +55,75 @@
                 </a>
             </div>
         </div>
-        <button class="carousel-control-prev" type="button" data-bs-target="#fsHeroCarousel" data-bs-slide="prev">
+        <button class="carousel-control-prev" type="button" data-bs-target="#fsHeroCarousel" data-bs-slide="prev" aria-label="Banner trước">
             <span class="fs-carousel-nav"><i class="fas fa-chevron-left"></i></span>
         </button>
-        <button class="carousel-control-next" type="button" data-bs-target="#fsHeroCarousel" data-bs-slide="next">
+        <button class="carousel-control-next" type="button" data-bs-target="#fsHeroCarousel" data-bs-slide="next" aria-label="Banner tiếp theo">
             <span class="fs-carousel-nav"><i class="fas fa-chevron-right"></i></span>
         </button>
+    </div>
+
+    <!-- Hero Light Architectural Editorial Showcase (Cool Silver-Slate Shell + Elevated White Feature Cards) -->
+    <div class="fs-hero-editorial">
+        <div class="fs-editorial-shell">
+            <div class="fs-editorial-left">
+                <div class="fs-editorial-accent" aria-hidden="true">
+                    <span class="fs-accent-main"></span>
+                    <span class="fs-accent-dot"></span>
+                </div>
+                <h1 class="fs-hero-heading">Lịch Lãm Thời Trang,<br />Vững Vàng Bản Lĩnh</h1>
+                <p class="fs-hero-desc">Khám phá bộ sưu tập thiết kế hiện đại, phom dáng chuẩn mực và chất liệu cao cấp dành riêng cho phong cách quý ông đương đại.</p>
+                <div class="fs-hero-actions">
+                    <a href="/SanPham?sapXep=moi_nhat" class="fs-cta-btn fs-cta-primary">
+                        <span>Mua ngay</span>
+                        <i class="fas fa-arrow-right"></i>
+                    </a>
+                    <a href="/Outfit" class="fs-cta-btn fs-cta-outline">
+                        <span>Khám phá phối đồ</span>
+                        <i class="fas fa-layer-group"></i>
+                    </a>
+                </div>
+            </div>
+
+            <div class="fs-editorial-right">
+                <div class="fs-feature-tile">
+                    <div class="fs-feature-icon">
+                        <i class="fas fa-shipping-fast" aria-hidden="true"></i>
+                    </div>
+                    <div class="fs-feature-body">
+                        <strong>Miễn phí vận chuyển</strong>
+                        <span>Giao nhanh toàn quốc cho đơn từ 500.000đ</span>
+                    </div>
+                </div>
+                <div class="fs-feature-tile">
+                    <div class="fs-feature-icon">
+                        <i class="fas fa-exchange-alt" aria-hidden="true"></i>
+                    </div>
+                    <div class="fs-feature-body">
+                        <strong>Đổi size linh hoạt</strong>
+                        <span>Hỗ trợ đổi trả dễ dàng trong 30 ngày</span>
+                    </div>
+                </div>
+                <a href="/Outfit" class="fs-feature-tile fs-feature-tile-link">
+                    <div class="fs-feature-icon fs-feature-icon-accent">
+                        <i class="fas fa-cube" aria-hidden="true"></i>
+                    </div>
+                    <div class="fs-feature-body">
+                        <strong>Phối đồ 3D &amp; Thử đồ AI <i class="fas fa-chevron-right fs-tile-arrow" aria-hidden="true"></i></strong>
+                        <span>Gợi ý chuẩn dáng ngay trên trình duyệt</span>
+                    </div>
+                </a>
+                <div class="fs-feature-tile">
+                    <div class="fs-feature-icon">
+                        <i class="fas fa-shield-alt" aria-hidden="true"></i>
+                    </div>
+                    <div class="fs-feature-body">
+                        <strong>Cam kết chính hãng</strong>
+                        <span>Chất liệu cao cấp, đường may tỉ mỉ</span>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </div>
 
@@ -106,7 +169,7 @@
 <!-- 4. FEATURED PRODUCTS (Sản Phẩm Mới Về) -->
 <section class="home-section home-products-section">
     <div class="container-fluid px-3 px-lg-5">
-        <div class="fs-section-header">
+        <div class="fs-section-header fs-reveal">
             <h2 class="fs-title">HÀNG MỚI VỀ</h2>
             <p class="fs-subtitle">NEW ARRIVALS 2026</p>
         </div>
@@ -185,108 +248,128 @@
                     </a>
                 </div>
             </div>
-            <button class="carousel-control-prev" type="button" data-bs-target="#fsBottomCarousel" data-bs-slide="prev">
+            <button class="carousel-control-prev" type="button" data-bs-target="#fsBottomCarousel" data-bs-slide="prev" aria-label="Slide trước">
                 <span class="fs-carousel-nav"><i class="fas fa-chevron-left"></i></span>
             </button>
-            <button class="carousel-control-next" type="button" data-bs-target="#fsBottomCarousel" data-bs-slide="next">
-                <span class="fs-carousel-nav"><i class="fas fa-arrow-right"></i></span>
+            <button class="carousel-control-next" type="button" data-bs-target="#fsBottomCarousel" data-bs-slide="next" aria-label="Slide tiếp theo">
+                <span class="fs-carousel-nav"><i class="fas fa-chevron-right"></i></span>
             </button>
         </div>
     </div>
 </section>
 
-<!-- 6. FASHION STORE LATEST BLOGS / EDITORIAL -->
+<!-- 6. FASHION STORE LATEST BLOGS / INTERACTIVE EXPANDING ACCORDION -->
 <section class="home-section home-blogs">
     <div class="container-fluid px-3 px-lg-5">
-        <div class="fs-blog-header">
+        <div class="fs-blog-header fs-reveal">
             <h2 class="fs-blog-title">BÀI VIẾT MỚI NHẤT</h2>
         </div>
-        <div class="row g-4">
-            @{
-                var latestArticles = ViewBag.LatestArticles as IEnumerable<DoAnCoSo.Models.BaiViet>;
-            }
+        @{
+            var latestArticles = (ViewBag.LatestArticles as IEnumerable<DoAnCoSo.Models.BaiViet>)?.ToList();
+            var fallbackBlogImgs = new[] {
+                "/images/fashionstore/blog_tote.jpg",
+                "/images/fashionstore/blog_white_shirt.jpg",
+                "/images/fashionstore/blog_cafebiz.jpg"
+            };
+        }
+        <div class="fs-blog-accordion" id="fsBlogAccordion">
             @if (latestArticles != null && latestArticles.Any())
             {
-                foreach (var art in latestArticles)
+                var defaultExpandedIdx = latestArticles.Count >= 2 ? 1 : 0;
+                for (int i = 0; i < latestArticles.Count; i++)
                 {
-                    <div class="col-12 col-md-4">
-                        <div class="fs-blog-card h-100">
-                            <div class="fs-blog-img">
-                                <a href="/BaiViet/ChiTiet/@art.MaBaiViet">
-                                    <img src="@(string.IsNullOrEmpty(art.HinhAnh) ? "/images/fashionstore/blog_white_shirt.jpg" : art.HinhAnh)" alt="@art.TieuDe" loading="lazy" />
-                                </a>
-                            </div>
-                            <div class="fs-blog-body">
-                                <h3 class="fs-blog-headline">
-                                    <a href="/BaiViet/ChiTiet/@art.MaBaiViet">@art.TieuDe</a>
-                                </h3>
-                                <div class="fs-blog-date"><i class="far fa-calendar-alt me-1"></i> @art.NgayTao.ToString("dd/MM/yyyy")</div>
-                                <a href="/BaiViet/ChiTiet/@art.MaBaiViet" class="fs-blog-link">Xem chi tiết &rarr;</a>
-                            </div>
+                    var art = latestArticles[i];
+                    var imgSrc = string.IsNullOrEmpty(art.HinhAnh) ? fallbackBlogImgs[i % fallbackBlogImgs.Length] : art.HinhAnh;
+                    if (imgSrc.Contains("news_office_gentleman.png", StringComparison.OrdinalIgnoreCase))
+                    {
+                        imgSrc = "/images/fashionstore/blog_cafebiz.jpg";
+                    }
+                    <article class="fs-blog-card @(i == defaultExpandedIdx ? "is-expanded" : "")" data-blog-index="@i">
+                        <a href="/BaiViet/ChiTiet/@art.MaBaiViet" class="fs-blog-img" aria-label="@art.TieuDe">
+                            <img src="@imgSrc" alt="@art.TieuDe" loading="lazy" />
+                        </a>
+                        <div class="fs-blog-body">
+                            <h3 class="fs-blog-headline">
+                                <a href="/BaiViet/ChiTiet/@art.MaBaiViet" title="@art.TieuDe">@art.TieuDe</a>
+                            </h3>
+                            <div class="fs-blog-date">@art.NgayTao.ToString("dd") tháng @art.NgayTao.ToString("MM, yyyy")</div>
+                            <a href="/BaiViet/ChiTiet/@art.MaBaiViet" class="fs-blog-link">Xem chi tiết <i class="fas fa-arrow-right"></i></a>
                         </div>
-                    </div>
+                    </article>
                 }
             }
             else
             {
-                <div class="col-12 col-md-4">
-                    <div class="fs-blog-card">
-                        <div class="fs-blog-img">
-                            <a href="/BaiViet">
-                                <img src="/images/fashionstore/blog_tote.jpg" asp-append-version="true" alt="FASHION STORE Tặng Túi Tote Thời Trang" loading="lazy" />
-                            </a>
-                        </div>
-                        <div class="fs-blog-body">
-                            <h3 class="fs-blog-headline">
-                                <a href="/BaiViet">FASHION STORE TẶNG TÚI TOTE THỜI TRANG</a>
-                            </h3>
-                            <div class="fs-blog-date">Chương trình khuyến mãi</div>
-                            <a href="/BaiViet" class="fs-blog-link">Xem chi tiết &rarr;</a>
-                        </div>
+                <article class="fs-blog-card" data-blog-index="0">
+                    <a href="/BaiViet" class="fs-blog-img" aria-label="FASHION STORE Tặng Túi Tote Thời Trang">
+                        <img src="/images/fashionstore/blog_tote.jpg" asp-append-version="true" alt="FASHION STORE Tặng Túi Tote Thời Trang" loading="lazy" />
+                    </a>
+                    <div class="fs-blog-body">
+                        <h3 class="fs-blog-headline">
+                            <a href="/BaiViet">FASHION STORE TẶNG TÚI TOTE THỜI TRANG</a>
+                        </h3>
+                        <div class="fs-blog-date">Chương trình khuyến mãi</div>
+                        <a href="/BaiViet" class="fs-blog-link">Xem chi tiết <i class="fas fa-arrow-right"></i></a>
                     </div>
-                </div>
-                <div class="col-12 col-md-4">
-                    <div class="fs-blog-card">
-                        <div class="fs-blog-img">
-                            <a href="/BaiViet">
-                                <img src="/images/fashionstore/blog_white_shirt.jpg" alt="Chọn Sơ Mi Trắng Chọn FASHION STORE" loading="lazy" />
-                            </a>
-                        </div>
-                        <div class="fs-blog-body">
-                            <h3 class="fs-blog-headline">
-                                <a href="/BaiViet">CHỌN SƠ MI TRẮNG - CHỌN FASHION STORE</a>
-                            </h3>
-                            <div class="fs-blog-date">Xu hướng thời trang</div>
-                            <a href="/BaiViet" class="fs-blog-link">Xem chi tiết &rarr;</a>
-                        </div>
+                </article>
+                <article class="fs-blog-card is-expanded" data-blog-index="1">
+                    <a href="/BaiViet" class="fs-blog-img" aria-label="Chọn Sơ Mi Trắng Chọn FASHION STORE">
+                        <img src="/images/fashionstore/blog_white_shirt.jpg" alt="Chọn Sơ Mi Trắng Chọn FASHION STORE" loading="lazy" />
+                    </a>
+                    <div class="fs-blog-body">
+                        <h3 class="fs-blog-headline">
+                            <a href="/BaiViet">CHỌN SƠ MI TRẮNG - CHỌN FASHION STORE</a>
+                        </h3>
+                        <div class="fs-blog-date">Xu hướng thời trang</div>
+                        <a href="/BaiViet" class="fs-blog-link">Xem chi tiết <i class="fas fa-arrow-right"></i></a>
                     </div>
-                </div>
-                <div class="col-12 col-md-4">
-                    <div class="fs-blog-card">
-                        <div class="fs-blog-img">
-                            <a href="/Home/GioiThieu">
-                                <img src="/images/fashionstore/blog_cafebiz.jpg" alt="FASHION STORE x CafeBiz" loading="lazy" />
-                            </a>
-                        </div>
-                        <div class="fs-blog-body">
-                            <h3 class="fs-blog-headline">
-                                <a href="/Home/GioiThieu">EMAGAZINE - HÀNH TRÌNH HIỆN ĐẠI HÓA DI SẢN THỜI TRANG</a>
-                            </h3>
-                            <div class="fs-blog-date">Câu chuyện thương hiệu</div>
-                            <a href="/Home/GioiThieu" class="fs-blog-link">Xem chi tiết &rarr;</a>
-                        </div>
+                </article>
+                <article class="fs-blog-card" data-blog-index="2">
+                    <a href="/Home/GioiThieu" class="fs-blog-img" aria-label="FASHION STORE x CafeBiz">
+                        <img src="/images/fashionstore/blog_cafebiz.jpg" alt="FASHION STORE x CafeBiz" loading="lazy" />
+                    </a>
+                    <div class="fs-blog-body">
+                        <h3 class="fs-blog-headline">
+                            <a href="/Home/GioiThieu">EMAGAZINE - HÀNH TRÌNH HIỆN ĐẠI HÓA DI SẢN THỜI TRANG</a>
+                        </h3>
+                        <div class="fs-blog-date">Câu chuyện thương hiệu</div>
+                        <a href="/Home/GioiThieu" class="fs-blog-link">Xem chi tiết <i class="fas fa-arrow-right"></i></a>
                     </div>
-                </div>
+                </article>
             }
         </div>
     </div>
 </section>
+
+<script>
+    (function () {
+        var accordion = document.getElementById('fsBlogAccordion');
+        if (!accordion) return;
+        var cards = accordion.querySelectorAll('.fs-blog-card');
+        if (!cards.length) return;
+
+        function setExpanded(target) {
+            cards.forEach(function (card) {
+                card.classList.toggle('is-expanded', card === target);
+            });
+        }
+
+        cards.forEach(function (card) {
+            card.addEventListener('mouseenter', function () {
+                setExpanded(card);
+            });
+            card.addEventListener('focusin', function () {
+                setExpanded(card);
+            });
+        });
+    })();
+</script>
 
 <!-- 7. FASHION STORE SUBSCRIBE & VIDEO PROMO (Split 50/50) -->
 <section class="home-section home-subcribe">
     <div class="home-subcribe-container">
         <div class="home-subcribe--left" style="background-image: url('/images/fashionstore/newsletter_bg.jpg');">
-            <div class="fs-subcribe-card">
+            <div class="fs-subcribe-card fs-reveal">
                 <h3 class="fs-subcribe-heading">ĐĂNG KÝ NHẬN KHUYẾN MÃI</h3>
                 <p class="fs-subcribe-desc">Đừng bỏ lỡ hàng ngàn sản phẩm và chương trình siêu hấp dẫn từ FASHION STORE</p>
                 <form class="fs-subcribe-form" onsubmit="event.preventDefault(); alert('Cảm ơn bạn đã đăng ký nhận tin khuyến mãi từ FASHION STORE!');">

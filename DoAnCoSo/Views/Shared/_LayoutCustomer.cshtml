@@ -359,285 +359,147 @@
 
 
         /* ========================================================
-
-           DROPDOWN MENU ÁO, QUẦN & PHỤ KIỆN (DANH MỤC + BANNER FASHION)
-
+           DROPDOWN MENU ÁO, QUẦN & PHỤ KIỆN (LIGHT EDITORIAL THEME)
            ======================================================== */
-
         .nav-dropdown-ao-panel,
-
         .nav-dropdown-quan-panel,
-
         .nav-dropdown-phukien-panel {
-
             position: absolute;
-
             top: 100%;
-
             left: 0;
-
             width: 580px;
-
-            background-color: #0b0b0b;
-
-            border: 1px solid rgba(255, 255, 255, 0.15);
-
-            border-radius: 8px;
-
-            padding: 16px 18px;
-
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
-
+            background-color: #ffffff;
+            border: 1px solid #d8e0ea;
+            border-radius: 12px;
+            padding: 18px 20px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14);
             display: flex;
-
             align-items: center;
-
             gap: 18px;
-
             opacity: 0;
-
             visibility: hidden;
-
             transform: translateY(10px);
-
-            transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
-
+            transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.25s;
             z-index: 1050;
-
             pointer-events: none;
-
         }
-
-
 
         .nav-dropdown-phukien-panel {
-
             width: 630px;
-
         }
-
-
 
         /* Hover bridge: đảm bảo di chuột từ nút xuống menu không bị mất */
-
         .nav-dropdown-ao-panel::before,
-
         .nav-dropdown-quan-panel::before,
-
         .nav-dropdown-phukien-panel::before {
-
             content: '';
-
             position: absolute;
-
-            top: -15px;
-
+            top: -16px;
             left: 0;
-
             right: 0;
-
-            height: 15px;
-
+            height: 16px;
             background: transparent;
-
         }
-
-
 
         .nav-item-dropdown:hover .nav-dropdown-ao-panel,
-
         .nav-item-dropdown:hover .nav-dropdown-quan-panel,
-
         .nav-item-dropdown:hover .nav-dropdown-phukien-panel {
-
             opacity: 1;
-
             visibility: visible;
-
             transform: translateY(0);
-
             pointer-events: auto;
-
         }
-
-
 
         .nav-item-dropdown:hover .nav-dropdown-toggle i {
-
             transform: rotate(180deg);
-
         }
-
-
 
         /* Cột danh mục */
-
         .ao-dropdown-links,
-
         .quan-dropdown-links {
-
             flex: 0 0 210px;
-
             display: flex;
-
             flex-direction: column;
-
             gap: 2px;
-
         }
-
-
 
         .phukien-dropdown-links {
-
             flex: 0 0 265px;
-
             display: flex;
-
             flex-direction: column;
-
             gap: 4px;
-
         }
-
-
 
         .ao-link-item,
-
         .quan-link-item,
-
         .phukien-link-item {
-
             display: flex !important;
-
             align-items: center;
-
-            padding: 6px 10px !important;
-
-            color: rgba(255, 255, 255, 0.85) !important;
-
+            padding: 7px 10px !important;
+            color: #374151 !important;
             font-size: 12.5px !important;
-
             font-weight: 500 !important;
-
             text-decoration: none !important;
-
-            letter-spacing: 0.3px !important;
-
-            border-radius: 4px;
-
+            letter-spacing: 0.2px !important;
+            border-radius: 6px;
             transition: all 0.2s ease !important;
-
             text-align: left !important;
-
             white-space: nowrap;
-
         }
-
-
 
         .ao-link-item:hover,
-
         .quan-link-item:hover,
-
         .phukien-link-item:hover {
-
-            color: #ffffff !important;
-
-            background-color: rgba(255, 255, 255, 0.12) !important;
-
-            transform: translateX(3px);
-
+            color: #0f172a !important;
+            background-color: #eef2f6 !important;
+            transform: translateX(4px);
         }
-
-
 
         .ao-link-item.ao-link-all,
-
         .quan-link-item.quan-link-all,
-
         .phukien-link-item.phukien-link-all {
-
-            color: #ffffff !important;
-
+            color: #1e293b !important;
             font-weight: 700 !important;
-
-            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-
-            padding-bottom: 7px !important;
-
-            margin-bottom: 4px;
-
-            border-radius: 0;
-
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 8px !important;
+            margin-bottom: 5px;
+            border-radius: 6px 6px 0 0;
         }
-
-
 
         /* Phụ kiện sub-columns */
-
         .phukien-subgroups {
-
             display: grid;
-
             grid-template-columns: 1fr 1fr;
-
             gap: 10px;
-
         }
-
-
 
         .phukien-subgroup-head,
         .nav-links-adidas li a.phukien-subgroup-head {
-
             display: flex;
-
             align-items: center;
-
             font-size: 11px;
-
             font-weight: 700;
-
             letter-spacing: 0.5px;
-
-            color: #f59e0b;
-
+            color: #92400e;
             padding: 4px 6px 6px 6px;
-
             margin-bottom: 4px;
-
-            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-
+            border-bottom: 1px solid #e5e7eb;
             text-decoration: none;
-
             text-transform: uppercase;
-
             line-height: 1.3;
-
         }
-
-
 
         .phukien-subgroup-head.head-other,
         .nav-links-adidas li a.phukien-subgroup-head.head-other {
-
-            color: #38bdf8;
-
+            color: #0369a1;
         }
-
-
 
         .phukien-subgroup-head:hover,
         .nav-links-adidas li a.phukien-subgroup-head:hover {
-
-            color: #ffffff;
-
-            background-color: rgba(255, 255, 255, 0.08);
-
+            color: #1e293b;
+            background-color: #f3f4f6;
+            border-radius: 4px;
         }
-
-
 
         .nav-links-adidas li a.phukien-subgroup-head::after,
         .nav-links-adidas li a.ao-link-item::after,
@@ -648,100 +510,53 @@
         .nav-links-adidas li a.quan-banner-link::after,
         .nav-links-adidas li a.phukien-banner-link::after,
         .nav-links-adidas li a.khampha-banner-link::after {
-
             display: none !important;
-
         }
-
-
 
         .phukien-subgroups .phukien-link-item {
-
             padding: 4px 6px !important;
-
             font-size: 11.5px !important;
-
         }
-
-
 
         /* Banner bên phải */
-
         .ao-dropdown-banner,
-
         .quan-dropdown-banner,
-
         .phukien-dropdown-banner {
-
             flex: 1;
-
             min-width: 0;
-
         }
-
-
 
         .ao-banner-link,
-
         .quan-banner-link,
-
         .phukien-banner-link {
-
             display: block;
-
-            border-radius: 6px;
-
+            border-radius: 8px;
             overflow: hidden;
-
-            background: #ffffff;
-
-            border: 1px solid rgba(255, 255, 255, 0.1);
-
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
-
+            background: #f8fafc;
+            border: 1px solid #eef0f3;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
             text-decoration: none;
-
             height: 150px;
-
         }
-
-
 
         .ao-banner-link:hover,
-
         .quan-banner-link:hover,
-
         .phukien-banner-link:hover {
-
             transform: scale(1.02);
-
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
-
+            box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
         }
-
-
 
         .ao-banner-link img,
-
         .quan-banner-link img,
-
         .phukien-banner-link img {
-
             width: 100%;
-
             height: 100%;
-
             object-fit: cover;
-
             display: block;
-
         }
 
-    
         /* ========================================================
-           MEGA DROPDOWN KHÁM PHÁ (ĐỒNG BỘ STYLE ÁO & QUẦN)
+           MEGA DROPDOWN KHÁM PHÁ (ĐỒNG BỘ LIGHT EDITORIAL THEME)
            ======================================================== */
         .nav-dropdown-khampha-panel {
             position: absolute;
@@ -749,18 +564,18 @@
             left: auto;
             right: 0;
             width: 580px;
-            background-color: #0b0b0b;
-            border: 1px solid rgba(255, 255, 255, 0.15);
-            border-radius: 8px;
-            padding: 16px 18px;
-            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.7);
+            background-color: #ffffff;
+            border: 1px solid #d8e0ea;
+            border-radius: 12px;
+            padding: 18px 20px;
+            box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14);
             display: flex;
             align-items: center;
             gap: 18px;
             opacity: 0;
             visibility: hidden;
             transform: translateY(10px);
-            transition: opacity 0.25s ease, transform 0.25s ease, visibility 0.25s;
+            transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1), transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.25s;
             z-index: 1050;
             pointer-events: none;
         }
@@ -768,10 +583,10 @@
         .nav-dropdown-khampha-panel::before {
             content: '';
             position: absolute;
-            top: -15px;
+            top: -16px;
             left: 0;
             right: 0;
-            height: 15px;
+            height: 16px;
             background: transparent;
         }
 
@@ -792,31 +607,31 @@
         .khampha-link-item {
             display: flex !important;
             align-items: center;
-            padding: 6px 10px !important;
-            color: rgba(255, 255, 255, 0.85) !important;
+            padding: 7px 10px !important;
+            color: #374151 !important;
             font-size: 12.5px !important;
             font-weight: 500 !important;
             text-decoration: none !important;
-            letter-spacing: 0.3px !important;
-            border-radius: 4px;
+            letter-spacing: 0.2px !important;
+            border-radius: 6px;
             transition: all 0.2s ease !important;
             text-align: left !important;
             white-space: nowrap;
         }
 
         .khampha-link-item:hover {
-            color: #ffffff !important;
-            background-color: rgba(255, 255, 255, 0.12) !important;
-            transform: translateX(3px);
+            color: #0f172a !important;
+            background-color: #eef2f6 !important;
+            transform: translateX(4px);
         }
 
         .khampha-link-item.khampha-link-all {
-            color: #ffffff !important;
+            color: #1e293b !important;
             font-weight: 700 !important;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-            padding-bottom: 7px !important;
-            margin-bottom: 4px;
-            border-radius: 0;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 8px !important;
+            margin-bottom: 5px;
+            border-radius: 6px 6px 0 0;
         }
 
         .khampha-dropdown-banner {
@@ -826,19 +641,19 @@
 
         .khampha-banner-link {
             display: block;
-            border-radius: 6px;
+            border-radius: 8px;
             overflow: hidden;
-            background: #ffffff;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
-            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            background: #f8fafc;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.3s ease;
             text-decoration: none;
             height: 150px;
         }
 
         .khampha-banner-link:hover {
-            transform: scale(1.02);
-            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+            transform: scale(1.025);
+            box-shadow: 0 10px 24px rgba(15, 23, 42, 0.14);
         }
 
         .khampha-banner-link img {
@@ -875,6 +690,13 @@
             padding-left: 48px;
         }
 
+        .ao-link-all i,
+        .quan-link-all i,
+        .phukien-link-all i,
+        .khampha-link-all i {
+            color: #1e293b !important;
+        }
+
         /* Header search & mobile drawer polish */
         .navbar-balenciaga .nav-actions {
             flex-shrink: 0;
@@ -890,16 +712,17 @@
         }
 
         .nav-search-wrap .nav-search-camera-btn:hover {
-            color: #ffffff;
+            color: #1e293b;
         }
 
         .nav-mobile-toggle {
-            color: #ffffff;
+            color: #1f2937;
         }
 
         .nav-mobile-toggle:hover,
         .nav-mobile-toggle:active {
-            background: rgba(255, 255, 255, 0.14);
+            background: #f3f4f6;
+            color: #1e293b;
         }
 
         .mobile-search-input {
@@ -910,22 +733,41 @@
             max-height: 750px;
         }
 
-        @@media (min-width: 992px) and (max-width: 1199.98px) {
+        @@media (min-width: 992px) and (max-width: 1279.98px) {
             .navbar-balenciaga .nav-inner {
-                padding: 0 20px;
+                padding: 0 18px;
+                gap: 10px;
             }
             .navbar-balenciaga .nav-brand {
-                margin-right: 16px !important;
+                margin-right: 4px !important;
+            }
+            .navbar-balenciaga .nav-brand img {
+                height: 20px !important;
             }
             .nav-links-adidas {
-                gap: 4px;
+                gap: 2px;
             }
             .nav-links-adidas li a {
-                padding: 8px 8px;
-                font-size: 11px;
+                padding: 8px 6px;
+                font-size: 10.5px;
+                letter-spacing: 0.3px;
+            }
+            .navbar-balenciaga .nav-actions {
+                gap: 6px;
             }
             .nav-search-wrap {
-                width: 150px;
+                width: 235px;
+                padding-left: 14px;
+            }
+            .nav-search-wrap:focus-within {
+                width: 255px;
+            }
+            .nav-search-input {
+                font-size: 11.5px;
+            }
+            .nav-action-btn-custom {
+                width: 36px;
+                height: 36px;
             }
         }
 
@@ -937,84 +779,68 @@
 
 
 
-    <!-- ANNOUNCEMENT BAR (UPGRADED PROMO SLIDER) -->
-
-    <div class="announcement-bar-wrapper" id="promoBarWrapper">
-
-        <button class="promo-nav-btn prev-btn" id="promoPrevBtn" aria-label="Khuyến mãi trước">
-
-            <i class="fas fa-chevron-left"></i>
-
-        </button>
-
-        <div class="announcement-bar-slider" id="promoSlider">
-
-            <!-- Slide 1 -->
-
-            <div class="promo-slide active">
-
-                <span class="promo-text">🚚 Miễn phí vận chuyển toàn quốc cho đơn hàng từ 500.000đ</span>
-
-                <a href="/SanPham" class="promo-btn btn-bounce">Mua ngay <i class="fas fa-shopping-bag"></i></a>
-
+    <!-- ANNOUNCEMENT BAR (REFINED EDITORIAL MARQUEE — PAUSES ON HOVER) -->
+    <div class="announcement-bar-wrapper" id="promoBarWrapper" role="region" aria-label="Thông báo khuyến mãi">
+        <div class="promo-marquee">
+            <div class="promo-marquee-track">
+                <!-- Group 1 -->
+                <div class="promo-marquee-group">
+                    <div class="promo-marquee-item">
+                        <i class="fas fa-truck promo-icon" aria-hidden="true"></i>
+                        <span class="promo-text">Miễn phí vận chuyển toàn quốc cho đơn hàng từ 500.000đ</span>
+                        <a href="/SanPham" class="promo-inline-link">Mua ngay <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <span class="promo-divider" aria-hidden="true"></span>
+                    <div class="promo-marquee-item">
+                        <i class="fas fa-tag promo-icon" aria-hidden="true"></i>
+                        <span class="promo-text">Thành viên mới nhận ngay ưu đãi giảm 10% với mã <button type="button" class="promo-code promo-code-copy" data-code="NEW10" title="Nhấn để sao chép mã NEW10">NEW10</button></span>
+                        <a href="/Auth/Register" class="promo-inline-link">Đăng ký <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <span class="promo-divider" aria-hidden="true"></span>
+                    <div class="promo-marquee-item">
+                        <i class="fas fa-bolt promo-icon" aria-hidden="true"></i>
+                        <span class="promo-text">Bộ sưu tập Hè 2026 — Đồng giá đặc biệt chỉ từ 199.000đ</span>
+                        <a href="/SanPham?sapXep=moi_nhat" class="promo-inline-link promo-inline-accent">Khám phá ngay <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <span class="promo-divider" aria-hidden="true"></span>
+                </div>
+                <!-- Group 2 (Seamless Loop Duplicate) -->
+                <div class="promo-marquee-group" aria-hidden="true">
+                    <div class="promo-marquee-item">
+                        <i class="fas fa-truck promo-icon"></i>
+                        <span class="promo-text">Miễn phí vận chuyển toàn quốc cho đơn hàng từ 500.000đ</span>
+                        <a href="/SanPham" class="promo-inline-link" tabindex="-1">Mua ngay <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <span class="promo-divider"></span>
+                    <div class="promo-marquee-item">
+                        <i class="fas fa-tag promo-icon"></i>
+                        <span class="promo-text">Thành viên mới nhận ngay ưu đãi giảm 10% với mã <button type="button" class="promo-code promo-code-copy" data-code="NEW10" tabindex="-1" title="Nhấn để sao chép mã NEW10">NEW10</button></span>
+                        <a href="/Auth/Register" class="promo-inline-link" tabindex="-1">Đăng ký <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <span class="promo-divider"></span>
+                    <div class="promo-marquee-item">
+                        <i class="fas fa-bolt promo-icon"></i>
+                        <span class="promo-text">Bộ sưu tập Hè 2026 — Đồng giá đặc biệt chỉ từ 199.000đ</span>
+                        <a href="/SanPham?sapXep=moi_nhat" class="promo-inline-link promo-inline-accent" tabindex="-1">Khám phá ngay <i class="fas fa-arrow-right"></i></a>
+                    </div>
+                    <span class="promo-divider"></span>
+                </div>
             </div>
-
-            <!-- Slide 2 -->
-
-            <div class="promo-slide">
-
-                <span class="promo-text">🔥 Đăng ký thành viên mới - Nhận ngay mã giảm 10%: <strong class="promo-code">NEW10</strong></span>
-
-                <a href="/Auth/Register" class="promo-btn btn-glow">Đăng ký ngay <i class="fas fa-arrow-right"></i></a>
-
-            </div>
-
-            <!-- Slide 3 -->
-
-            <div class="promo-slide">
-
-                <span class="promo-text">⚡ Chương trình đồng giá hè săn deal hot chỉ từ 199.000đ</span>
-
-                <a href="/SanPham?sapXep=moi_nhat" class="promo-btn btn-gradient">Săn Deal <i class="fas fa-fire"></i></a>
-
-            </div>
-
         </div>
-
-        <button class="promo-nav-btn next-btn" id="promoNextBtn" aria-label="Khuyến mãi tiếp theo">
-
-            <i class="fas fa-chevron-right"></i>
-
-        </button>
-
     </div>
 
-
-
     <!-- NAVBAR -->
-
     <nav class="navbar-balenciaga" id="mainNav">
-
         <div class="nav-inner">
 
-
-
             <!-- Mobile Hamburger Button -->
-
             <button class="nav-mobile-toggle d-flex d-lg-none" id="btnMobileMenuToggle" type="button" aria-label="Mở menu" onclick="toggleMobileDrawer(true)">
-
                 <i class="fas fa-bars"></i>
-
             </button>
 
-
-
             <!-- Logo -->
-
-            <a class="nav-brand" asp-controller="Home" asp-action="Index" style="display: flex; align-items: center; text-decoration: none; margin-right: 32px;">
-
-                <img src="/images/fashionstore/logo.svg" alt="FASHION STORE" style="height: 24px; width: auto;" />
-
+            <a class="nav-brand" asp-controller="Home" asp-action="Index" style="display: flex; align-items: center; text-decoration: none;">
+                <img src="/images/fashionstore/logo.svg" asp-append-version="true" alt="FASHION STORE" style="height: 23px; width: auto;" />
             </a>
 
 
@@ -1306,69 +1132,37 @@
 
 
 
-                <!-- Search -->
-
+                <!-- Search (Pill Style — Right Column) -->
                 <form action="/SanPham" method="get" role="search" class="nav-search-wrap d-none d-md-flex">
-
                     <input type="text" name="tuKhoa" class="nav-search-input"
-
-                           placeholder="Tìm kiếm..."
-
+                           placeholder="Tìm kiếm sản phẩm..."
                            aria-label="Tìm kiếm sản phẩm"
-
                            value="@Context.Request.Query["tuKhoa"]" />
-
                     <button type="button" class="nav-search-camera-btn" id="visualSearchBtn" title="Tìm kiếm bằng hình ảnh" aria-label="Tìm kiếm bằng hình ảnh">
-
                         <i class="fas fa-camera"></i>
-
                     </button>
-
                     <button type="submit" class="nav-search-btn" title="Tìm kiếm" aria-label="Tìm kiếm">
-
                         <i class="fas fa-search"></i>
-
                     </button>
-
                 </form>
 
-
-
                 <!-- Cart -->
-
                 @await Component.InvokeAsync("CartBadge")
 
-
-
-
-
                 @if (string.IsNullOrEmpty(userSession))
-
                 {
-
-                    <a href="/Auth/Login" class="nav-action-btn-custom" title="Đăng nhập / Đăng ký tài khoản">
-
+                    <a href="/Auth/Login" class="nav-action-btn-custom" title="Đăng nhập / Đăng ký tài khoản" aria-label="Đăng nhập hoặc đăng ký tài khoản">
                         <i class="fas fa-user"></i>
-
                     </a>
-
                 }
-
                 else
-
                 {
-
                     <div class="nav-user-dropdown" id="navUserDropdown">
-
-                        <button type="button" class="nav-action-btn-custom" onclick="toggleUserMenu(event)" id="navUserBtn" title="Tài khoản: @userSession">
-
+                        <button type="button" class="nav-action-btn-custom" onclick="toggleUserMenu(event)" id="navUserBtn" title="Tài khoản: @userSession" aria-label="Tài khoản">
                             <i class="fas fa-user"></i>
-
                         </button>
-
                         <div class="nav-user-menu" id="navUserMenu">
-
-                            <div class="px-3 py-2 text-white bg-dark border-bottom d-flex align-items-center justify-content-between" style="font-size:11px; font-weight:700;">
+                            <div class="px-3 py-2 text-white border-bottom d-flex align-items-center justify-content-between" style="background:#1e293b; font-size:11px; font-weight:700;">
 
                                 <span><i class="fas fa-user-circle me-1 text-warning"></i> @userSession</span>
 
@@ -1444,7 +1238,7 @@
 
             <a href="/" class="mobile-nav-logo" style="display:flex; align-items:center;">
 
-                <img src="/images/fashionstore/logo.svg" alt="FASHION STORE" style="height: 20px; width: auto;" />
+                <img src="/images/fashionstore/logo.svg" asp-append-version="true" alt="FASHION STORE" style="height: 20px; width: auto;" />
 
             </a>
 
@@ -2178,172 +1972,38 @@
 
 
 
-        /* ===== PROMOTIONAL SLIDER ===== */
-
+        /* ===== PROMOTIONAL MARQUEE COPY CODE & SCROLL REVEAL ===== */
         (function () {
-
-            var slides = document.querySelectorAll('.promo-slide');
-
-            var prevBtn = document.getElementById('promoPrevBtn');
-
-            var nextBtn = document.getElementById('promoNextBtn');
-
-            var wrapper = document.getElementById('promoBarWrapper');
-
-            var currentIndex = 0;
-
-            var slideInterval = null;
-
-            var intervalDuration = 4000; // 4 seconds
-
-
-
-            if (slides.length === 0) return;
-
-
-
-            function showSlide(index) {
-
-                slides.forEach(function (slide, i) {
-
-                    if (i === index) {
-
-                        slide.classList.add('active');
-
-                    } else {
-
-                        slide.classList.remove('active');
-
-                    }
-
-                });
-
-            }
-
-
-
-            function nextSlide() {
-
-                currentIndex = (currentIndex + 1) % slides.length;
-
-                showSlide(currentIndex);
-
-            }
-
-
-
-            function prevSlide() {
-
-                currentIndex = (currentIndex - 1 + slides.length) % slides.length;
-
-                showSlide(currentIndex);
-
-            }
-
-
-
-            function startAutoPlay() {
-
-                if (slideInterval) clearInterval(slideInterval);
-
-                slideInterval = setInterval(nextSlide, intervalDuration);
-
-            }
-
-
-
-            function stopAutoPlay() {
-
-                if (slideInterval) clearInterval(slideInterval);
-
-            }
-
-
-
-            // Event Listeners
-
-            if (prevBtn) {
-
-                prevBtn.addEventListener('click', function () {
-
-                    prevSlide();
-
-                    startAutoPlay(); // restart timer
-
-                });
-
-            }
-
-
-
-            if (nextBtn) {
-
-                nextBtn.addEventListener('click', function () {
-
-                    nextSlide();
-
-                    startAutoPlay(); // restart timer
-
-                });
-
-            }
-
-
-
-            if (wrapper) {
-
-                wrapper.addEventListener('mouseenter', stopAutoPlay);
-
-                wrapper.addEventListener('mouseleave', startAutoPlay);
-
-            }
-
-
-
-            // Start first slide and autoplay
-
-            showSlide(currentIndex);
-
-            startAutoPlay();
-
-
-
-            // Copy promo code logic
-
-            var copyBtn = document.getElementById('btnCopyPromoCode');
-
-            if (copyBtn) {
-
-                copyBtn.addEventListener('click', function (e) {
-
+            document.querySelectorAll('.promo-code-copy').forEach(function (btn) {
+                btn.addEventListener('click', function (e) {
                     e.preventDefault();
-
-                    var code = copyBtn.getAttribute('data-code') || "NEW10";
-
-                    navigator.clipboard.writeText(code).then(function () {
-
-                        // Use existing system showCartToast function
-
-                        if (typeof showCartToast === 'function') {
-
-                            showCartToast('Đã sao chép mã giảm giá ' + code + ' vào bộ nhớ tạm!', true);
-
-                        } else {
-
-                            alert('Đã sao chép mã giảm giá ' + code + '!');
-
-                        }
-
-                    }).catch(function (err) {
-
-                        console.error('Không thể sao chép: ', err);
-
-                    });
-
+                    var code = btn.getAttribute('data-code') || 'NEW10';
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        navigator.clipboard.writeText(code).then(function () {
+                            if (typeof showCartToast === 'function') {
+                                showCartToast('Đã sao chép mã giảm giá ' + code + '!', true);
+                            }
+                        }).catch(function () {});
+                    }
                 });
+            });
 
+            var revealEls = document.querySelectorAll('.fs-reveal');
+            if (revealEls.length > 0 && 'IntersectionObserver' in window && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                var observer = new IntersectionObserver(function (entries) {
+                    entries.forEach(function (entry) {
+                        if (entry.isIntersecting) {
+                            entry.target.classList.add('fs-revealed');
+                            observer.unobserve(entry.target);
+                        }
+                    });
+                }, { threshold: 0.12, rootMargin: '0px 0px -30px 0px' });
+
+                revealEls.forEach(function (el) {
+                    el.classList.add('fs-reveal-ready');
+                    observer.observe(el);
+                });
             }
-
         })();
 
 
