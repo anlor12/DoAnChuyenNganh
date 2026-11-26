@@ -60,6 +60,15 @@
 
     <title>@ViewData["Title"] — FASHION STORE</title>
 
+    @{
+        var canonicalUrl = $"{Context.Request.Scheme}://{Context.Request.Host}{Context.Request.Path}";
+    }
+    <link rel="canonical" href="@canonicalUrl" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="@ViewData["Title"] — FASHION STORE" />
+    <meta property="og:url" content="@canonicalUrl" />
+    <meta property="og:site_name" content="FASHION STORE" />
+
     <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
@@ -1688,7 +1697,7 @@
 
                     </div>
 
-                    <a href="http://online.gov.vn" target="_blank" rel="nofollow">
+                    <a href="https://online.gov.vn" target="_blank" rel="nofollow noopener noreferrer">
 
                         <img src="https://webmedia.com.vn/images/2021/09/logo-da-thong-bao-bo-cong-thuong-mau-xanh.png" alt="Đã thông báo bộ công thương" style="height: 40px; max-width: 130px; object-fit: contain;">
 

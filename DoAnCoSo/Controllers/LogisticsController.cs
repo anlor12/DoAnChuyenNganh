@@ -72,6 +72,11 @@ namespace DoAnCoSo.Controllers
         [HttpPost("DispatchOrder/{orderId}")]
         public async Task<IActionResult> DispatchOrder(int orderId, [FromQuery] string? carrierCode)
         {
+            if (HttpContext.Session.GetString("VaiTro") != "Quản trị viên")
+            {
+                return Unauthorized(new { success = false, message = "Bạn không có quyền thực hiện thao tác này." });
+            }
+
             var order = await _context.DonHangs.FindAsync(orderId);
             if (order == null) return NotFound(new { success = false, message = "Không tìm thấy đơn hàng" });
 

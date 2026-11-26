@@ -658,6 +658,15 @@ namespace DoAnCoSo.Controllers
             }
         }
 
+        private bool IsOrderAccessible(DonHang donHang)
+        {
+            var username = HttpContext.Session.GetString("AdminUser");
+            var vaiTro = HttpContext.Session.GetString("VaiTro");
+            if (string.IsNullOrEmpty(username)) return false;
+            if (vaiTro == "Quản trị viên") return true;
+            return donHang.NguoiDung?.TaiKhoan?.TenDangNhap == username;
+        }
+
         /// <summary>
         /// GET: /Cart/PaymentGateway
         /// Giao diện Cổng thanh toán trực tuyến (VNPAY / Ví MoMo) với mã QR động và thời gian đếm ngược
@@ -666,6 +675,8 @@ namespace DoAnCoSo.Controllers
         public async Task<IActionResult> PaymentGateway(int orderId, string method = "VNPAY")
         {
             var donHang = await _context.DonHangs
+                .Include(d => d.NguoiDung!)
+                    .ThenInclude(n => n.TaiKhoan)
                 .Include(d => d.ChiTietDonHangs)
                 .ThenInclude(c => c.BienTheSanPham!)
                 .ThenInclude(b => b.SanPham)
@@ -674,6 +685,11 @@ namespace DoAnCoSo.Controllers
             if (donHang == null)
             {
                 return RedirectToAction("Index");
+            }
+
+            if (!IsOrderAccessible(donHang))
+            {
+                return RedirectToAction("Login", "Auth");
             }
 
             ViewBag.Method = method.ToUpper();
@@ -686,10 +702,18 @@ namespace DoAnCoSo.Controllers
         /// </summary>
         public async Task<IActionResult> PaymentCallback(int orderId, string method, string status = "00", string? transId = null)
         {
-            var donHang = await _context.DonHangs.FindAsync(orderId);
+            var donHang = await _context.DonHangs
+                .Include(d => d.NguoiDung!)
+                    .ThenInclude(n => n.TaiKhoan)
+                .FirstOrDefaultAsync(d => d.MaDonHang == orderId);
             if (donHang == null)
             {
                 return RedirectToAction("Index");
+            }
+
+            if (!IsOrderAccessible(donHang))
+            {
+                return RedirectToAction("Login", "Auth");
             }
 
             if (status == "00" || status == "success")
@@ -718,10 +742,16 @@ namespace DoAnCoSo.Controllers
                 .Include(d => d.ChiTietDonHangs)
                     .ThenInclude(c => c.BienTheSanPham!)
                     .ThenInclude(b => b!.SanPham)
-                .Include(d => d.NguoiDung)
+                .Include(d => d.NguoiDung!)
+                    .ThenInclude(n => n.TaiKhoan)
                 .FirstOrDefaultAsync(d => d.MaDonHang == id);
 
             if (donHang == null) return NotFound();
+
+            if (!IsOrderAccessible(donHang))
+            {
+                return RedirectToAction("Login", "Auth");
+            }
 
             return View(donHang);
         }

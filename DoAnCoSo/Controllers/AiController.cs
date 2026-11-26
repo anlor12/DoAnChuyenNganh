@@ -255,6 +255,11 @@ namespace DoAnCoSo.Controllers
         [HttpPost("GenerateProductAIInfo")]
         public async Task<IActionResult> GenerateProductAIInfo([FromBody] GenerateProductAIInfoRequest request)
         {
+            if (HttpContext.Session.GetString("VaiTro") != "Quản trị viên")
+            {
+                return Unauthorized(new { success = false, message = "Bạn không có quyền thực hiện thao tác này." });
+            }
+
             if (string.IsNullOrEmpty(request.Base64Image) || string.IsNullOrEmpty(request.ProductName))
             {
                 return BadRequest(new { success = false, message = "Vui lòng cung cấp cả tên sản phẩm và hình ảnh để AI phân tích." });

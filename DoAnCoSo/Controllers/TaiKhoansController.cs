@@ -58,6 +58,10 @@ namespace DoAnCoSo.Controllers
 
             if (ModelState.IsValid)
             {
+                if (!DoAnCoSo.Services.PasswordHasherService.IsHashed(taiKhoan.MatKhau))
+                {
+                    taiKhoan.MatKhau = DoAnCoSo.Services.PasswordHasherService.HashPassword(taiKhoan.MatKhau);
+                }
                 _context.Add(taiKhoan);
                 await _context.SaveChangesAsync();
                 return RedirectToAction(nameof(Index));
@@ -106,6 +110,18 @@ namespace DoAnCoSo.Controllers
             {
                 try
                 {
+                    var existing = await _context.TaiKhoans.AsNoTracking().FirstOrDefaultAsync(t => t.MaTaiKhoan == id);
+                    if (existing == null) return NotFound();
+
+                    if (string.IsNullOrWhiteSpace(taiKhoan.MatKhau))
+                    {
+                        taiKhoan.MatKhau = existing.MatKhau;
+                    }
+                    else if (!DoAnCoSo.Services.PasswordHasherService.IsHashed(taiKhoan.MatKhau))
+                    {
+                        taiKhoan.MatKhau = DoAnCoSo.Services.PasswordHasherService.HashPassword(taiKhoan.MatKhau);
+                    }
+
                     _context.Update(taiKhoan);
                     await _context.SaveChangesAsync();
                 }

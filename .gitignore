@@ -32,6 +32,7 @@ bld/
 # Publish output
 publish_output/
 *.publishSettings
+App_Data/
 
 # Node / Frontend build artifacts
 node_modules/

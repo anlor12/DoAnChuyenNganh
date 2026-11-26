@@ -128,8 +128,8 @@ namespace DoAnCoSo.Controllers
                 return RedirectToAction(nameof(Profile));
             }
 
-            // Kiểm tra mật khẩu cũ (lưu ý: dự án hiện tại đang lưu plaintext, nếu mã hóa mật khẩu cần sửa lại)
-            if (taiKhoan.MatKhau != matKhauCu)
+            // Kiểm tra mật khẩu cũ (hỗ trợ cả PBKDF2 hash và dữ liệu legacy chưa băm)
+            if (!DoAnCoSo.Services.PasswordHasherService.VerifyPassword(matKhauCu, taiKhoan.MatKhau, out _))
             {
                 TempData["PasswordError"] = "Mật khẩu hiện tại không đúng.";
                 return RedirectToAction(nameof(Profile));
@@ -151,7 +151,7 @@ namespace DoAnCoSo.Controllers
 
             try
             {
-                taiKhoan.MatKhau = matKhauMoi;
+                taiKhoan.MatKhau = DoAnCoSo.Services.PasswordHasherService.HashPassword(matKhauMoi);
                 _context.Update(taiKhoan);
                 await _context.SaveChangesAsync();
                 TempData["PasswordSuccess"] = "Đổi mật khẩu thành công!";

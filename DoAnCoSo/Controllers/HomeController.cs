@@ -124,6 +124,84 @@ namespace DoAnCoSo.Controllers
         }
 
         /// <summary>
+        /// GET: /Home/Error
+        /// Trang thông báo lỗi chuẩn Production (không lộ stack trace ra môi trường web)
+        /// </summary>
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult Error()
+        {
+            return View(new ErrorViewModel
+            {
+                RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
+            });
+        }
+
+        /// <summary>
+        /// GET: /Home/HttpStatus?code=404
+        /// Xử lý các mã lỗi HTTP thân thiện cho trình duyệt, giữ nguyên phản hồi JSON cho API
+        /// </summary>
+        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
+        public IActionResult HttpStatus(int code)
+        {
+            var feature = HttpContext.Features.Get<Microsoft.AspNetCore.Diagnostics.IStatusCodeReExecuteFeature>();
+            var originalPath = feature?.OriginalPath ?? string.Empty;
+
+            if (originalPath.StartsWith("/api/", StringComparison.OrdinalIgnoreCase))
+            {
+                return StatusCode(code, new { success = false, statusCode = code });
+            }
+
+            ViewBag.StatusCode = code;
+            return View("Error", new ErrorViewModel
+            {
+                RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier
+            });
+        }
+
+        /// <summary>
+        /// GET: /sitemap.xml
+        /// Tự động sinh XML Sitemap chuẩn SEO HTTPS cho công cụ tìm kiếm
+        /// </summary>
+        [HttpGet("/sitemap.xml")]
+        [ResponseCache(Duration = 3600)]
+        public async Task<IActionResult> SitemapXml()
+        {
+            var baseUrl = $"{Request.Scheme}://{Request.Host.Value}";
+            var sb = new System.Text.StringBuilder();
+            sb.AppendLine("<?xml version=\"1.0\" encoding=\"utf-8\"?>");
+            sb.AppendLine("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">");
+
+            void AddUrl(string path, string priority = "0.8", string changefreq = "weekly")
+            {
+                sb.AppendLine("  <url>");
+                sb.AppendLine($"    <loc>{System.Security.SecurityElement.Escape(baseUrl + path)}</loc>");
+                sb.AppendLine($"    <changefreq>{changefreq}</changefreq>");
+                sb.AppendLine($"    <priority>{priority}</priority>");
+                sb.AppendLine("  </url>");
+            }
+
+            AddUrl("/", "1.0", "daily");
+            AddUrl("/SanPham", "0.9", "daily");
+            AddUrl("/Home/GioiThieu", "0.7", "monthly");
+            AddUrl("/Home/Privacy", "0.5", "monthly");
+            AddUrl("/BaiViet", "0.7", "weekly");
+
+            var productIds = await _context.SanPhams
+                .AsNoTracking()
+                .Where(s => s.TrangThai == "DangBan" || s.TrangThai == "Đang bán")
+                .Select(s => s.MaSanPham)
+                .ToListAsync();
+
+            foreach (var id in productIds)
+            {
+                AddUrl($"/SanPham/Details/{id}", "0.8", "weekly");
+            }
+
+            sb.AppendLine("</urlset>");
+            return Content(sb.ToString(), "application/xml", System.Text.Encoding.UTF8);
+        }
+
+        /// <summary>
         /// GET: /Home/DatHang/5
         /// Action giả định khi người dùng nhấn nút Mua ngay trên một sản phẩm nhanh
         /// </summary>

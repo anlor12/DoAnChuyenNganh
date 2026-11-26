@@ -78,13 +78,16 @@ namespace DoAnCoSo.Controllers
                 return View();
             }
 
-            // 1. Tìm tài khoản trùng khớp trong Cơ sở dữ liệu
+            // 1. Tìm tài khoản trùng khớp theo tên đăng nhập và xác thực mật khẩu (hỗ trợ cả hash PBKDF2 và nâng cấp từ plaintext cũ)
+            var trimmedUsername = tenDangNhap.Trim();
             var user = await _context.TaiKhoans
-                .FirstOrDefaultAsync(t => t.TenDangNhap.Trim() == tenDangNhap.Trim()
-                                     && t.MatKhau.Trim() == matKhau.Trim());
+                .FirstOrDefaultAsync(t => t.TenDangNhap.Trim() == trimmedUsername);
 
-            // 2. Kiểm tra nếu tìm thấy tài khoản
-            if (user != null)
+            bool needsRehash = false;
+            bool passwordValid = user != null && PasswordHasherService.VerifyPassword(matKhau, user.MatKhau, out needsRehash);
+
+            // 2. Kiểm tra nếu tìm thấy tài khoản và đúng mật khẩu
+            if (user != null && passwordValid)
             {
                 // Kiểm tra trạng thái tài khoản
                 if (user.TrangThai == "Bị khóa")
@@ -92,6 +95,14 @@ namespace DoAnCoSo.Controllers
                     ViewBag.Error = "Tài khoản của bạn đã bị tạm khóa. Vui lòng liên hệ bộ phận hỗ trợ.";
                     await _auditLogService.LogAsync("DANG_NHAP_BI_KHOA", $"Cố gắng đăng nhập tài khoản bị khóa: {user.TenDangNhap}", "Bảo mật", null, user.TenDangNhap, "Cao");
                     return View();
+                }
+
+                // Tự động nâng cấp mật khẩu cũ lên PBKDF2 hash khi đăng nhập thành công
+                if (needsRehash)
+                {
+                    user.MatKhau = PasswordHasherService.HashPassword(matKhau.Trim());
+                    _context.TaiKhoans.Update(user);
+                    await _context.SaveChangesAsync();
                 }
 
                 // Lưu tên đăng nhập và vai trò vào Session
@@ -125,6 +136,7 @@ namespace DoAnCoSo.Controllers
         /// POST: /Auth/LogoutPost
         /// </summary>
         [HttpPost]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> LogoutPost()
         {
             var currentUser = HttpContext.Session.GetString("AdminUser");
@@ -177,6 +189,14 @@ namespace DoAnCoSo.Controllers
                 return View();
             }
 
+            if (matKhau.Trim().Length < 6)
+            {
+                ViewBag.Error = "Mật khẩu phải có ít nhất 6 ký tự.";
+                ViewBag.RefCode = maGioiThieu;
+                ViewBag.ReturnUrl = returnUrl;
+                return View();
+            }
+
             if (matKhau != nhapLaiMatKhau)
             {
                 ViewBag.Error = "Mật khẩu và xác nhận mật khẩu không khớp.";
@@ -210,7 +230,7 @@ namespace DoAnCoSo.Controllers
             var newTaiKhoan = new TaiKhoan
             {
                 TenDangNhap = tenDangNhap.Trim(),
-                MatKhau = matKhau,
+                MatKhau = PasswordHasherService.HashPassword(matKhau),
                 Email = finalEmail,
                 HoTen = !string.IsNullOrWhiteSpace(hoTen) ? hoTen.Trim() : "Khách hàng mới",
                 VaiTro = "Khách hàng",
@@ -279,11 +299,15 @@ namespace DoAnCoSo.Controllers
         [HttpGet]
         public async Task<IActionResult> GoogleLogin(string? returnUrl = null)
         {
-            var (clientId, _) = await GetGoogleConfigAsync();
-            if (string.IsNullOrWhiteSpace(clientId))
+            var (clientId, clientSecret) = await GetGoogleConfigAsync();
+            if (string.IsNullOrWhiteSpace(clientId) || string.IsNullOrWhiteSpace(clientSecret))
             {
-                // Chưa điền Google Client ID -> chuyển hướng sang trang trợ giúp cấu hình
-                return RedirectToAction("OAuthSetup", new { provider = "Google", returnUrl });
+                if (HttpContext.Session.GetString("VaiTro") == "Quản trị viên")
+                {
+                    return RedirectToAction("OAuthSetup", new { provider = "Google", returnUrl });
+                }
+                TempData["Error"] = "Đăng nhập bằng Google hiện chưa được cấu hình. Vui lòng sử dụng tên đăng nhập và mật khẩu.";
+                return RedirectToAction("Login", new { returnUrl });
             }
 
             var scheme = Request.Scheme;
@@ -292,7 +316,7 @@ namespace DoAnCoSo.Controllers
 
             var state = Guid.NewGuid().ToString("N");
             HttpContext.Session.SetString("OAuth_State", state);
-            HttpContext.Session.SetString("OAuth_ReturnUrl", returnUrl ?? "/");
+            HttpContext.Session.SetString("OAuth_ReturnUrl", (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) ? returnUrl : "/");
 
             var googleAuthUrl = $"https://accounts.google.com/o/oauth2/v2/auth?" +
                                 $"client_id={Uri.EscapeDataString(clientId)}" +
@@ -314,9 +338,24 @@ namespace DoAnCoSo.Controllers
         public async Task<IActionResult> GoogleCallback(string? code, string? state, string? error)
         {
             var returnUrl = HttpContext.Session.GetString("OAuth_ReturnUrl") ?? "/";
+            var expectedState = HttpContext.Session.GetString("OAuth_State");
+            HttpContext.Session.Remove("OAuth_State");
+            HttpContext.Session.Remove("OAuth_ReturnUrl");
+
+            if (!Url.IsLocalUrl(returnUrl))
+            {
+                returnUrl = "/";
+            }
+
             if (!string.IsNullOrEmpty(error))
             {
                 TempData["Error"] = $"Hủy đăng nhập Google: {error}";
+                return RedirectToAction("Login", new { returnUrl });
+            }
+
+            if (string.IsNullOrEmpty(expectedState) || string.IsNullOrEmpty(state) || !string.Equals(state, expectedState, StringComparison.Ordinal))
+            {
+                TempData["Error"] = "Phiên xác thực Google không hợp lệ hoặc đã hết hạn. Vui lòng thử lại.";
                 return RedirectToAction("Login", new { returnUrl });
             }
 
@@ -330,7 +369,11 @@ namespace DoAnCoSo.Controllers
             if (string.IsNullOrWhiteSpace(clientId) || string.IsNullOrWhiteSpace(clientSecret))
             {
                 TempData["Error"] = "Chưa hoàn thiện Google Client Secret trong hệ thống.";
-                return RedirectToAction("OAuthSetup", new { provider = "Google", returnUrl });
+                if (HttpContext.Session.GetString("VaiTro") == "Quản trị viên")
+                {
+                    return RedirectToAction("OAuthSetup", new { provider = "Google", returnUrl });
+                }
+                return RedirectToAction("Login", new { returnUrl });
             }
 
             var scheme = Request.Scheme;
@@ -357,7 +400,11 @@ namespace DoAnCoSo.Controllers
                 if (!tokenResponse.IsSuccessStatusCode)
                 {
                     TempData["Error"] = "Google từ chối cấp token. Hãy kiểm tra Client Secret hoặc Redirect URI đã khớp chính xác chưa.";
-                    return RedirectToAction("OAuthSetup", new { provider = "Google", returnUrl });
+                    if (HttpContext.Session.GetString("VaiTro") == "Quản trị viên")
+                    {
+                        return RedirectToAction("OAuthSetup", new { provider = "Google", returnUrl });
+                    }
+                    return RedirectToAction("Login", new { returnUrl });
                 }
 
                 using var tokenDoc = JsonDocument.Parse(tokenBody);
@@ -427,6 +474,13 @@ namespace DoAnCoSo.Controllers
                 using var doc = JsonDocument.Parse(verifyJson);
                 var root = doc.RootElement;
 
+                var (configuredClientId, _) = await GetGoogleConfigAsync();
+                var aud = root.TryGetProperty("aud", out var audProp) ? audProp.GetString() : string.Empty;
+                if (string.IsNullOrWhiteSpace(configuredClientId) || !string.Equals(aud, configuredClientId, StringComparison.Ordinal))
+                {
+                    return Json(new { success = false, message = "Token Google không thuộc ứng dụng này." });
+                }
+
                 var sub = root.TryGetProperty("sub", out var sProp) ? sProp.GetString() : string.Empty;
                 var email = root.TryGetProperty("email", out var eProp) ? eProp.GetString() : string.Empty;
                 var name = root.TryGetProperty("name", out var nProp) ? nProp.GetString() : string.Empty;
@@ -438,13 +492,14 @@ namespace DoAnCoSo.Controllers
                 }
 
                 var (user, isNew) = await ProcessOAuthUserCoreAsync("Google", sub ?? email, email, name ?? email, picture);
+                var safeRedirect = (!string.IsNullOrEmpty(dto.ReturnUrl) && Url.IsLocalUrl(dto.ReturnUrl)) ? dto.ReturnUrl : "/";
 
                 return Json(new 
                 { 
                     success = true, 
                     isNew, 
                     message = isNew ? "Đăng ký tài khoản Google thành công! Tặng bạn 10.000 điểm." : $"Chào mừng {user.HoTen} đã quay lại!",
-                    redirectUrl = dto.ReturnUrl ?? "/" 
+                    redirectUrl = safeRedirect 
                 });
             }
             catch (Exception ex)
@@ -464,10 +519,15 @@ namespace DoAnCoSo.Controllers
         [HttpGet]
         public async Task<IActionResult> FacebookLogin(string? returnUrl = null)
         {
-            var (appId, _) = await GetFacebookConfigAsync();
-            if (string.IsNullOrWhiteSpace(appId))
+            var (appId, appSecret) = await GetFacebookConfigAsync();
+            if (string.IsNullOrWhiteSpace(appId) || string.IsNullOrWhiteSpace(appSecret))
             {
-                return RedirectToAction("OAuthSetup", new { provider = "Facebook", returnUrl });
+                if (HttpContext.Session.GetString("VaiTro") == "Quản trị viên")
+                {
+                    return RedirectToAction("OAuthSetup", new { provider = "Facebook", returnUrl });
+                }
+                TempData["Error"] = "Đăng nhập bằng Facebook hiện chưa được cấu hình. Vui lòng sử dụng tên đăng nhập và mật khẩu.";
+                return RedirectToAction("Login", new { returnUrl });
             }
 
             var scheme = Request.Scheme;
@@ -476,7 +536,7 @@ namespace DoAnCoSo.Controllers
 
             var state = Guid.NewGuid().ToString("N");
             HttpContext.Session.SetString("OAuth_State", state);
-            HttpContext.Session.SetString("OAuth_ReturnUrl", returnUrl ?? "/");
+            HttpContext.Session.SetString("OAuth_ReturnUrl", (!string.IsNullOrEmpty(returnUrl) && Url.IsLocalUrl(returnUrl)) ? returnUrl : "/");
 
             var fbAuthUrl = $"https://www.facebook.com/v19.0/dialog/oauth?" +
                             $"client_id={Uri.EscapeDataString(appId)}" +
@@ -495,9 +555,24 @@ namespace DoAnCoSo.Controllers
         public async Task<IActionResult> FacebookCallback(string? code, string? state, string? error)
         {
             var returnUrl = HttpContext.Session.GetString("OAuth_ReturnUrl") ?? "/";
+            var expectedState = HttpContext.Session.GetString("OAuth_State");
+            HttpContext.Session.Remove("OAuth_State");
+            HttpContext.Session.Remove("OAuth_ReturnUrl");
+
+            if (!Url.IsLocalUrl(returnUrl))
+            {
+                returnUrl = "/";
+            }
+
             if (!string.IsNullOrEmpty(error))
             {
                 TempData["Error"] = $"Hủy xác thực Facebook: {error}";
+                return RedirectToAction("Login", new { returnUrl });
+            }
+
+            if (string.IsNullOrEmpty(expectedState) || string.IsNullOrEmpty(state) || !string.Equals(state, expectedState, StringComparison.Ordinal))
+            {
+                TempData["Error"] = "Phiên xác thực Facebook không hợp lệ hoặc đã hết hạn. Vui lòng thử lại.";
                 return RedirectToAction("Login", new { returnUrl });
             }
 
@@ -511,7 +586,11 @@ namespace DoAnCoSo.Controllers
             if (string.IsNullOrWhiteSpace(appId) || string.IsNullOrWhiteSpace(appSecret))
             {
                 TempData["Error"] = "Chưa hoàn thiện Facebook App Secret trong hệ thống.";
-                return RedirectToAction("OAuthSetup", new { provider = "Facebook", returnUrl });
+                if (HttpContext.Session.GetString("VaiTro") == "Quản trị viên")
+                {
+                    return RedirectToAction("OAuthSetup", new { provider = "Facebook", returnUrl });
+                }
+                return RedirectToAction("Login", new { returnUrl });
             }
 
             var scheme = Request.Scheme;
@@ -535,7 +614,11 @@ namespace DoAnCoSo.Controllers
                 if (!tokenResponse.IsSuccessStatusCode)
                 {
                     TempData["Error"] = "Facebook từ chối cấp Access Token. Vui lòng kiểm tra App Secret hoặc Valid OAuth Redirect URI.";
-                    return RedirectToAction("OAuthSetup", new { provider = "Facebook", returnUrl });
+                    if (HttpContext.Session.GetString("VaiTro") == "Quản trị viên")
+                    {
+                        return RedirectToAction("OAuthSetup", new { provider = "Facebook", returnUrl });
+                    }
+                    return RedirectToAction("Login", new { returnUrl });
                 }
 
                 using var tokenDoc = JsonDocument.Parse(tokenBody);
@@ -587,6 +670,12 @@ namespace DoAnCoSo.Controllers
         [HttpGet]
         public async Task<IActionResult> OAuthSetup(string provider = "Google", string? returnUrl = null)
         {
+            if (HttpContext.Session.GetString("VaiTro") != "Quản trị viên")
+            {
+                TempData["Error"] = "Chỉ quản trị viên mới có quyền truy cập cấu hình OAuth.";
+                return RedirectToAction("Login", new { returnUrl });
+            }
+
             var (googleClientId, googleClientSecret) = await GetGoogleConfigAsync();
             var (facebookAppId, facebookAppSecret) = await GetFacebookConfigAsync();
 
@@ -607,7 +696,7 @@ namespace DoAnCoSo.Controllers
 
         /// <summary>
         /// POST: /Auth/SaveOAuthCredentials
-        /// Cho phép thiết lập nhanh Client ID & Secret ngay từ trang OAuthSetup
+        /// Cho phép thiết lập nhanh Client ID & Secret ngay từ trang OAuthSetup (chỉ Admin)
         /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
@@ -617,6 +706,11 @@ namespace DoAnCoSo.Controllers
             string? facebookAppId, string? facebookAppSecret,
             string? returnUrl = null)
         {
+            if (HttpContext.Session.GetString("VaiTro") != "Quản trị viên")
+            {
+                return Unauthorized();
+            }
+
             if (provider == "Google")
             {
                 await SetConfigValueAsync("Google_ClientId", googleClientId?.Trim() ?? string.Empty, "Google OAuth 2.0 Client ID");
@@ -635,27 +729,26 @@ namespace DoAnCoSo.Controllers
         }
 
         /// <summary>
-        /// GET: /Auth/OAuthDemo (Chuyển hướng an toàn sang OAuthSetup)
+        /// GET: /Auth/OAuthDemo (Chuyển hướng an toàn về Login hoặc OAuthSetup cho Admin)
         /// </summary>
         [HttpGet]
         public IActionResult OAuthDemo(string provider = "Google", string? returnUrl = null)
         {
-            return RedirectToAction("OAuthSetup", new { provider, returnUrl });
+            if (HttpContext.Session.GetString("VaiTro") == "Quản trị viên")
+            {
+                return RedirectToAction("OAuthSetup", new { provider, returnUrl });
+            }
+            return RedirectToAction("Login", new { returnUrl });
         }
 
         /// <summary>
-        /// POST: /Auth/FastOAuthLogin (Giữ tương thích cho các lệnh gọi cũ)
+        /// POST: /Auth/FastOAuthLogin — Đã vô hiệu hóa để ngăn đăng nhập giả mạo khi đưa lên Web Public
         /// </summary>
         [HttpPost]
-        public async Task<IActionResult> FastOAuthLogin(string provider, string email, string name, string? avatar = null, string? returnUrl = null)
+        [ValidateAntiForgeryToken]
+        public IActionResult FastOAuthLogin()
         {
-            if (string.IsNullOrWhiteSpace(email))
-            {
-                TempData["Error"] = "Email xác thực không hợp lệ.";
-                return RedirectToAction("Login");
-            }
-
-            return await ProcessOAuthUserAsync(provider, email, email, name, avatar, returnUrl);
+            return Forbid();
         }
 
         // =========================================================================
@@ -754,7 +847,7 @@ namespace DoAnCoSo.Controllers
             var newTaiKhoan = new TaiKhoan
             {
                 TenDangNhap = uniqueUsername,
-                MatKhau = Guid.NewGuid().ToString("N")[..14], // Mật khẩu sinh ngẫu nhiên an toàn
+                MatKhau = PasswordHasherService.HashPassword(Guid.NewGuid().ToString("N")),
                 Email = email,
                 HoTen = name,
                 VaiTro = "Khách hàng",

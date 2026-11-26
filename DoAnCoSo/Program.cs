@@ -1,18 +1,24 @@
 using DoAnCoSo.Data;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
 
 // ==========================================
 // KHỞI TẠO BỘ DỰNG ỨNG DỤNG (WEBAPPLICATIONBUILDER)
 // ==========================================
-// Nơi đăng ký các dịch vụ (Services) vào DI (Dependency Injection) Container
 var builder = WebApplication.CreateBuilder(args);
 
+// Ẩn header Server của Kestrel để giảm lộ thông tin hạ tầng trên môi trường Web Public
+builder.WebHost.ConfigureKestrel(options =>
+{
+    options.AddServerHeader = false;
+});
+
 // 1. Đăng ký dịch vụ MVC (Model-View-Controller)
-// Dịch vụ này giúp ứng dụng nhận diện và xử lý các Request thông qua Controller và hiển thị giao diện qua View (.cshtml)
 builder.Services.AddControllersWithViews();
 
 // 2. Cấu hình và kết nối cơ sở dữ liệu SQL Server thông qua Entity Framework Core (EF Core)
-// Sử dụng Connection String "DefaultConnection" được cấu hình trong file appsettings.json
 var defaultConn = builder.Configuration.GetConnectionString("DefaultConnection") ?? string.Empty;
 if (!string.IsNullOrWhiteSpace(defaultConn) && !defaultConn.Contains("TrustServerCertificate", StringComparison.OrdinalIgnoreCase))
 {
@@ -21,31 +27,80 @@ if (!string.IsNullOrWhiteSpace(defaultConn) && !defaultConn.Contains("TrustServe
 builder.Services.AddDbContext<ApplicationDbContext>(options =>
     options.UseSqlServer(defaultConn));
 
-// 3. Cấu hình Session (Phiên làm việc)
-// Sử dụng để lưu trữ trạng thái người dùng tạm thời giữa các request (ví dụ: thông tin giỏ hàng, thông tin đăng nhập)
-builder.Services.AddSession(options =>
+// 3. Cấu hình Forwarded Headers cho Reverse Proxy (Nginx, Cloudflare, IIS, Docker, Railway/Render/Azure)
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
 {
-    options.IdleTimeout = TimeSpan.FromMinutes(30); // Giữ phiên đăng nhập/làm việc trong 30 phút kể từ request cuối
-    options.Cookie.HttpOnly = true;                 // Cookie bảo mật, chặn JavaScript phía Client truy cập để chống XSS
-    options.Cookie.IsEssential = true;              // Bắt buộc cookie hoạt động để ứng dụng chạy đúng
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor
+                             | ForwardedHeaders.XForwardedProto
+                             | ForwardedHeaders.XForwardedHost;
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
 });
 
-// 4. Đăng ký HttpContextAccessor
-// Cho phép truy cập vào HttpContext (Session, Request, Response, User...) từ các lớp/dịch vụ bên ngoài Controller nếu cần
+// 4. Cấu hình HSTS (HTTP Strict Transport Security) chuẩn Production HTTPS (1 năm + IncludeSubDomains + Preload)
+builder.Services.AddHsts(options =>
+{
+    options.Preload = true;
+    options.IncludeSubDomains = true;
+    options.MaxAge = TimeSpan.FromDays(365);
+});
+
+// 5. Cấu hình DataProtection lưu key bền vững để Cookie Session & AntiForgery không bị mất khi restart/deploy
+var dataProtectionKeysPath = builder.Configuration["DataProtection:KeysPath"]
+    ?? Path.Combine(builder.Environment.ContentRootPath, "App_Data", "DataProtection-Keys");
+var dpBuilder = builder.Services.AddDataProtection()
+    .SetApplicationName("FashionStore");
+try
+{
+    Directory.CreateDirectory(dataProtectionKeysPath);
+    dpBuilder.PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeysPath));
+}
+catch
+{
+    // Nếu môi trường shared hosting không cho ghi thư mục App_Data, dùng cấu hình DataProtection mặc định của máy chủ
+}
+
+// 6. Cấu hình nén phản hồi Brotli & Gzip qua HTTPS để tối ưu tốc độ tải trang
+builder.Services.AddResponseCompression(options =>
+{
+    options.EnableForHttps = true;
+    options.Providers.Add<BrotliCompressionProvider>();
+    options.Providers.Add<GzipCompressionProvider>();
+});
+
+// 7. Cấu hình Session & AntiForgery Cookie bảo mật chuẩn HTTPS
+builder.Services.AddSession(options =>
+{
+    options.IdleTimeout = TimeSpan.FromMinutes(30);
+    options.Cookie.Name = ".FashionStore.Session";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.IsEssential = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+});
+
+builder.Services.AddAntiforgery(options =>
+{
+    options.Cookie.Name = ".FashionStore.Antiforgery";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SameSite = SameSiteMode.Lax;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.SameAsRequest;
+});
+
+// 8. Đăng ký HttpContextAccessor, HttpClient và các Dịch vụ nghiệp vụ
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddHttpClient();
 
-// 5. Đăng ký HttpClient và GeminiService với Timeout 5 phút
-builder.Services.AddHttpClient<DoAnCoSo.Services.GeminiService>(client => 
+builder.Services.AddHttpClient<DoAnCoSo.Services.GeminiService>(client =>
 {
     client.Timeout = TimeSpan.FromMinutes(5);
 });
 
-// 6. Đăng ký các Dịch vụ Nâng cao Marketing, Logistics & Bảo mật
-builder.Services.AddHttpClient<DoAnCoSo.Services.VtonService>(client => 
+builder.Services.AddHttpClient<DoAnCoSo.Services.VtonService>(client =>
 {
     client.Timeout = TimeSpan.FromMinutes(2);
 });
+
 builder.Services.AddScoped<DoAnCoSo.Services.AbandonedCartService>();
 builder.Services.AddScoped<DoAnCoSo.Services.LoyaltyService>();
 builder.Services.AddScoped<DoAnCoSo.Services.AuditLogService>();
@@ -58,41 +113,89 @@ var app = builder.Build();
 // ==========================================
 // CẤU HÌNH MIDDLEWARE PIPELINE (LUỒNG XỬ LÝ REQUEST)
 // ==========================================
-// Các middleware này xử lý Request theo thứ tự tuần tự từ trên xuống dưới
 
-// Cấu hình môi trường chạy ứng dụng
+// Luôn xử lý Forwarded Headers đầu tiên để Request.Scheme (https) và RemoteIpAddress chính xác sau Reverse Proxy
+app.UseForwardedHeaders();
+
 if (!app.Environment.IsDevelopment())
 {
-    // Nếu xảy ra lỗi ở môi trường Production, chuyển hướng người dùng đến trang báo lỗi thân thiện
     app.UseExceptionHandler("/Home/Error");
-    // Kích hoạt cơ chế HSTS (HTTP Strict Transport Security) để bắt buộc trình duyệt chỉ kết nối qua HTTPS bảo mật
     app.UseHsts();
 }
 
-// Tự động chuyển hướng mọi request HTTP sang HTTPS bảo mật
-app.UseHttpsRedirection();
+app.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}");
 
-// Cho phép phục vụ các file tĩnh (CSS, JS, hình ảnh, font...) từ thư mục wwwroot
-app.UseStaticFiles();
+// Bổ sung các HTTP Security Headers tiêu chuẩn cho Web HTTPS
+app.Use(async (context, next) =>
+{
+    var headers = context.Response.Headers;
+    headers.TryAdd("X-Content-Type-Options", "nosniff");
+    headers.TryAdd("X-Frame-Options", "SAMEORIGIN");
+    headers.TryAdd("Referrer-Policy", "strict-origin-when-cross-origin");
+    headers.TryAdd("X-Permitted-Cross-Domain-Policies", "none");
+    // Cho phép camera=(self) để tính năng Thử đồ ảo (Virtual Try-On) hoạt động trên HTTPS
+    headers.TryAdd("Permissions-Policy", "camera=(self), microphone=(), geolocation=(), payment=()");
 
-// Định tuyến URL của Request để xác định Controller và Action phù hợp sẽ xử lý
+    if (context.Request.IsHttps)
+    {
+        // Tự động nâng cấp mọi tài nguyên http:// sang https:// để tránh lỗi Mixed Content
+        headers.TryAdd("Content-Security-Policy", "upgrade-insecure-requests;");
+    }
+
+    await next();
+});
+
+// Chuyển hướng HTTP sang HTTPS (bỏ qua endpoint /health nội bộ cho Load Balancer / Docker probe)
+var enableHttpsRedirect = app.Configuration.GetValue("HttpsRedirection:Enabled", true);
+if (enableHttpsRedirect)
+{
+    app.UseWhen(
+        context => !context.Request.Path.StartsWithSegments("/health"),
+        subApp => subApp.UseHttpsRedirection());
+}
+
+app.UseResponseCompression();
+
+// Phục vụ file tĩnh từ wwwroot với Cache-Control tối ưu ở môi trường Production
+app.UseStaticFiles(new StaticFileOptions
+{
+    OnPrepareResponse = ctx =>
+    {
+        if (!app.Environment.IsDevelopment())
+        {
+            ctx.Context.Response.Headers.TryAdd("Cache-Control", "public,max-age=604800");
+        }
+    }
+});
+
 app.UseRouting();
 
-// 5. KÍCH HOẠT SESSION MIDDLEWARE
-// Phải chạy trước Authorization để các thông tin xác thực lưu trong Session (như VaiTro, AdminUser) có sẵn cho bước phân quyền
 app.UseSession();
 
-// Middleware xác thực quyền truy cập của người dùng
 app.UseAuthorization();
 
-// 6. CẤU HÌNH ROUTING MẶC ĐỊNH (DEFAULT ROUTE)
-// Map các mẫu URL dạng: domain/Controller/Action/Id
-// Ví dụ: không truyền gì -> Home/Index; truyền /SanPham -> SanPham/Index; /SanPham/Details/5 -> SanPham/Details với id = 5
+// Health Check Endpoints cho Load Balancer / Reverse Proxy / Uptime Monitor
+app.MapGet("/health/live", () => Results.Ok(new { status = "Live", timestamp = DateTime.UtcNow }));
+app.MapGet("/health", async (ApplicationDbContext db) =>
+{
+    try
+    {
+        var canConnect = await db.Database.CanConnectAsync();
+        return canConnect
+            ? Results.Ok(new { status = "Healthy", database = "Connected", timestamp = DateTime.UtcNow })
+            : Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+    }
+    catch
+    {
+        return Results.StatusCode(StatusCodes.Status503ServiceUnavailable);
+    }
+});
+
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-// 7. KHỞI TẠO DỮ LIỆU MẶC ĐỊNH (DATABASE INITIALIZATION & SEEDING)
+// Khởi tạo dữ liệu mặc định (Database Initialization & Seeding)
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
@@ -108,5 +211,4 @@ using (var scope = app.Services.CreateScope())
     }
 }
 
-// Khởi chạy Web Server và bắt đầu lắng nghe các Request gửi đến từ Client
 app.Run();

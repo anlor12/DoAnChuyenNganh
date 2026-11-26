@@ -1,25 +1,36 @@
 ﻿@model ErrorViewModel
 @{
-    ViewData["Title"] = "Error";
+    int statusCode = ViewBag.StatusCode is int sc ? sc : 500;
+    ViewData["Title"] = statusCode == 404 ? "Không tìm thấy trang" : "Đã xảy ra sự cố";
+    Layout = "~/Views/Shared/_LayoutCustomer.cshtml";
 }
 
-<h1 class="text-danger">Error.</h1>
-<h2 class="text-danger">An error occurred while processing your request.</h2>
+<section class="container py-5 my-5 text-center" style="max-width: 640px;">
+    <div class="p-4 p-md-5 bg-white rounded-4 shadow-sm border">
+        <div class="display-4 fw-bold mb-2" style="color: #0c3226;">@statusCode</div>
+        <h1 class="h4 fw-bold mb-3">
+            @(statusCode == 404 ? "Trang bạn tìm không tồn tại" : statusCode == 403 ? "Bạn không có quyền truy cập" : "Hệ thống đang gặp sự cố tạm thời")
+        </h1>
+        <p class="text-muted mb-4">
+            @(statusCode == 404
+                ? "Liên kết có thể đã thay đổi hoặc sản phẩm đã ngừng kinh doanh. Bạn có thể quay về trang chủ để tiếp tục mua sắm."
+                : "Yêu cầu của bạn chưa thể hoàn tất lúc này. Vui lòng thử lại sau ít phút hoặc liên hệ bộ phận hỗ trợ.")
+        </p>
 
-@if (Model.ShowRequestId)
-{
-    <p>
-        <strong>Request ID:</strong> <code>@Model.RequestId</code>
-    </p>
-}
+        @if (Model != null && Model.ShowRequestId)
+        {
+            <p class="small text-muted mb-4">
+                Mã tra cứu: <code>@Model.RequestId</code>
+            </p>
+        }
 
-<h3>Development Mode</h3>
-<p>
-    Swapping to <strong>Development</strong> environment will display more detailed information about the error that occurred.
-</p>
-<p>
-    <strong>The Development environment shouldn't be enabled for deployed applications.</strong>
-    It can result in displaying sensitive information from exceptions to end users.
-    For local debugging, enable the <strong>Development</strong> environment by setting the <strong>ASPNETCORE_ENVIRONMENT</strong> environment variable to <strong>Development</strong>
-    and restarting the app.
-</p>
+        <div class="d-flex justify-content-center gap-2 flex-wrap">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-dark px-4 py-2 rounded-pill">
+                Về trang chủ
+            </a>
+            <a asp-controller="SanPham" asp-action="Index" class="btn btn-outline-dark px-4 py-2 rounded-pill">
+                Xem sản phẩm
+            </a>
+        </div>
+    </div>
+</section>

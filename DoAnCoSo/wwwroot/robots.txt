@@ -1,0 +1,19 @@
+User-agent: *
+Allow: /
+Disallow: /Home/Dashboard
+Disallow: /Auth/OAuthSetup
+Disallow: /CauHinhs/
+Disallow: /AuditLogs/
+Disallow: /TaiKhoans/
+Disallow: /NguoiDungs/
+Disallow: /DonHangs/
+Disallow: /KhoHangs/
+Disallow: /KhuyenMais/
+Disallow: /SanPhams/
+Disallow: /BienTheSanPhams/
+Disallow: /LoaiSanPhams/
+Disallow: /Marketing/
+Disallow: /Vip/
+Disallow: /api/
+
+Sitemap: /sitemap.xml
