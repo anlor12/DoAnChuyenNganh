@@ -415,22 +415,25 @@ namespace DoAnCoSo.Controllers
                 await _context.SaveChangesAsync();
 
                 // 4. Reset chỉ số tự tăng (IDENTITY) về 0 nếu đang dùng SQL Server
-                try
+                if (_context.Database.IsSqlServer())
                 {
-                    await _context.Database.ExecuteSqlRawAsync(@"
-                        DBCC CHECKIDENT ('ChiTietDonHangs', RESEED, 0);
-                        DBCC CHECKIDENT ('ChiTietGioHangs', RESEED, 0);
-                        DBCC CHECKIDENT ('KhoHangs', RESEED, 0);
-                        DBCC CHECKIDENT ('GoiYKichCos', RESEED, 0);
-                        DBCC CHECKIDENT ('DanhGias', RESEED, 0);
-                        DBCC CHECKIDENT ('DiemGhimBoSuuTaps', RESEED, 0);
-                        DBCC CHECKIDENT ('BienTheSanPhams', RESEED, 0);
-                        DBCC CHECKIDENT ('SanPhams', RESEED, 0);
-                    ");
-                }
-                catch
-                {
-                    // Tiếp tục nếu môi trường database không hỗ trợ lệnh DBCC CHECKIDENT
+                    try
+                    {
+                        await _context.Database.ExecuteSqlRawAsync(@"
+                            DBCC CHECKIDENT ('ChiTietDonHangs', RESEED, 0);
+                            DBCC CHECKIDENT ('ChiTietGioHangs', RESEED, 0);
+                            DBCC CHECKIDENT ('KhoHangs', RESEED, 0);
+                            DBCC CHECKIDENT ('GoiYKichCos', RESEED, 0);
+                            DBCC CHECKIDENT ('DanhGias', RESEED, 0);
+                            DBCC CHECKIDENT ('DiemGhimBoSuuTaps', RESEED, 0);
+                            DBCC CHECKIDENT ('BienTheSanPhams', RESEED, 0);
+                            DBCC CHECKIDENT ('SanPhams', RESEED, 0);
+                        ");
+                    }
+                    catch
+                    {
+                        // Tiếp tục nếu môi trường database không hỗ trợ lệnh DBCC CHECKIDENT
+                    }
                 }
 
                 await transaction.CommitAsync();

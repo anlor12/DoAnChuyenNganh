@@ -33,6 +33,7 @@ bld/
 publish_output/
 *.publishSettings
 App_Data/
+SeedDataSnapshot.json.gz
 
 # Node / Frontend build artifacts
 node_modules/

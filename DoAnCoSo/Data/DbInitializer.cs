@@ -11,13 +11,22 @@ namespace DoAnCoSo.Data
     /// </summary>
     public static class DbInitializer
     {
-        public static void Initialize(ApplicationDbContext context)
+        public static void Initialize(ApplicationDbContext context, ILogger? logger = null)
         {
             // Đảm bảo database đã được tạo
             context.Database.EnsureCreated();
 
-            // Cập nhật cấu trúc bảng và các cột mới nếu chưa có
-            EnsureSchemaUpToDate(context);
+            // Cập nhật cấu trúc bảng và các cột mới nếu chưa có (chỉ áp dụng cho SQL Server)
+            if (context.Database.IsSqlServer())
+            {
+                EnsureSchemaUpToDate(context);
+            }
+
+            // Nếu có gói snapshot dữ liệu thật đi kèm (deploy Railway/Cloud), nạp nguyên vẹn toàn bộ bảng
+            if (DoAnCoSo.Services.DbSnapshotService.TryImportSnapshot(context, logger))
+            {
+                return;
+            }
 
             // 1. Khởi tạo 8 Danh mục sản phẩm thời trang cao cấp
             SeedCategories(context);
@@ -378,7 +387,7 @@ namespace DoAnCoSo.Data
                 var adminTk = new TaiKhoan
                 {
                     TenDangNhap = "admin",
-                    MatKhau = "admin123",
+                    MatKhau = DoAnCoSo.Services.PasswordHasherService.HashPassword("admin123"),
                     Email = "admin@fashionstore.vn",
                     SoDienThoai = "0988888888",
                     HoTen = "Quản Trị Viên",
@@ -405,7 +414,7 @@ namespace DoAnCoSo.Data
                 var khTk = new TaiKhoan
                 {
                     TenDangNhap = "khachhang",
-                    MatKhau = "123456",
+                    MatKhau = DoAnCoSo.Services.PasswordHasherService.HashPassword("123456"),
                     Email = "khachhang@gmail.com",
                     SoDienThoai = "0912345678",
                     HoTen = "Nguyễn Văn Khách",
@@ -957,7 +966,10 @@ BEGIN
     );
 END
 ";
-                context.Database.ExecuteSqlRaw(sql);
+                if (context.Database.IsSqlServer())
+                {
+                    context.Database.ExecuteSqlRaw(sql);
+                }
 
                 // Tự động gán mã giới thiệu cho những khách hàng chưa có mã
                 var usersWithoutRef = context.NguoiDungs.Where(u => string.IsNullOrEmpty(u.MaGioiThieu)).ToList();

@@ -3,11 +3,33 @@ using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.ResponseCompression;
 using Microsoft.EntityFrameworkCore;
+using Npgsql;
+
+// Cho phép DateTime.Now hoạt động tương thích hoàn toàn với PostgreSQL (Railway)
+AppContext.SetSwitch("Npgsql.EnableLegacyTimestampBehavior", true);
+
+// Hỗ trợ chế độ CLI xuất snapshot dữ liệu từ SQL Server cục bộ để đưa lên cloud
+if (args.Length >= 2 && args[0] == "--export-snapshot")
+{
+    var exportOutPath = args[1];
+    var exportConn = args.Length >= 3
+        ? args[2]
+        : "Server=.\\SQLEXPRESS;Database=DoAnCoSoDB;Trusted_Connection=True;TrustServerCertificate=True;MultipleActiveResultSets=True;";
+    await DoAnCoSo.Services.DbSnapshotService.ExportFromSqlServerAsync(exportConn, exportOutPath);
+    return;
+}
 
 // ==========================================
 // KHỞI TẠO BỘ DỰNG ỨNG DỤNG (WEBAPPLICATIONBUILDER)
 // ==========================================
 var builder = WebApplication.CreateBuilder(args);
+
+// Hỗ trợ biến môi trường PORT động cho các nền tảng PaaS (Railway, Render, Fly.io...)
+var portEnv = Environment.GetEnvironmentVariable("PORT");
+if (!string.IsNullOrWhiteSpace(portEnv) && int.TryParse(portEnv, out var parsedPort))
+{
+    builder.WebHost.UseUrls($"http://0.0.0.0:{parsedPort}");
+}
 
 // Ẩn header Server của Kestrel để giảm lộ thông tin hạ tầng trên môi trường Web Public
 builder.WebHost.ConfigureKestrel(options =>
@@ -18,14 +40,58 @@ builder.WebHost.ConfigureKestrel(options =>
 // 1. Đăng ký dịch vụ MVC (Model-View-Controller)
 builder.Services.AddControllersWithViews();
 
-// 2. Cấu hình và kết nối cơ sở dữ liệu SQL Server thông qua Entity Framework Core (EF Core)
+// 2. Cấu hình kết nối Cơ sở dữ liệu đa nền tảng:
+//    - Tự động dùng PostgreSQL khi chạy trên Railway (biến DATABASE_URL hoặc chuỗi postgres://)
+//    - Mặc định dùng SQL Server khi chạy local hoặc trên Windows/IIS hosting
+var databaseUrl = Environment.GetEnvironmentVariable("DATABASE_URL")
+                  ?? builder.Configuration["DATABASE_URL"];
 var defaultConn = builder.Configuration.GetConnectionString("DefaultConnection") ?? string.Empty;
-if (!string.IsNullOrWhiteSpace(defaultConn) && !defaultConn.Contains("TrustServerCertificate", StringComparison.OrdinalIgnoreCase))
+
+static string BuildNpgsqlConnectionString(string raw)
 {
-    defaultConn = defaultConn.TrimEnd(';') + ";TrustServerCertificate=True;";
+    if (raw.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase)
+        || raw.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase))
+    {
+        var uri = new Uri(raw);
+        var userInfo = uri.UserInfo.Split(':', 2);
+        var npgsqlBuilder = new NpgsqlConnectionStringBuilder
+        {
+            Host = uri.Host,
+            Port = uri.Port > 0 ? uri.Port : 5432,
+            Username = Uri.UnescapeDataString(userInfo[0]),
+            Password = userInfo.Length > 1 ? Uri.UnescapeDataString(userInfo[1]) : string.Empty,
+            Database = uri.AbsolutePath.TrimStart('/'),
+            SslMode = SslMode.Prefer,
+            Pooling = true,
+            Timeout = 15,
+            CommandTimeout = 30,
+            IncludeErrorDetail = true
+        };
+        return npgsqlBuilder.ConnectionString;
+    }
+    return raw;
 }
-builder.Services.AddDbContext<ApplicationDbContext>(options =>
-    options.UseSqlServer(defaultConn));
+
+bool usePostgres = !string.IsNullOrWhiteSpace(databaseUrl)
+    || defaultConn.StartsWith("postgres://", StringComparison.OrdinalIgnoreCase)
+    || defaultConn.StartsWith("postgresql://", StringComparison.OrdinalIgnoreCase)
+    || defaultConn.Contains("Host=", StringComparison.OrdinalIgnoreCase);
+
+if (usePostgres)
+{
+    var pgConn = BuildNpgsqlConnectionString(!string.IsNullOrWhiteSpace(databaseUrl) ? databaseUrl : defaultConn);
+    builder.Services.AddDbContext<ApplicationDbContext>(options =>
+        options.UseNpgsql(pgConn));
+}
+else
+{
+    if (!string.IsNullOrWhiteSpace(defaultConn) && !defaultConn.Contains("TrustServerCertificate", StringComparison.OrdinalIgnoreCase))
+    {
+        defaultConn = defaultConn.TrimEnd(';') + ";TrustServerCertificate=True;";
+    }
+    builder.Services.AddDbContext<ApplicationDbContext>(options =>
+        options.UseSqlServer(defaultConn));
+}
 
 // 3. Cấu hình Forwarded Headers cho Reverse Proxy (Nginx, Cloudflare, IIS, Docker, Railway/Render/Azure)
 builder.Services.Configure<ForwardedHeadersOptions>(options =>
@@ -197,19 +263,25 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}");
 
-// Khởi tạo dữ liệu mặc định (Database Initialization & Seeding)
-using (var scope = app.Services.CreateScope())
+// Khởi tạo dữ liệu mặc định (Database Initialization & Seeding) có retry cho cloud startup
+var startupLogger = app.Services.GetRequiredService<ILogger<Program>>();
+for (int attempt = 1; attempt <= 5; attempt++)
 {
-    var services = scope.ServiceProvider;
+    using var scope = app.Services.CreateScope();
     try
     {
-        var context = services.GetRequiredService<ApplicationDbContext>();
-        DbInitializer.Initialize(context);
+        var context = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+        DbInitializer.Initialize(context, startupLogger);
+        startupLogger.LogInformation("Khởi tạo và đồng bộ dữ liệu thành công (lần thử {Attempt}).", attempt);
+        break;
     }
     catch (Exception ex)
     {
-        var logger = services.GetRequiredService<ILogger<Program>>();
-        logger.LogError(ex, "Có lỗi xảy ra khi seed dữ liệu danh mục sản phẩm.");
+        startupLogger.LogError(ex, "Có lỗi xảy ra khi khởi tạo CSDL (lần thử {Attempt}/5).", attempt);
+        if (attempt < 5)
+        {
+            Thread.Sleep(TimeSpan.FromSeconds(2));
+        }
     }
 }
 
