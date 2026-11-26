@@ -123,7 +123,9 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
-app.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}");
+app.UseWhen(
+    context => !context.Request.Path.StartsWithSegments("/health") && !context.Request.Path.StartsWithSegments("/api"),
+    subApp => subApp.UseStatusCodePagesWithReExecute("/Home/HttpStatus", "?code={0}"));
 
 // Bổ sung các HTTP Security Headers tiêu chuẩn cho Web HTTPS
 app.Use(async (context, next) =>

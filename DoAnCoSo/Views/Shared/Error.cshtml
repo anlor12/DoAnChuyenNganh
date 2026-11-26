@@ -2,35 +2,107 @@
 @{
     int statusCode = ViewBag.StatusCode is int sc ? sc : 500;
     ViewData["Title"] = statusCode == 404 ? "Không tìm thấy trang" : "Đã xảy ra sự cố";
-    Layout = "~/Views/Shared/_LayoutCustomer.cshtml";
+    Layout = null;
 }
-
-<section class="container py-5 my-5 text-center" style="max-width: 640px;">
-    <div class="p-4 p-md-5 bg-white rounded-4 shadow-sm border">
-        <div class="display-4 fw-bold mb-2" style="color: #0c3226;">@statusCode</div>
-        <h1 class="h4 fw-bold mb-3">
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] — FASHION STORE</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: #f3f7f4;
+            color: #0a261d;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+        }
+        .err-card {
+            background: #ffffff;
+            border: 1px solid rgba(12, 50, 38, 0.1);
+            border-radius: 22px;
+            box-shadow: 0 20px 50px rgba(10, 38, 29, 0.08);
+            max-width: 560px;
+            width: 100%;
+            padding: 40px 32px;
+            text-align: center;
+        }
+        .err-code {
+            font-size: 56px;
+            font-weight: 800;
+            color: #0c3226;
+            line-height: 1;
+            margin-bottom: 12px;
+        }
+        .err-title {
+            font-size: 22px;
+            font-weight: 700;
+            margin: 0 0 12px;
+        }
+        .err-desc {
+            font-size: 15px;
+            color: #526b61;
+            line-height: 1.6;
+            margin: 0 0 24px;
+        }
+        .err-id {
+            font-size: 12px;
+            color: #526b61;
+            margin-bottom: 24px;
+            word-break: break-all;
+        }
+        .err-actions {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .btn-primary {
+            background: #0c3226;
+            color: #ffffff;
+            text-decoration: none;
+            padding: 10px 22px;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        .btn-outline {
+            border: 1px solid #0c3226;
+            color: #0c3226;
+            text-decoration: none;
+            padding: 10px 22px;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <main class="err-card">
+        <div class="err-code">@statusCode</div>
+        <h1 class="err-title">
             @(statusCode == 404 ? "Trang bạn tìm không tồn tại" : statusCode == 403 ? "Bạn không có quyền truy cập" : "Hệ thống đang gặp sự cố tạm thời")
         </h1>
-        <p class="text-muted mb-4">
+        <p class="err-desc">
             @(statusCode == 404
                 ? "Liên kết có thể đã thay đổi hoặc sản phẩm đã ngừng kinh doanh. Bạn có thể quay về trang chủ để tiếp tục mua sắm."
-                : "Yêu cầu của bạn chưa thể hoàn tất lúc này. Vui lòng thử lại sau ít phút hoặc liên hệ bộ phận hỗ trợ.")
+                : "Yêu cầu của bạn chưa thể hoàn tất lúc này. Vui lòng thử lại sau ít phút hoặc kiểm tra cấu hình hệ thống.")
         </p>
 
         @if (Model != null && Model.ShowRequestId)
         {
-            <p class="small text-muted mb-4">
-                Mã tra cứu: <code>@Model.RequestId</code>
-            </p>
+            <div class="err-id">Mã tra cứu: <code>@Model.RequestId</code></div>
         }
 
-        <div class="d-flex justify-content-center gap-2 flex-wrap">
-            <a asp-controller="Home" asp-action="Index" class="btn btn-dark px-4 py-2 rounded-pill">
-                Về trang chủ
-            </a>
-            <a asp-controller="SanPham" asp-action="Index" class="btn btn-outline-dark px-4 py-2 rounded-pill">
-                Xem sản phẩm
-            </a>
+        <div class="err-actions">
+            <a href="/" class="btn-primary">Về trang chủ</a>
+            <a href="/SanPham" class="btn-outline">Xem sản phẩm</a>
         </div>
-    </div>
-</section>
+    </main>
+</body>
+</html>
