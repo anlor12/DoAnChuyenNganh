@@ -13,6 +13,28 @@
 
     bool dangLoc = !string.IsNullOrWhiteSpace(tuKhoa) || maLoai.HasValue || giaMin.HasValue || giaMax.HasValue || !string.IsNullOrWhiteSpace(gioiTinh);
     var userSession = Context.Session.GetString("AdminUser");
+
+    var totalItems = (int)(ViewBag.TotalItems ?? Model.Count());
+    var currentPage = (int)(ViewBag.CurrentPage ?? 1);
+    var totalPages = (int)(ViewBag.TotalPages ?? 1);
+
+    string BuildPageUrl(int targetPage)
+    {
+        var parts = new List<string>();
+        foreach (var kv in Context.Request.Query)
+        {
+            if (string.Equals(kv.Key, "page", StringComparison.OrdinalIgnoreCase)) continue;
+            foreach (var val in kv.Value)
+            {
+                if (!string.IsNullOrEmpty(val))
+                {
+                    parts.Add($"{Uri.EscapeDataString(kv.Key)}={Uri.EscapeDataString(val)}");
+                }
+            }
+        }
+        parts.Add($"page={targetPage}");
+        return "/SanPham?" + string.Join("&", parts);
+    }
 }
 
 @section Styles {
@@ -741,7 +763,7 @@
     string catTitle = "Hàng Mới Về";
     string catSubTitle = "FASHION STORE | HÀNG MỚI VỀ";
     string catDesc = "Khám phá các sản phẩm hàng mới về tại FASHION STORE đa dạng kiểu dáng từ hiện đại đến truyền thống, bạn có thể dễ dàng lựa chọn sản phẩm theo phong cách riêng với chất liệu mềm mại, thoáng mát, phom dáng vừa ý.";
-    string bannerImg = "/images/banner_hang_moi_ve.jpg";
+    string bannerImg = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/banner_hang_moi_ve.jpg";
 
     if (currentCat == null && sapXep == "online")
     {
@@ -770,7 +792,7 @@
         }
         else if (catNameLower.Contains("quần"))
         {
-            bannerImg = "/images/news_smart_active.png";
+            bannerImg = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/news_smart_active.png";
         }
         else if (catNameLower.Contains("giày") || catNameLower.Contains("phụ kiện"))
         {
@@ -778,7 +800,7 @@
         }
         else
         {
-            bannerImg = "/images/banner_hang_moi_ve.jpg";
+            bannerImg = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/banner_hang_moi_ve.jpg";
         }
     }
 }
@@ -1064,7 +1086,7 @@
                     }
                 </span>
                 <span class="result-count" style="margin-left: 12px;">
-                    Tìm thấy <strong>@Model.Count()</strong> sản phẩm
+                    Tìm thấy <strong>@totalItems</strong> sản phẩm@(totalPages > 1 ? $" (Trang {currentPage}/{totalPages})" : "")
                 </span>
             </div>
         </div>
@@ -1096,10 +1118,10 @@
                                 </button>
                                 
                                 <a href="/SanPham/Details/@item.MaSanPham" class="d-block">
-                                    <img src="@(string.IsNullOrEmpty(item.HinhAnh) ? "/images/no-image.png" : item.HinhAnh)"
+                                    <img src="@(string.IsNullOrEmpty(item.HinhAnh) ? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png" : item.HinhAnh)"
                                          alt="@item.TenSanPham"
                                          class="w-100"
-                                         loading="lazy" style="aspect-ratio: 3/4; object-fit: cover;" />
+                                         loading="lazy" decoding="async" style="aspect-ratio: 3/4; object-fit: cover;" />
                                 </a>
 
                                 <!-- Nút thêm nhanh vào giỏ hàng khi hover -->
@@ -1156,6 +1178,52 @@
                     </div>
                 }
             </div>
+
+            @if (totalPages > 1)
+            {
+                int startPage = Math.Max(1, currentPage - 2);
+                int endPage = Math.Min(totalPages, currentPage + 2);
+                <nav aria-label="Phân trang sản phẩm" class="d-flex justify-content-center mt-4 mb-3">
+                    <ul class="pagination pagination-sm flex-wrap gap-1 mb-0">
+                        <li class="page-item @(currentPage <= 1 ? "disabled" : "")">
+                            <a class="page-link text-dark border-secondary-subtle px-3" href="@(currentPage > 1 ? BuildPageUrl(currentPage - 1) : "#")" aria-label="Trang trước">&laquo; Trước</a>
+                        </li>
+
+                        @if (startPage > 1)
+                        {
+                            <li class="page-item">
+                                <a class="page-link text-dark border-secondary-subtle" href="@BuildPageUrl(1)">1</a>
+                            </li>
+                            @if (startPage > 2)
+                            {
+                                <li class="page-item disabled"><span class="page-link border-0 text-muted">...</span></li>
+                            }
+                        }
+
+                        @for (int p = startPage; p <= endPage; p++)
+                        {
+                            <li class="page-item @(p == currentPage ? "active" : "")">
+                                <a class="page-link @(p == currentPage ? "bg-dark border-dark text-white" : "text-dark border-secondary-subtle")" href="@BuildPageUrl(p)">@p</a>
+                            </li>
+                        }
+
+                        @if (endPage < totalPages)
+                        {
+                            @if (endPage < totalPages - 1)
+                            {
+                                <li class="page-item disabled"><span class="page-link border-0 text-muted">...</span></li>
+                            }
+                            <li class="page-item">
+                                <a class="page-link text-dark border-secondary-subtle" href="@BuildPageUrl(totalPages)">@totalPages</a>
+                            </li>
+                        }
+
+                        <li class="page-item @(currentPage >= totalPages ? "disabled" : "")">
+                            <a class="page-link text-dark border-secondary-subtle px-3" href="@(currentPage < totalPages ? BuildPageUrl(currentPage + 1) : "#")" aria-label="Trang sau">Sau &raquo;</a>
+                        </li>
+                    </ul>
+                </nav>
+            }
         }
     </main>
 </div>

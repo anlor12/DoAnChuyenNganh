@@ -1,8 +1,0 @@
-@{
-    Layout = null;
-    string provider = ViewBag.Provider as string ?? "Google";
-    string returnUrl = ViewBag.ReturnUrl as string ?? "/";
-}
-<script>
-    window.location.href = '@Url.Action("OAuthSetup", "Auth", new { provider, returnUrl })';
-</script>

@@ -1,6 +1,7 @@
 using System.IO;
 using DoAnCoSo.Data;
 using DoAnCoSo.Models;
+using DoAnCoSo.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,16 +15,20 @@ namespace DoAnCoSo.Controllers
     public class SanPhamController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly StorefrontCacheService _cache;
+        private readonly MediaStorageService _media;
 
-        // DI thông qua Constructor để dùng ApplicationDbContext
-        public SanPhamController(ApplicationDbContext context)
+        // DI thông qua Constructor để dùng ApplicationDbContext, StorefrontCacheService và MediaStorageService
+        public SanPhamController(ApplicationDbContext context, StorefrontCacheService cache, MediaStorageService media)
         {
             _context = context;
+            _cache = cache;
+            _media = media;
         }
 
         /// <summary>
         /// GET: /SanPham
-        /// Hiển thị danh sách sản phẩm kèm theo bộ lọc tìm kiếm và sắp xếp.
+        /// Hiển thị danh sách sản phẩm kèm theo bộ lọc tìm kiếm, sắp xếp và phân trang.
         /// </summary>
         /// <param name="tuKhoa">Từ khóa tìm kiếm theo tên sản phẩm</param>
         /// <param name="maLoai">Mã danh mục loại sản phẩm</param>
@@ -33,15 +38,11 @@ namespace DoAnCoSo.Controllers
         /// <param name="gioiTinh">Bộ lọc giới tính (Nam, Nữ, Unisex)</param>
         public async Task<IActionResult> Index(
             string? tuKhoa, int? maLoai, decimal? giaMin, decimal? giaMax, string? sapXep, string? gioiTinh,
-            List<string>? kichCo, List<string>? mauSac, List<string>? kieuCoAo, List<string>? chatLieu, List<string>? formDang)
+            List<string>? kichCo, List<string>? mauSac, List<string>? kieuCoAo, List<string>? chatLieu, List<string>? formDang,
+            int page = 1, int pageSize = 24)
         {
-            // 1. Tải danh sách Loại sản phẩm kèm phân cấp cha - con
-            var loaiSanPhams = await _context.LoaiSanPhams
-                .Include(l => l.LoaiCha)
-                .Include(l => l.LoaiCons)
-                .OrderBy(l => l.MaLoaiCha.HasValue ? 1 : 0)
-                .ThenBy(l => l.TenLoaiSanPham)
-                .ToListAsync();
+            // 1. Tải danh sách Loại sản phẩm kèm phân cấp cha - con từ cache dùng chung
+            var loaiSanPhams = await _cache.GetCategoryTreeAsync();
             ViewBag.LoaiSanPhams = loaiSanPhams;
 
             // 2. Lưu lại các giá trị lọc vào ViewBag để giữ nguyên trạng thái hiển thị trên Form khi tải lại trang
@@ -66,9 +67,11 @@ namespace DoAnCoSo.Controllers
 
             // 3. Khởi tạo truy vấn gốc: Chỉ lấy các sản phẩm có trạng thái "Đang bán" (DangBan)
             var query = _context.SanPhams
+                .AsNoTracking()
                 .Where(s => s.TrangThai == "Đang bán")
                 .Include(s => s.LoaiSanPham)       // Nạp kèm thông tin Loại sản phẩm
                 .Include(s => s.BienTheSanPhams)   // Nạp kèm danh sách biến thể (size, màu)
+                .AsSplitQuery()
                 .AsQueryable();                    // Chuyển về dạng truy vấn động để ghép thêm bộ lọc
 
             // 4. Lọc theo giới tính
@@ -166,6 +169,12 @@ namespace DoAnCoSo.Controllers
                     query = query.Where(s => s.IsNoiBat || s.IsBanChay);
             }
 
+            // Đếm tổng số sản phẩm thỏa bộ lọc để phân trang chuẩn trên DB
+            pageSize = Math.Clamp(pageSize, 12, 60);
+            int totalItems = await query.CountAsync();
+            int totalPages = Math.Max(1, (int)Math.Ceiling(totalItems / (double)pageSize));
+            page = Math.Clamp(page, 1, totalPages);
+
             query = sapXep switch
             {
                 "gia_tang" => query.OrderBy(s => s.Gia), // Sắp xếp giá tăng dần
@@ -179,8 +188,16 @@ namespace DoAnCoSo.Controllers
                 _ => query.OrderByDescending(s => s.MaSanPham) // Mặc định sắp xếp theo mã sản phẩm mới nhất
             };
 
-            // 9. Thực thi truy vấn CSDL và lấy danh sách kết quả bất đồng bộ
-            var sanPhams = await query.ToListAsync();
+            ViewBag.CurrentPage = page;
+            ViewBag.TotalPages = totalPages;
+            ViewBag.TotalItems = totalItems;
+            ViewBag.PageSize = pageSize;
+
+            // 9. Thực thi truy vấn CSDL theo trang và lấy danh sách kết quả bất đồng bộ
+            var sanPhams = await query
+                .Skip((page - 1) * pageSize)
+                .Take(pageSize)
+                .ToListAsync();
             return View(sanPhams);
         }
 
@@ -200,8 +217,10 @@ namespace DoAnCoSo.Controllers
 
             // Truy vấn CSDL tìm sản phẩm theo ID, đồng thời nạp kèm các dữ liệu liên quan
             var sanPham = await _context.SanPhams
+                .AsNoTracking()
                 .Include(s => s.LoaiSanPham)
                 .Include(s => s.BienTheSanPhams)
+                .AsSplitQuery()
                 .FirstOrDefaultAsync(m => m.MaSanPham == id && m.TrangThai == "Đang bán");
 
             // Nếu không tìm thấy hoặc sản phẩm đã bị ngừng kinh doanh (không còn ở trạng thái Đang bán)
@@ -209,6 +228,7 @@ namespace DoAnCoSo.Controllers
 
             // Tải danh sách đánh giá của sản phẩm này kèm thông tin người dùng
             var danhGias = await _context.DanhGias
+                .AsNoTracking()
                 .Include(dg => dg.NguoiDung)
                 .Where(dg => dg.MaSanPham == id.Value)
                 .OrderByDescending(dg => dg.NgayTao)
@@ -228,6 +248,7 @@ namespace DoAnCoSo.Controllers
             if (!string.IsNullOrEmpty(username))
             {
                 var user = await _context.NguoiDungs
+                    .AsNoTracking()
                     .Include(u => u.TaiKhoan)
                     .FirstOrDefaultAsync(u => u.TaiKhoan != null && u.TaiKhoan.TenDangNhap == username);
                 if (user != null)
@@ -255,8 +276,10 @@ namespace DoAnCoSo.Controllers
 
             // 4. Upsell & Cross-sell: Sản phẩm phối đồ (Mix & Match) & Thường mua cùng
             var crossSellProducts = await _context.SanPhams
+                .AsNoTracking()
                 .Include(s => s.BienTheSanPhams)
                 .Include(s => s.LoaiSanPham)
+                .AsSplitQuery()
                 .Where(s => s.MaSanPham != id.Value && s.MaLoaiSanPham != sanPham.MaLoaiSanPham && s.TrangThai == "Đang bán")
                 .Take(2)
                 .ToListAsync();
@@ -272,15 +295,16 @@ namespace DoAnCoSo.Controllers
             ViewBag.FitTruePercent = fitReviewsCount > 0 ? (int)Math.Round((double)trueCount / fitReviewsCount * 100) : 80;
             ViewBag.FitLoosePercent = fitReviewsCount > 0 ? (int)Math.Round((double)looseCount / fitReviewsCount * 100) : 10;
 
-            // 6. Tải số lượng tồn kho của từng biến thể
+            // 6. Tải số lượng tồn kho của từng biến thể (tổng hợp trực tiếp trên DB)
             var variantIds = sanPham.BienTheSanPhams?.Select(b => b.MaBienThe).ToList() ?? new List<int>();
-            var stockRecords = await _context.KhoHangs
-                .Where(k => variantIds.Contains(k.MaBienThe))
-                .Select(k => new { k.MaBienThe, k.SoLuongTon })
-                .ToListAsync();
-            var stockMap = stockRecords
-                .GroupBy(k => k.MaBienThe)
-                .ToDictionary(g => g.Key, g => g.Sum(k => k.SoLuongTon));
+            var stockMap = variantIds.Count > 0
+                ? await _context.KhoHangs
+                    .AsNoTracking()
+                    .Where(k => variantIds.Contains(k.MaBienThe))
+                    .GroupBy(k => k.MaBienThe)
+                    .Select(g => new { MaBienThe = g.Key, Total = g.Sum(x => x.SoLuongTon) })
+                    .ToDictionaryAsync(x => x.MaBienThe, x => x.Total)
+                : new Dictionary<int, int>();
             ViewBag.StockMap = stockMap;
 
             ViewBag.CrossSellProducts = crossSellProducts;
@@ -371,19 +395,7 @@ namespace DoAnCoSo.Controllers
             {
                 try
                 {
-                    var uploadsDir = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot", "images", "reviews");
-                    if (!Directory.Exists(uploadsDir)) Directory.CreateDirectory(uploadsDir);
-
-                    var ext = Path.GetExtension(hinhAnhFile.FileName);
-                    var fileName = $"review_{Guid.NewGuid():N}{ext}";
-                    var fullPath = Path.Combine(uploadsDir, fileName);
-
-                    using (var stream = new FileStream(fullPath, FileMode.Create))
-                    {
-                        await hinhAnhFile.CopyToAsync(stream);
-                    }
-
-                    uploadedImagePath = $"/images/reviews/{fileName}";
+                    uploadedImagePath = await _media.SaveImageAsync(hinhAnhFile, "reviews", "review_");
                 }
                 catch (Exception ex)
                 {

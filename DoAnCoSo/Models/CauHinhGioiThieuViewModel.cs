@@ -15,7 +15,7 @@ namespace DoAnCoSo.Models
         public string HeroTitle { get; set; } = "Về Chúng Tôi";
 
         [Display(Name = "Hình ảnh nền Hero")]
-        public string HeroImage { get; set; } = "/images/store-interior.jpg.jpg";
+        public string HeroImage { get; set; } = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/store-interior.jpg.jpg";
 
         // 2. Thống kê
         [Display(Name = "Số lượng sản phẩm")]
@@ -51,7 +51,7 @@ namespace DoAnCoSo.Models
         public string StoryP2 { get; set; } = "Chúng tôi không ngừng tìm kiếm những chất liệu tốt nhất, những thiết kế tinh tế nhất — tất cả vì một mục tiêu duy nhất: mang lại giá trị thực sự cho khách hàng.";
 
         [Display(Name = "Hình ảnh câu chuyện")]
-        public string StoryImage { get; set; } = "/images/store-interior.jpg.jpg";
+        public string StoryImage { get; set; } = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/store-interior.jpg.jpg";
 
         // 5. Giá trị cốt lõi
         [Display(Name = "Giá trị 1: Tiêu đề")]

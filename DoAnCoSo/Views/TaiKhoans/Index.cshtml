@@ -1,250 +1,249 @@
-@model IEnumerable<DoAnCoSo.Models.TaiKhoan>
-@inject DoAnCoSo.Data.ApplicationDbContext _db
-@{
-    ViewData["Title"] = "Quản lý tài khoản hệ thống";
-    Layout = "~/Views/Shared/_AdminLayout.cshtml";
-
-    var accountList = Model ?? Enumerable.Empty<DoAnCoSo.Models.TaiKhoan>();
-    int totalAccounts = accountList.Count();
-    int activeCount = accountList.Count(x => x.TrangThai == "Hoạt động" || string.IsNullOrEmpty(x.TrangThai));
-    int lockedCount = accountList.Count(x => x.TrangThai == "Bị khóa");
-    int adminCount = accountList.Count(x => x.VaiTro == "Quản trị viên");
-    int staffCount = accountList.Count(x => x.VaiTro == "Nhân viên");
-    int customerCount = accountList.Count(x => x.VaiTro == "Khách hàng" || string.IsNullOrEmpty(x.VaiTro));
-    int totalUsers = _db.NguoiDungs.Count();
-}
-
-<div class="d-flex flex-column gap-3.5">
-
-    <!-- TOP SUB-NAVIGATION PILL TABS + ACTIONS -->
-    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2.5">
-        <div class="v22-pill-tabs">
-            <a asp-controller="TaiKhoans" asp-action="Index" class="v22-pill-tab active">
-                🛡️ Tài khoản hệ thống (@totalAccounts)
-            </a>
-            <a asp-controller="NguoiDungs" asp-action="Index" class="v22-pill-tab">
-                👥 Quản lý người dùng (@totalUsers)
-            </a>
-            <a asp-controller="Vip" asp-action="Index" class="v22-pill-tab">
-                👑 Chính sách VIP 11 Bậc
-            </a>
-            <a asp-controller="KhuyenMais" asp-action="Index" class="v22-pill-tab">
-                🎟️ Khuyến mãi &amp; Quà tặng
-            </a>
-            <a asp-controller="Marketing" asp-action="AbandonedCarts" class="v22-pill-tab">
-                🛒 Giải cứu giỏ hàng
-            </a>
-            <a asp-controller="DanhGias" asp-action="Index" class="v22-pill-tab">
-                ⭐ Đánh giá AI
-            </a>
-        </div>
-
-        <div class="d-flex flex-wrap align-items-center gap-2">
-            <a asp-action="Create" class="v22-btn-primary" style="border-radius: 9999px;">
-                <i class="bi bi-person-plus-fill me-1"></i> + Tạo Tài Khoản Mới
-            </a>
-        </div>
-    </div>
-
-    <!-- 4 KPI BENTO METRIC CARDS -->
-    <div class="row g-3">
-        <div class="col-sm-6 col-xl-3">
-            <div class="v22-card bento-card p-3.5 d-flex align-items-center justify-content-between">
-                <div>
-                    <span class="font-mono text-muted text-uppercase" style="font-size: 10px;">Tổng tài khoản</span>
-                    <div class="font-display fw-bold" style="font-size: 24px;">@totalAccounts <span style="font-size: 12px; font-weight: 500;" class="text-muted">tài khoản</span></div>
-                    <span class="text-muted" style="font-size: 11px;">Toàn bộ tài khoản hệ thống</span>
-                </div>
-                <div class="rounded-3 p-2.5 bg-primary bg-opacity-10 text-primary">
-                    <i class="bi bi-person-badge-fill fs-5"></i>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="v22-card bento-card p-3.5 d-flex align-items-center justify-content-between">
-                <div>
-                    <span class="font-mono text-muted text-uppercase" style="font-size: 10px;">Đang hoạt động</span>
-                    <div class="font-display fw-bold text-success" style="font-size: 24px;">@activeCount <span style="font-size: 12px; font-weight: 500;" class="text-muted">tài khoản</span></div>
-                    <span class="text-success" style="font-size: 11px;">● Trạng thái kích hoạt</span>
-                </div>
-                <div class="rounded-3 p-2.5 bg-success bg-opacity-10 text-success">
-                    <i class="bi bi-check-circle-fill fs-5"></i>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="v22-card bento-card p-3.5 d-flex align-items-center justify-content-between">
-                <div>
-                    <span class="font-mono text-muted text-uppercase" style="font-size: 10px;">Quản trị &amp; Nhân viên</span>
-                    <div class="font-display fw-bold text-primary" style="font-size: 24px;">@(adminCount + staffCount) <span style="font-size: 12px; font-weight: 500;" class="text-muted">(@adminCount Admin)</span></div>
-                    <span class="text-muted" style="font-size: 11px;">Quyền quản trị / Vận hành</span>
-                </div>
-                <div class="rounded-3 p-2.5 bg-info bg-opacity-10 text-info">
-                    <i class="bi bi-shield-shaded fs-5"></i>
-                </div>
-            </div>
-        </div>
-
-        <div class="col-sm-6 col-xl-3">
-            <div class="v22-sage bento-card p-3.5 d-flex align-items-center justify-content-between">
-                <div>
-                    <span class="font-mono text-uppercase" style="font-size: 10px;">Khách hàng / Bị khóa</span>
-                    <div class="font-display fw-bold @(lockedCount > 0 ? "text-danger" : "")" style="font-size: 21px;">@customerCount KH @(lockedCount > 0 ? $"• {lockedCount} khóa" : "")</div>
-                    <span class="text-muted" style="font-size: 11px;">@(lockedCount > 0 ? "Cần kiểm tra tài khoản khóa" : "Tất cả bình thường")</span>
-                </div>
-                <div class="rounded-3 p-2.5 bg-dark text-white">
-                    <i class="bi bi-shield-lock-fill fs-5"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- ACCOUNT LIST TABLE -->
-    <div class="v22-card bento-card p-0 overflow-hidden">
-        <div class="p-3.5 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
-            <div>
-                <h3 class="font-display fw-bold mb-0.5" style="font-size: 15px;">Danh Sách Tài Khoản Đăng Nhập &amp; Phân Quyền</h3>
-                <p class="text-muted mb-0" style="font-size: 11.5px;">Quản lý thông tin đăng nhập, vai trò hệ thống, trạng thái hoạt động và đổi trạng thái khóa/mở</p>
-            </div>
-            <div class="d-flex align-items-center gap-2" style="width: 320px; max-width: 100%;">
-                <div class="position-relative w-100">
-                    <i class="bi bi-search position-absolute top-50 translate-middle-y text-muted" style="left: 12px; font-size: 12px;"></i>
-                    <input type="text" id="searchInput" class="v22-input py-1.5 w-100" placeholder="Tìm tài khoản, email, họ tên, vai trò..." style="padding-left: 32px; font-size: 12px;" />
-                </div>
-            </div>
-        </div>
-
-        <div class="table-responsive">
-            <table class="v22-table mb-0" id="accountTable">
-                <thead>
-                    <tr>
-                        <th style="width: 100px;">Mã số</th>
-                        <th>Tên đăng nhập &amp; Email</th>
-                        <th>Họ tên chủ tài khoản</th>
-                        <th>Vai trò phân quyền</th>
-                        <th>Trạng thái</th>
-                        <th>Ngày tạo</th>
-                        <th class="text-end" style="width: 220px;">Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @if (!accountList.Any())
-                    {
-                        <tr>
-                            <td colspan="7" class="text-center py-5 text-muted">
-                                <i class="bi bi-shield-lock display-6 d-block mb-2 text-muted"></i>
-                                Chưa có tài khoản nào trong hệ thống. Nhấn <strong>+ Tạo Tài Khoản Mới</strong> để tạo người dùng đầu tiên.
-                            </td>
-                        </tr>
-                    }
-                    else
-                    {
-                        @foreach (var item in accountList)
-                        {
-                            var isLocked = item.TrangThai == "Bị khóa";
-                            var avatarLetter = !string.IsNullOrEmpty(item.HoTen) ? item.HoTen.Substring(0, 1).ToUpper() : (!string.IsNullOrEmpty(item.TenDangNhap) ? item.TenDangNhap.Substring(0, 1).ToUpper() : "U");
-                            var roleBadgeClass = "badge font-mono px-2.5 py-1 ";
-                            if (item.VaiTro == "Quản trị viên") { roleBadgeClass += "bg-dark text-white"; }
-                            else if (item.VaiTro == "Nhân viên") { roleBadgeClass += "bg-primary text-white"; }
-                            else { roleBadgeClass += "bg-light text-dark border"; }
-
-                            var statusBadgeClass = isLocked 
-                                ? "badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 font-mono px-2.5 py-1" 
-                                : "badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 font-mono px-2.5 py-1";
-
-                            <tr class="account-row" data-role="@item.VaiTro" data-status="@(item.TrangThai ?? "Hoạt động")">
-                                <td>
-                                    <span class="font-mono text-muted fw-bold" style="font-size: 11px;">#@item.MaTaiKhoan</span>
-                                </td>
-                                <td>
-                                    <div class="d-flex align-items-center gap-2.5">
-                                        <div class="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; background: @(item.VaiTro == "Quản trị viên" ? "#0C3226" : (item.VaiTro == "Nhân viên" ? "#2563eb" : "#469B82")); font-size: 13px;">
-                                            @avatarLetter
-                                        </div>
-                                        <div>
-                                            <div class="fw-bold font-display" style="font-size: 13.5px; color: inherit;">
-                                                @item.TenDangNhap
-                                            </div>
-                                            <div class="font-mono text-muted" style="font-size: 10.5px;">
-                                                @(string.IsNullOrEmpty(item.Email) ? "Chưa có email" : item.Email)
-                                                @if (!string.IsNullOrEmpty(item.SoDienThoai))
-                                                {
-                                                    <span> • @item.SoDienThoai</span>
-                                                }
-                                            </div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td>
-                                    <span class="fw-medium" style="font-size: 13px;">
-                                        @(string.IsNullOrEmpty(item.HoTen) ? "Chưa cập nhật" : item.HoTen)
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="@roleBadgeClass" style="font-size: 11px;">
-                                        @item.VaiTro
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="@statusBadgeClass" style="font-size: 11px;">
-                                        <i class="bi @(isLocked ? "bi-lock-fill" : "bi-check-circle-fill") me-1"></i>
-                                        @(item.TrangThai ?? "Hoạt động")
-                                    </span>
-                                </td>
-                                <td>
-                                    <span class="font-mono text-muted" style="font-size: 11.5px;">
-                                        @item.NgayTao.ToString("dd/MM/yyyy")
-                                    </span>
-                                </td>
-                                <td class="text-end">
-                                    <div class="d-inline-flex align-items-center gap-1.5">
-                                        <a asp-action="DoiTrangThai" asp-route-id="@item.MaTaiKhoan"
-                                           class="btn btn-sm @(isLocked ? "btn-outline-success" : "btn-outline-warning") py-1 px-2.5"
-                                           style="border-radius: 9999px; font-size: 11px; font-weight: 500;"
-                                           title="@(isLocked ? "Mở khóa tài khoản" : "Khóa tài khoản này")"
-                                           aria-label="@(isLocked ? "Mở khóa tài khoản " + item.TenDangNhap : "Khóa tài khoản " + item.TenDangNhap)">
-                                            <i class="bi @(isLocked ? "bi-unlock-fill" : "bi-lock-fill") me-1" aria-hidden="true"></i>
-                                            @(isLocked ? "Mở khóa" : "Khóa")
-                                        </a>
-
-                                        <a asp-action="Edit" asp-route-id="@item.MaTaiKhoan" 
-                                           class="btn btn-sm btn-outline-secondary py-1 px-2" 
-                                           style="border-radius: 9999px; font-size: 11px;"
-                                           title="Chỉnh sửa thông tin"
-                                           aria-label="Chỉnh sửa tài khoản @item.TenDangNhap">
-                                            <i class="bi bi-pencil-square" aria-hidden="true"></i>
-                                        </a>
-
-                                        <a asp-action="Delete" asp-route-id="@item.MaTaiKhoan" 
-                                           class="btn btn-sm btn-outline-danger py-1 px-2" 
-                                           style="border-radius: 9999px; font-size: 11px;"
-                                           title="Xóa tài khoản"
-                                           aria-label="Xóa tài khoản @item.TenDangNhap">
-                                            <i class="bi bi-trash" aria-hidden="true"></i>
-                                        </a>
-                                    </div>
-                                </td>
-                            </tr>
-                        }
-                    }
-                </tbody>
-            </table>
-        </div>
-    </div>
-</div>
-
-@section Scripts {
-    <script>
-        document.getElementById("searchInput")?.addEventListener("input", function () {
-            const keyword = this.value.toLowerCase().trim();
-            const rows = document.querySelectorAll("#accountTable tbody tr.account-row");
-
-            rows.forEach(row => {
-                const text = row.innerText.toLowerCase();
-                row.style.display = text.includes(keyword) ? "" : "none";
-            });
-        });
-    </script>
-}
+@model IEnumerable<DoAnCoSo.Models.TaiKhoan>
+@{
+    ViewData["Title"] = "Quản lý tài khoản hệ thống";
+    Layout = "~/Views/Shared/_AdminLayout.cshtml";
+
+    var accountList = Model ?? Enumerable.Empty<DoAnCoSo.Models.TaiKhoan>();
+    int totalAccounts = accountList.Count();
+    int activeCount = accountList.Count(x => x.TrangThai == "Hoạt động" || string.IsNullOrEmpty(x.TrangThai));
+    int lockedCount = accountList.Count(x => x.TrangThai == "Bị khóa");
+    int adminCount = accountList.Count(x => x.VaiTro == "Quản trị viên");
+    int staffCount = accountList.Count(x => x.VaiTro == "Nhân viên");
+    int customerCount = accountList.Count(x => x.VaiTro == "Khách hàng" || string.IsNullOrEmpty(x.VaiTro));
+    int totalUsers = (int)(ViewBag.TotalUsers ?? 0);
+}
+
+<div class="d-flex flex-column gap-3.5">
+
+    <!-- TOP SUB-NAVIGATION PILL TABS + ACTIONS -->
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2.5">
+        <div class="v22-pill-tabs">
+            <a asp-controller="TaiKhoans" asp-action="Index" class="v22-pill-tab active">
+                🛡️ Tài khoản hệ thống (@totalAccounts)
+            </a>
+            <a asp-controller="NguoiDungs" asp-action="Index" class="v22-pill-tab">
+                👥 Quản lý người dùng (@totalUsers)
+            </a>
+            <a asp-controller="Vip" asp-action="Index" class="v22-pill-tab">
+                👑 Chính sách VIP 11 Bậc
+            </a>
+            <a asp-controller="KhuyenMais" asp-action="Index" class="v22-pill-tab">
+                🎟️ Khuyến mãi &amp; Quà tặng
+            </a>
+            <a asp-controller="Marketing" asp-action="AbandonedCarts" class="v22-pill-tab">
+                🛒 Giải cứu giỏ hàng
+            </a>
+            <a asp-controller="DanhGias" asp-action="Index" class="v22-pill-tab">
+                ⭐ Đánh giá AI
+            </a>
+        </div>
+
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <a asp-action="Create" class="v22-btn-primary" style="border-radius: 9999px;">
+                <i class="bi bi-person-plus-fill me-1"></i> + Tạo Tài Khoản Mới
+            </a>
+        </div>
+    </div>
+
+    <!-- 4 KPI BENTO METRIC CARDS -->
+    <div class="row g-3">
+        <div class="col-sm-6 col-xl-3">
+            <div class="v22-card bento-card p-3.5 d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="font-mono text-muted text-uppercase" style="font-size: 10px;">Tổng tài khoản</span>
+                    <div class="font-display fw-bold" style="font-size: 24px;">@totalAccounts <span style="font-size: 12px; font-weight: 500;" class="text-muted">tài khoản</span></div>
+                    <span class="text-muted" style="font-size: 11px;">Toàn bộ tài khoản hệ thống</span>
+                </div>
+                <div class="rounded-3 p-2.5 bg-primary bg-opacity-10 text-primary">
+                    <i class="bi bi-person-badge-fill fs-5"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="v22-card bento-card p-3.5 d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="font-mono text-muted text-uppercase" style="font-size: 10px;">Đang hoạt động</span>
+                    <div class="font-display fw-bold text-success" style="font-size: 24px;">@activeCount <span style="font-size: 12px; font-weight: 500;" class="text-muted">tài khoản</span></div>
+                    <span class="text-success" style="font-size: 11px;">● Trạng thái kích hoạt</span>
+                </div>
+                <div class="rounded-3 p-2.5 bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-check-circle-fill fs-5"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="v22-card bento-card p-3.5 d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="font-mono text-muted text-uppercase" style="font-size: 10px;">Quản trị &amp; Nhân viên</span>
+                    <div class="font-display fw-bold text-primary" style="font-size: 24px;">@(adminCount + staffCount) <span style="font-size: 12px; font-weight: 500;" class="text-muted">(@adminCount Admin)</span></div>
+                    <span class="text-muted" style="font-size: 11px;">Quyền quản trị / Vận hành</span>
+                </div>
+                <div class="rounded-3 p-2.5 bg-info bg-opacity-10 text-info">
+                    <i class="bi bi-shield-shaded fs-5"></i>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-sm-6 col-xl-3">
+            <div class="v22-sage bento-card p-3.5 d-flex align-items-center justify-content-between">
+                <div>
+                    <span class="font-mono text-uppercase" style="font-size: 10px;">Khách hàng / Bị khóa</span>
+                    <div class="font-display fw-bold @(lockedCount > 0 ? "text-danger" : "")" style="font-size: 21px;">@customerCount KH @(lockedCount > 0 ? $"• {lockedCount} khóa" : "")</div>
+                    <span class="text-muted" style="font-size: 11px;">@(lockedCount > 0 ? "Cần kiểm tra tài khoản khóa" : "Tất cả bình thường")</span>
+                </div>
+                <div class="rounded-3 p-2.5 bg-dark text-white">
+                    <i class="bi bi-shield-lock-fill fs-5"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ACCOUNT LIST TABLE -->
+    <div class="v22-card bento-card p-0 overflow-hidden">
+        <div class="p-3.5 border-bottom d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div>
+                <h3 class="font-display fw-bold mb-0.5" style="font-size: 15px;">Danh Sách Tài Khoản Đăng Nhập &amp; Phân Quyền</h3>
+                <p class="text-muted mb-0" style="font-size: 11.5px;">Quản lý thông tin đăng nhập, vai trò hệ thống, trạng thái hoạt động và đổi trạng thái khóa/mở</p>
+            </div>
+            <div class="d-flex align-items-center gap-2" style="width: 320px; max-width: 100%;">
+                <div class="position-relative w-100">
+                    <i class="bi bi-search position-absolute top-50 translate-middle-y text-muted" style="left: 12px; font-size: 12px;"></i>
+                    <input type="text" id="searchInput" class="v22-input py-1.5 w-100" placeholder="Tìm tài khoản, email, họ tên, vai trò..." style="padding-left: 32px; font-size: 12px;" />
+                </div>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="v22-table mb-0" id="accountTable">
+                <thead>
+                    <tr>
+                        <th style="width: 100px;">Mã số</th>
+                        <th>Tên đăng nhập &amp; Email</th>
+                        <th>Họ tên chủ tài khoản</th>
+                        <th>Vai trò phân quyền</th>
+                        <th>Trạng thái</th>
+                        <th>Ngày tạo</th>
+                        <th class="text-end" style="width: 220px;">Thao tác</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!accountList.Any())
+                    {
+                        <tr>
+                            <td colspan="7" class="text-center py-5 text-muted">
+                                <i class="bi bi-shield-lock display-6 d-block mb-2 text-muted"></i>
+                                Chưa có tài khoản nào trong hệ thống. Nhấn <strong>+ Tạo Tài Khoản Mới</strong> để tạo người dùng đầu tiên.
+                            </td>
+                        </tr>
+                    }
+                    else
+                    {
+                        @foreach (var item in accountList)
+                        {
+                            var isLocked = item.TrangThai == "Bị khóa";
+                            var avatarLetter = !string.IsNullOrEmpty(item.HoTen) ? item.HoTen.Substring(0, 1).ToUpper() : (!string.IsNullOrEmpty(item.TenDangNhap) ? item.TenDangNhap.Substring(0, 1).ToUpper() : "U");
+                            var roleBadgeClass = "badge font-mono px-2.5 py-1 ";
+                            if (item.VaiTro == "Quản trị viên") { roleBadgeClass += "bg-dark text-white"; }
+                            else if (item.VaiTro == "Nhân viên") { roleBadgeClass += "bg-primary text-white"; }
+                            else { roleBadgeClass += "bg-light text-dark border"; }
+
+                            var statusBadgeClass = isLocked 
+                                ? "badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-25 font-mono px-2.5 py-1" 
+                                : "badge bg-success bg-opacity-10 text-success border border-success border-opacity-25 font-mono px-2.5 py-1";
+
+                            <tr class="account-row" data-role="@item.VaiTro" data-status="@(item.TrangThai ?? "Hoạt động")">
+                                <td>
+                                    <span class="font-mono text-muted fw-bold" style="font-size: 11px;">#@item.MaTaiKhoan</span>
+                                </td>
+                                <td>
+                                    <div class="d-flex align-items-center gap-2.5">
+                                        <div class="rounded-circle text-white fw-bold d-flex align-items-center justify-content-center flex-shrink-0" style="width: 36px; height: 36px; background: @(item.VaiTro == "Quản trị viên" ? "#0C3226" : (item.VaiTro == "Nhân viên" ? "#2563eb" : "#469B82")); font-size: 13px;">
+                                            @avatarLetter
+                                        </div>
+                                        <div>
+                                            <div class="fw-bold font-display" style="font-size: 13.5px; color: inherit;">
+                                                @item.TenDangNhap
+                                            </div>
+                                            <div class="font-mono text-muted" style="font-size: 10.5px;">
+                                                @(string.IsNullOrEmpty(item.Email) ? "Chưa có email" : item.Email)
+                                                @if (!string.IsNullOrEmpty(item.SoDienThoai))
+                                                {
+                                                    <span> • @item.SoDienThoai</span>
+                                                }
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="fw-medium" style="font-size: 13px;">
+                                        @(string.IsNullOrEmpty(item.HoTen) ? "Chưa cập nhật" : item.HoTen)
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="@roleBadgeClass" style="font-size: 11px;">
+                                        @item.VaiTro
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="@statusBadgeClass" style="font-size: 11px;">
+                                        <i class="bi @(isLocked ? "bi-lock-fill" : "bi-check-circle-fill") me-1"></i>
+                                        @(item.TrangThai ?? "Hoạt động")
+                                    </span>
+                                </td>
+                                <td>
+                                    <span class="font-mono text-muted" style="font-size: 11.5px;">
+                                        @item.NgayTao.ToString("dd/MM/yyyy")
+                                    </span>
+                                </td>
+                                <td class="text-end">
+                                    <div class="d-inline-flex align-items-center gap-1.5">
+                                        <a asp-action="DoiTrangThai" asp-route-id="@item.MaTaiKhoan"
+                                           class="btn btn-sm @(isLocked ? "btn-outline-success" : "btn-outline-warning") py-1 px-2.5"
+                                           style="border-radius: 9999px; font-size: 11px; font-weight: 500;"
+                                           title="@(isLocked ? "Mở khóa tài khoản" : "Khóa tài khoản này")"
+                                           aria-label="@(isLocked ? "Mở khóa tài khoản " + item.TenDangNhap : "Khóa tài khoản " + item.TenDangNhap)">
+                                            <i class="bi @(isLocked ? "bi-unlock-fill" : "bi-lock-fill") me-1" aria-hidden="true"></i>
+                                            @(isLocked ? "Mở khóa" : "Khóa")
+                                        </a>
+
+                                        <a asp-action="Edit" asp-route-id="@item.MaTaiKhoan" 
+                                           class="btn btn-sm btn-outline-secondary py-1 px-2" 
+                                           style="border-radius: 9999px; font-size: 11px;"
+                                           title="Chỉnh sửa thông tin"
+                                           aria-label="Chỉnh sửa tài khoản @item.TenDangNhap">
+                                            <i class="bi bi-pencil-square" aria-hidden="true"></i>
+                                        </a>
+
+                                        <a asp-action="Delete" asp-route-id="@item.MaTaiKhoan" 
+                                           class="btn btn-sm btn-outline-danger py-1 px-2" 
+                                           style="border-radius: 9999px; font-size: 11px;"
+                                           title="Xóa tài khoản"
+                                           aria-label="Xóa tài khoản @item.TenDangNhap">
+                                            <i class="bi bi-trash" aria-hidden="true"></i>
+                                        </a>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById("searchInput")?.addEventListener("input", function () {
+            const keyword = this.value.toLowerCase().trim();
+            const rows = document.querySelectorAll("#accountTable tbody tr.account-row");
+
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(keyword) ? "" : "none";
+            });
+        });
+    </script>
+}

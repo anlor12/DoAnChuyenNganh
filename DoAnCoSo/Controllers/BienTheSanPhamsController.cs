@@ -1,6 +1,7 @@
 using DoAnCoSo.Data;
 using DoAnCoSo.Filters;
 using DoAnCoSo.Models;
+using DoAnCoSo.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -15,15 +16,17 @@ namespace DoAnCoSo.Controllers
     public class BienTheSanPhamsController : Controller
     {
         private readonly ApplicationDbContext _context;
-        private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly StorefrontCacheService _cache;
+        private readonly MediaStorageService _media;
 
         /// <summary>
-        /// Constructor của BienTheSanPhamsController, inject DbContext và Environment để lưu trữ file ảnh.
+        /// Constructor của BienTheSanPhamsController, inject DbContext, StorefrontCacheService và MediaStorageService.
         /// </summary>
-        public BienTheSanPhamsController(ApplicationDbContext context, IWebHostEnvironment webHostEnvironment)
+        public BienTheSanPhamsController(ApplicationDbContext context, StorefrontCacheService cache, MediaStorageService media)
         {
             _context = context;
-            _webHostEnvironment = webHostEnvironment;
+            _cache = cache;
+            _media = media;
         }
 
         /// <summary>
@@ -117,6 +120,7 @@ namespace DoAnCoSo.Controllers
                 });
                 await _context.SaveChangesAsync();
             }
+            _cache.InvalidateCatalog();
 
             return RedirectToAction(nameof(Index), new { maSanPham = model.MaSanPham });
         }
@@ -181,6 +185,7 @@ namespace DoAnCoSo.Controllers
             bienTheDb.TrangThai = model.TrangThai;
 
             await _context.SaveChangesAsync();
+            _cache.InvalidateCatalog();
             return RedirectToAction(nameof(Index));
         }
 
@@ -239,6 +244,7 @@ namespace DoAnCoSo.Controllers
 
             _context.BienTheSanPhams.Remove(bienThe);
             await _context.SaveChangesAsync();
+            _cache.InvalidateCatalog();
 
             return RedirectToAction(nameof(Index));
         }
@@ -257,49 +263,13 @@ namespace DoAnCoSo.Controllers
         }
 
         /// <summary>
-        /// Lưu trữ hình ảnh biến thể tải lên hệ thống.
+        /// Lưu trữ hình ảnh biến thể qua MediaStorageService (Supabase Storage CDN).
         /// </summary>
-        /// <returns>Đường dẫn tương đối tới ảnh lưu được, hoặc null nếu không hợp lệ</returns>
-        private async Task<string?> SaveImageAsync(IFormFile imageFile)
-        {
-            if (imageFile == null || imageFile.Length == 0)
-                return null;
-
-            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
-            var extension = Path.GetExtension(imageFile.FileName).ToLowerInvariant();
-
-            if (!allowedExtensions.Contains(extension))
-                return null;
-
-            var uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "images", "variants");
-            Directory.CreateDirectory(uploadsFolder);
-
-            var uniqueFileName = $"{Guid.NewGuid()}{extension}";
-            var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-            using (var fileStream = new FileStream(filePath, FileMode.Create))
-            {
-                await imageFile.CopyToAsync(fileStream);
-            }
-
-            return $"/images/variants/{uniqueFileName}";
-        }
+        private Task<string?> SaveImageAsync(IFormFile imageFile) => _media.SaveImageAsync(imageFile, "variants");
 
         /// <summary>
-        /// Xóa file hình ảnh khỏi máy chủ nếu tồn tại.
+        /// Xóa file hình ảnh biến thể nếu là file quản lý bởi hệ thống.
         /// </summary>
-        private void DeleteImageFile(string? imagePath)
-        {
-            if (string.IsNullOrWhiteSpace(imagePath))
-                return;
-
-            var relativePath = imagePath.TrimStart('/').Replace("/", Path.DirectorySeparatorChar.ToString());
-            var fullPath = Path.Combine(_webHostEnvironment.WebRootPath, relativePath);
-
-            if (System.IO.File.Exists(fullPath))
-            {
-                System.IO.File.Delete(fullPath);
-            }
-        }
+        private void DeleteImageFile(string? imagePath) => _ = _media.DeleteImageAsync(imagePath);
     }
 }

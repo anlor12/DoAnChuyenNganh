@@ -26,31 +26,42 @@ namespace DoAnCoSo.Controllers
         /// <summary>
         /// Helper: Tìm hoặc tạo mới Giỏ hàng của người dùng đang đăng nhập
         /// </summary>
-        private async Task<GioHang?> GetOrCreateCartAsync()
+        private async Task<GioHang?> GetOrCreateCartAsync(int? maNguoiDung = null)
         {
-            var username = HttpContext.Session.GetString("AdminUser");
-            if (string.IsNullOrEmpty(username))
+            int targetUserId;
+            if (maNguoiDung.HasValue)
             {
-                return null;
+                targetUserId = maNguoiDung.Value;
             }
+            else
+            {
+                var username = HttpContext.Session.GetString("AdminUser");
+                if (string.IsNullOrEmpty(username))
+                {
+                    return null;
+                }
 
-            var user = await _context.TaiKhoans
-                .Include(t => t.NguoiDung)
-                .FirstOrDefaultAsync(t => t.TenDangNhap == username);
+                var user = await _context.TaiKhoans
+                    .AsNoTracking()
+                    .Include(t => t.NguoiDung)
+                    .FirstOrDefaultAsync(t => t.TenDangNhap == username);
 
-            if (user == null || user.NguoiDung == null) return null;
+                if (user == null || user.NguoiDung == null) return null;
+                targetUserId = user.NguoiDung.MaNguoiDung;
+            }
 
             var cart = await _context.GioHangs
                 .Include(g => g.ChiTietGioHangs)
                 .ThenInclude(c => c.BienTheSanPham!)
                 .ThenInclude(b => b!.SanPham)
-                .FirstOrDefaultAsync(g => g.MaNguoiDung == user.NguoiDung.MaNguoiDung);
+                .AsSplitQuery()
+                .FirstOrDefaultAsync(g => g.MaNguoiDung == targetUserId);
 
             if (cart == null)
             {
                 cart = new GioHang
                 {
-                    MaNguoiDung = user.NguoiDung.MaNguoiDung,
+                    MaNguoiDung = targetUserId,
                     NgayTao = DateTime.Now,
                     TrangThai = "HoatDong"
                 };
@@ -75,10 +86,13 @@ namespace DoAnCoSo.Controllers
             }
 
             var user = await _context.TaiKhoans
+                .AsNoTracking()
                 .Include(t => t.NguoiDung)
                 .FirstOrDefaultAsync(t => t.TenDangNhap == username);
 
-            var cart = await GetOrCreateCartAsync();
+            if (user?.NguoiDung == null) return RedirectToAction("Login", "Auth");
+
+            var cart = await GetOrCreateCartAsync(user.NguoiDung.MaNguoiDung);
             if (cart == null) return RedirectToAction("Login", "Auth");
 
             decimal subtotal = cart.ChiTietGioHangs?.Sum(c => c.SoLuong * (c.BienTheSanPham?.SanPham?.Gia ?? 0)) ?? 0;
@@ -90,6 +104,7 @@ namespace DoAnCoSo.Controllers
 
             // Tìm các ưu đãi quà tặng đang hoạt động
             var activeGifts = await _context.KhuyenMais
+                .AsNoTracking()
                 .Where(k => k.LoaiKhuyenMai == "TangQua" && k.TrangThai && k.SoLuong > 0 && k.NgayKetThuc >= DateTime.Now)
                 .OrderBy(k => k.GiaTriDonToiThieu)
                 .ToListAsync();
@@ -101,6 +116,7 @@ namespace DoAnCoSo.Controllers
 
             // Danh sách voucher giảm giá khả dụng
             var activeVouchers = await _context.KhuyenMais
+                .AsNoTracking()
                 .Where(k => k.LoaiKhuyenMai == "GiamGia" && k.TrangThai && k.SoLuong > 0 && k.NgayKetThuc >= DateTime.Now && k.HienThiTrangChu)
                 .OrderByDescending(k => k.PhanTramGiam)
                 .ToListAsync();

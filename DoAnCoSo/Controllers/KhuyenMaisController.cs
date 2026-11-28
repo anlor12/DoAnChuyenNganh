@@ -1,12 +1,11 @@
 using DoAnCoSo.Data;
 using DoAnCoSo.Filters;
 using DoAnCoSo.Models;
-using Microsoft.AspNetCore.Hosting;
+using DoAnCoSo.Services;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
-using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 
@@ -19,12 +18,12 @@ namespace DoAnCoSo.Controllers
     public class KhuyenMaisController : Controller
     {
         private readonly ApplicationDbContext _context;
-        private readonly IWebHostEnvironment _env;
+        private readonly MediaStorageService _media;
 
-        public KhuyenMaisController(ApplicationDbContext context, IWebHostEnvironment env)
+        public KhuyenMaisController(ApplicationDbContext context, MediaStorageService media)
         {
             _context = context;
-            _env = env;
+            _media = media;
         }
 
         /// <summary>
@@ -111,17 +110,7 @@ namespace DoAnCoSo.Controllers
                 // Xử lý upload ảnh quà tặng nếu có
                 if (anhQuaTangFile != null && anhQuaTangFile.Length > 0)
                 {
-                    var uploadsFolder = Path.Combine(_env.WebRootPath, "images", "gifts");
-                    if (!Directory.Exists(uploadsFolder)) Directory.CreateDirectory(uploadsFolder);
-
-                    var uniqueFileName = "gift_" + Guid.NewGuid().ToString().Substring(0, 8) + Path.GetExtension(anhQuaTangFile.FileName);
-                    var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-                    using (var fileStream = new FileStream(filePath, FileMode.Create))
-                    {
-                        await anhQuaTangFile.CopyToAsync(fileStream);
-                    }
-                    khuyenMai.HinhAnhQuaTang = "/images/gifts/" + uniqueFileName;
+                    khuyenMai.HinhAnhQuaTang = await _media.SaveImageAsync(anhQuaTangFile, "gifts", "gift_") ?? khuyenMai.HinhAnhQuaTang;
                 }
 
                 _context.Add(khuyenMai);
@@ -167,17 +156,12 @@ namespace DoAnCoSo.Controllers
                     // Xử lý upload ảnh quà tặng nếu có
                     if (anhQuaTangFile != null && anhQuaTangFile.Length > 0)
                     {
-                        var uploadsFolder = Path.Combine(_env.WebRootPath, "images", "gifts");
-                        if (!Directory.Exists(uploadsFolder)) Directory.CreateDirectory(uploadsFolder);
-
-                        var uniqueFileName = "gift_" + Guid.NewGuid().ToString().Substring(0, 8) + Path.GetExtension(anhQuaTangFile.FileName);
-                        var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-                        using (var fileStream = new FileStream(filePath, FileMode.Create))
+                        var uploadedUrl = await _media.SaveImageAsync(anhQuaTangFile, "gifts", "gift_");
+                        if (!string.IsNullOrEmpty(uploadedUrl))
                         {
-                            await anhQuaTangFile.CopyToAsync(fileStream);
+                            await _media.DeleteImageAsync(existing.HinhAnhQuaTang);
+                            existing.HinhAnhQuaTang = uploadedUrl;
                         }
-                        existing.HinhAnhQuaTang = "/images/gifts/" + uniqueFileName;
                     }
                     else if (!string.IsNullOrWhiteSpace(khuyenMai.HinhAnhQuaTang))
                     {

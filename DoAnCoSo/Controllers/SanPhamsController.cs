@@ -16,20 +16,23 @@ namespace DoAnCoSo.Controllers
     public class SanPhamsController : Controller
     {
         private readonly ApplicationDbContext _context;
-        private readonly IWebHostEnvironment _webHostEnvironment;
         private readonly AuditLogService _auditLogService;
+        private readonly StorefrontCacheService _cache;
+        private readonly MediaStorageService _media;
 
         /// <summary>
-        /// Constructor inject DbContext, WebHostEnvironment và AuditLogService.
+        /// Constructor inject DbContext, AuditLogService, StorefrontCacheService và MediaStorageService.
         /// </summary>
         public SanPhamsController(
             ApplicationDbContext context, 
-            IWebHostEnvironment webHostEnvironment,
-            AuditLogService auditLogService)
+            AuditLogService auditLogService,
+            StorefrontCacheService cache,
+            MediaStorageService media)
         {
             _context = context;
-            _webHostEnvironment = webHostEnvironment;
             _auditLogService = auditLogService;
+            _cache = cache;
+            _media = media;
         }
 
         /// <summary>
@@ -117,6 +120,8 @@ namespace DoAnCoSo.Controllers
 
             _context.SanPhams.Add(model);
             await _context.SaveChangesAsync();
+            _cache.InvalidateCatalog();
+            _cache.InvalidateAdminCounts();
             return RedirectToAction(nameof(Index));
         }
 
@@ -259,6 +264,7 @@ namespace DoAnCoSo.Controllers
             sanPhamDb.FormDang = model.FormDang;
 
             await _context.SaveChangesAsync();
+            _cache.InvalidateCatalog();
 
             // Ghi nhật ký kiểm soát nếu giá sản phẩm bị thay đổi
             if (oldPrice != model.Gia)
@@ -375,6 +381,8 @@ namespace DoAnCoSo.Controllers
 
                 await _context.SaveChangesAsync();
                 await transaction.CommitAsync();
+                _cache.InvalidateCatalog();
+                _cache.InvalidateAdminCounts();
 
                 TempData["SuccessMessage"] = $"Đã xóa sản phẩm \"{sanPham.TenSanPham}\" thành công!";
             }
@@ -437,6 +445,8 @@ namespace DoAnCoSo.Controllers
                 }
 
                 await transaction.CommitAsync();
+                _cache.InvalidateCatalog();
+                _cache.InvalidateAdminCounts();
                 TempData["SuccessMessage"] = "Đã xóa toàn bộ sản phẩm thành công! Bạn có thể bắt đầu thêm sản phẩm mới.";
             }
             catch (Exception ex)
@@ -472,48 +482,13 @@ namespace DoAnCoSo.Controllers
         }
 
         /// <summary>
-        /// Lưu ảnh sản phẩm lên server.
+        /// Lưu ảnh sản phẩm qua MediaStorageService (Supabase Storage CDN).
         /// </summary>
-        private async Task<string?> SaveImageAsync(IFormFile imageFile)
-        {
-            if (imageFile == null || imageFile.Length == 0)
-                return null;
-
-            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
-            var extension = Path.GetExtension(imageFile.FileName).ToLowerInvariant();
-
-            if (!allowedExtensions.Contains(extension))
-                return null;
-
-            var uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "images", "products");
-            Directory.CreateDirectory(uploadsFolder);
-
-            var uniqueFileName = $"{Guid.NewGuid()}{extension}";
-            var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-            using (var fileStream = new FileStream(filePath, FileMode.Create))
-            {
-                await imageFile.CopyToAsync(fileStream);
-            }
-
-            return $"/images/products/{uniqueFileName}";
-        }
+        private Task<string?> SaveImageAsync(IFormFile imageFile) => _media.SaveImageAsync(imageFile, "products");
 
         /// <summary>
-        /// Xóa file ảnh sản phẩm khỏi máy chủ.
+        /// Xóa file ảnh sản phẩm khỏi hệ thống lưu trữ.
         /// </summary>
-        private void DeleteImageFile(string? imagePath)
-        {
-            if (string.IsNullOrWhiteSpace(imagePath))
-                return;
-
-            var relativePath = imagePath.TrimStart('/').Replace("/", Path.DirectorySeparatorChar.ToString());
-            var fullPath = Path.Combine(_webHostEnvironment.WebRootPath, relativePath);
-
-            if (System.IO.File.Exists(fullPath))
-            {
-                System.IO.File.Delete(fullPath);
-            }
-        }
+        private void DeleteImageFile(string? imagePath) => _ = _media.DeleteImageAsync(imagePath);
     }
 }

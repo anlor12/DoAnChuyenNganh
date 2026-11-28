@@ -16,7 +16,7 @@
 
     <img class="bg-image"
          id="bgImg"
-         src="~/images/login-bg.jpg.jpg"
+         src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/login-bg.jpg.jpg"
          alt="" />
 
     <!-- Lớp phủ tối nhẹ để tăng độ tương phản -->
@@ -165,7 +165,7 @@
         // Fallback cho ảnh cột trái nếu không tìm thấy file local
         var cardLeft = document.querySelector('.card-left');
         var testImg = new Image();
-        testImg.src = '@Url.Content("~/images/store-interior.jpg.jpg")';
+        testImg.src = 'https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/store-interior.jpg.jpg';
         testImg.onerror = function() {
             cardLeft.style.backgroundImage = "url('https://images.unsplash.com/photo-1441986300917-64674bd600d8?w=800&q=80')";
             cardLeft.style.backgroundSize = 'cover';

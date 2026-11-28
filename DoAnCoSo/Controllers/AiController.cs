@@ -135,7 +135,7 @@ namespace DoAnCoSo.Controllers
                         maSanPham = x.Product.MaSanPham,
                         tenSanPham = x.Product.TenSanPham,
                         gia = x.Product.Gia,
-                        hinhAnh = string.IsNullOrEmpty(x.Product.HinhAnh) ? "/images/no-image.png" : x.Product.HinhAnh,
+                        hinhAnh = string.IsNullOrEmpty(x.Product.HinhAnh) ? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png" : x.Product.HinhAnh,
                         loaiSanPham = x.Product.LoaiSanPham?.TenLoaiSanPham ?? "Thời trang",
                         score = x.Score
                     })
@@ -224,7 +224,7 @@ namespace DoAnCoSo.Controllers
                             maSanPham = prod.MaSanPham,
                             tenSanPham = prod.TenSanPham,
                             gia = prod.Gia,
-                            hinhAnh = string.IsNullOrEmpty(prod.HinhAnh) ? "/images/no-image.png" : prod.HinhAnh,
+                            hinhAnh = string.IsNullOrEmpty(prod.HinhAnh) ? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png" : prod.HinhAnh,
                             loaiSanPham = prod.LoaiSanPham?.TenLoaiSanPham ?? "Thời trang",
                             reason = rec.reason
                         });
@@ -421,7 +421,7 @@ namespace DoAnCoSo.Controllers
                         maSanPham = p.MaSanPham,
                         tenSanPham = p.TenSanPham,
                         gia = p.Gia,
-                        hinhAnh = string.IsNullOrEmpty(p.HinhAnh) ? "/images/no-image.png" : p.HinhAnh,
+                        hinhAnh = string.IsNullOrEmpty(p.HinhAnh) ? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png" : p.HinhAnh,
                         loaiSanPham = p.LoaiSanPham != null ? p.LoaiSanPham.TenLoaiSanPham : "Thời trang"
                     })
                     .ToListAsync();
@@ -490,7 +490,7 @@ namespace DoAnCoSo.Controllers
                                 maSanPham = p.MaSanPham,
                                 tenSanPham = p.TenSanPham,
                                 gia = p.Gia,
-                                hinhAnh = string.IsNullOrEmpty(p.HinhAnh) ? "/images/no-image.png" : p.HinhAnh,
+                                hinhAnh = string.IsNullOrEmpty(p.HinhAnh) ? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png" : p.HinhAnh,
                                 loaiSanPham = p.LoaiSanPham != null ? p.LoaiSanPham.TenLoaiSanPham : "Thời trang"
                             })
                             .ToListAsync();
@@ -637,7 +637,7 @@ namespace DoAnCoSo.Controllers
                             maSanPham = p.MaSanPham,
                             tenSanPham = p.TenSanPham,
                             gia = p.Gia,
-                            hinhAnh = string.IsNullOrEmpty(p.HinhAnh) ? "/images/no-image.png" : p.HinhAnh,
+                            hinhAnh = string.IsNullOrEmpty(p.HinhAnh) ? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png" : p.HinhAnh,
                             loaiSanPham = p.LoaiSanPham != null ? p.LoaiSanPham.TenLoaiSanPham : "Thời trang"
                         })
                         .ToListAsync();
@@ -722,7 +722,7 @@ namespace DoAnCoSo.Controllers
                         id = p.MaSanPham,
                         name = p.TenSanPham,
                         price = p.Gia.ToString("N0") + " đ",
-                        imageUrl = p.HinhAnh ?? "/images/no-image.png",
+                        imageUrl = p.HinhAnh ?? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png",
                         category = "upper_body"
                     })
                     .ToListAsync();

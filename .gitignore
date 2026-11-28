@@ -39,3 +39,8 @@ SeedDataSnapshot.json.gz
 node_modules/
 /dist/
 !**/wwwroot/lib/**/dist/
+
+# Media assets stored on Supabase Storage CDN
+DoAnCoSo/wwwroot/images/
+DoAnCoSo/wwwroot/videos/
+appsettings.Local.json

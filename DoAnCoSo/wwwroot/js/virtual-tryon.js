@@ -136,7 +136,7 @@ async function loadQuickWardrobe() {
                 card.title = `Ướm thử: ${item.name}`;
                 card.innerHTML = `
                     <div class="rounded-1 overflow-hidden mb-1" style="aspect-ratio: 1; background: #ffffff;">
-                        <img src="${item.imageUrl}" alt="${item.name}" class="w-100 h-100 object-fit-cover" onerror="this.src='/images/no-image.png'" />
+                        <img src="${item.imageUrl}" alt="${item.name}" class="w-100 h-100 object-fit-cover" onerror="this.src='https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png'" />
                     </div>
                     <div class="text-dark small fw-bold text-truncate" style="font-size: 11px; line-height: 1.3;">${item.name}</div>
                     <div class="fw-bold mt-1" style="font-size: 11px; color: #e0001b;">${item.price}</div>

@@ -1,3 +1,4 @@
+using System.IO.Compression;
 using DoAnCoSo.Data;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -132,6 +133,23 @@ builder.Services.AddResponseCompression(options =>
     options.EnableForHttps = true;
     options.Providers.Add<BrotliCompressionProvider>();
     options.Providers.Add<GzipCompressionProvider>();
+    options.MimeTypes = ResponseCompressionDefaults.MimeTypes.Concat(new[]
+    {
+        "image/svg+xml",
+        "application/xml",
+        "text/xml",
+        "application/javascript",
+        "text/css",
+        "application/json"
+    });
+});
+builder.Services.Configure<BrotliCompressionProviderOptions>(options =>
+{
+    options.Level = CompressionLevel.Fastest;
+});
+builder.Services.Configure<GzipCompressionProviderOptions>(options =>
+{
+    options.Level = CompressionLevel.Fastest;
 });
 
 // 7. Cấu hình Session & AntiForgery Cookie bảo mật chuẩn HTTPS
@@ -167,6 +185,13 @@ builder.Services.AddHttpClient<DoAnCoSo.Services.VtonService>(client =>
     client.Timeout = TimeSpan.FromMinutes(2);
 });
 
+builder.Services.AddHttpClient<DoAnCoSo.Services.MediaStorageService>(client =>
+{
+    client.Timeout = TimeSpan.FromMinutes(2);
+});
+
+builder.Services.AddMemoryCache();
+builder.Services.AddScoped<DoAnCoSo.Services.StorefrontCacheService>();
 builder.Services.AddScoped<DoAnCoSo.Services.AbandonedCartService>();
 builder.Services.AddScoped<DoAnCoSo.Services.LoyaltyService>();
 builder.Services.AddScoped<DoAnCoSo.Services.AuditLogService>();
@@ -231,10 +256,33 @@ app.UseStaticFiles(new StaticFileOptions
     {
         if (!app.Environment.IsDevelopment())
         {
-            ctx.Context.Response.Headers.TryAdd("Cache-Control", "public,max-age=604800");
+            var reqPath = ctx.Context.Request.Path;
+            var maxAge = (reqPath.StartsWithSegments("/images")
+                       || reqPath.StartsWithSegments("/videos")
+                       || reqPath.StartsWithSegments("/lib"))
+                ? "public,max-age=2592000"
+                : "public,max-age=604800";
+            ctx.Context.Response.Headers["Cache-Control"] = maxAge;
         }
     }
 });
+
+// Fallback chuyển hướng các đường dẫn /images/* và /videos/* (khi không có file tĩnh cục bộ) sang Supabase Storage CDN
+var mediaPublicBaseUrl = (app.Configuration["Supabase:PublicBaseUrl"] ?? string.Empty).Trim().TrimEnd('/');
+if (!string.IsNullOrEmpty(mediaPublicBaseUrl))
+{
+    app.Use(async (context, next) =>
+    {
+        var path = context.Request.Path;
+        if ((HttpMethods.IsGet(context.Request.Method) || HttpMethods.IsHead(context.Request.Method))
+            && (path.StartsWithSegments("/images") || path.StartsWithSegments("/videos")))
+        {
+            context.Response.Redirect(mediaPublicBaseUrl + path + context.Request.QueryString, permanent: !app.Environment.IsDevelopment());
+            return;
+        }
+        await next();
+    });
+}
 
 app.UseRouting();
 
@@ -265,7 +313,8 @@ app.MapControllerRoute(
 
 // Khởi tạo dữ liệu mặc định (Database Initialization & Seeding) có retry cho cloud startup
 var startupLogger = app.Services.GetRequiredService<ILogger<Program>>();
-for (int attempt = 1; attempt <= 5; attempt++)
+int maxInitAttempts = app.Environment.IsDevelopment() ? 1 : 3;
+for (int attempt = 1; attempt <= maxInitAttempts; attempt++)
 {
     using var scope = app.Services.CreateScope();
     try
@@ -277,8 +326,8 @@ for (int attempt = 1; attempt <= 5; attempt++)
     }
     catch (Exception ex)
     {
-        startupLogger.LogError(ex, "Có lỗi xảy ra khi khởi tạo CSDL (lần thử {Attempt}/5).", attempt);
-        if (attempt < 5)
+        startupLogger.LogError(ex, "Có lỗi xảy ra khi khởi tạo CSDL (lần thử {Attempt}/{MaxAttempts}).", attempt, maxInitAttempts);
+        if (attempt < maxInitAttempts)
         {
             Thread.Sleep(TimeSpan.FromSeconds(2));
         }

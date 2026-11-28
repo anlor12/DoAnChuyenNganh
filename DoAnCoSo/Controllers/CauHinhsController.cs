@@ -27,20 +27,23 @@ namespace DoAnCoSo.Controllers
     public class CauHinhsController : Controller
     {
         private readonly ApplicationDbContext _context;
-        private readonly IWebHostEnvironment _env;
         private readonly IConfiguration _configuration;
         private readonly VtonService _vtonService;
+        private readonly StorefrontCacheService _cache;
+        private readonly MediaStorageService _media;
 
         public CauHinhsController(
             ApplicationDbContext context,
-            IWebHostEnvironment env,
             IConfiguration configuration,
-            VtonService vtonService)
+            VtonService vtonService,
+            StorefrontCacheService cache,
+            MediaStorageService media)
         {
             _context = context;
-            _env = env;
             _configuration = configuration;
             _vtonService = vtonService;
+            _cache = cache;
+            _media = media;
         }
 
         /// <summary>
@@ -101,6 +104,7 @@ namespace DoAnCoSo.Controllers
             try
             {
                 await _context.SaveChangesAsync();
+                _cache.InvalidateConfigs();
                 TempData["SettingsSuccess"] = "Cập nhật cấu hình hệ thống & OAuth Google/Facebook thành công!";
             }
             catch (Exception ex)
@@ -150,7 +154,7 @@ namespace DoAnCoSo.Controllers
             {
                 HeroEyebrow = await GetConfigValueAsync("About_Hero_Eyebrow", "Fashion Store — Câu chuyện của chúng tôi"),
                 HeroTitle = await GetConfigValueAsync("About_Hero_Title", "Về Chúng Tôi"),
-                HeroImage = await GetConfigValueAsync("About_Hero_Image", "/images/store-interior.jpg.jpg"),
+                HeroImage = await GetConfigValueAsync("About_Hero_Image", "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/store-interior.jpg.jpg"),
 
                 StatProducts = await GetConfigValueAsync("About_Stat_Products", "50+"),
                 StatCustomers = await GetConfigValueAsync("About_Stat_Customers", "10.000+"),
@@ -164,7 +168,7 @@ namespace DoAnCoSo.Controllers
                 StoryTitle = await GetConfigValueAsync("About_Story_Title", "Sinh ra từ đam mê thời trang"),
                 StoryP1 = await GetConfigValueAsync("About_Story_P1", "Khởi đầu từ một cửa hàng nhỏ với ước mơ lớn vào năm 2020, Fashion Store đã vươn mình trở thành một trong những thương hiệu thời trang được yêu thích nhất tại Việt Nam."),
                 StoryP2 = await GetConfigValueAsync("About_Story_P2", "Chúng tôi không ngừng tìm kiếm những chất liệu tốt nhất, những thiết kế tinh tế nhất — tất cả vì một mục tiêu duy nhất: mang lại giá trị thực sự cho khách hàng."),
-                StoryImage = await GetConfigValueAsync("About_Story_Image", "/images/store-interior.jpg.jpg"),
+                StoryImage = await GetConfigValueAsync("About_Story_Image", "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/store-interior.jpg.jpg"),
 
                 Value1Title = await GetConfigValueAsync("About_Value1_Title", "Chất lượng tuyệt đối"),
                 Value1Desc = await GetConfigValueAsync("About_Value1_Desc", "Mỗi sản phẩm đều trải qua quy trình kiểm định nghiêm ngặt trước khi đến tay khách hàng. Không có chỗ cho sự thỏa hiệp."),
@@ -189,29 +193,14 @@ namespace DoAnCoSo.Controllers
         {
             if (ModelState.IsValid)
             {
-                var uploadsFolder = Path.Combine(_env.WebRootPath, "images", "about");
-                if (!Directory.Exists(uploadsFolder)) Directory.CreateDirectory(uploadsFolder);
-
                 if (heroImageFile != null && heroImageFile.Length > 0)
                 {
-                    var fileName = "hero_" + Guid.NewGuid().ToString().Substring(0, 8) + Path.GetExtension(heroImageFile.FileName);
-                    var filePath = Path.Combine(uploadsFolder, fileName);
-                    using (var stream = new FileStream(filePath, FileMode.Create))
-                    {
-                        await heroImageFile.CopyToAsync(stream);
-                    }
-                    model.HeroImage = "/images/about/" + fileName;
+                    model.HeroImage = await _media.SaveImageAsync(heroImageFile, "about", "hero_") ?? model.HeroImage;
                 }
 
                 if (storyImageFile != null && storyImageFile.Length > 0)
                 {
-                    var fileName = "story_" + Guid.NewGuid().ToString().Substring(0, 8) + Path.GetExtension(storyImageFile.FileName);
-                    var filePath = Path.Combine(uploadsFolder, fileName);
-                    using (var stream = new FileStream(filePath, FileMode.Create))
-                    {
-                        await storyImageFile.CopyToAsync(stream);
-                    }
-                    model.StoryImage = "/images/about/" + fileName;
+                    model.StoryImage = await _media.SaveImageAsync(storyImageFile, "about", "story_") ?? model.StoryImage;
                 }
 
                 await SetConfigValueAsync("About_Hero_Eyebrow", model.HeroEyebrow ?? "", "Tiêu đề phụ banner giới thiệu");
@@ -242,6 +231,7 @@ namespace DoAnCoSo.Controllers
                 await SetConfigValueAsync("About_Value3_Desc", model.Value3Desc ?? "", "Giá trị 3: Mô tả");
 
                 await _context.SaveChangesAsync();
+                _cache.InvalidateConfigs();
                 TempData["SuccessMessage"] = "Đã cập nhật toàn bộ nội dung trang Giới thiệu thành công!";
             }
 

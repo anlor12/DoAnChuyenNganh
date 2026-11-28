@@ -36,7 +36,7 @@
             Code = "01",
             Title = "Áo Polo Navy Bo Cổ & Quần Jeans Xanh Nhạt",
             Tagline = "Lịch Lãm Hiện Đại",
-            ModelImage = "/images/looks/look_transparent_1.png",
+            ModelImage = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/looks/look_transparent_1.png",
             Vibe = "Thanh lịch năng động",
             Top = curatedMap.GetValueOrDefault(2) ?? tops.ElementAtOrDefault(0) ?? selTop,
             Bottom = curatedMap.GetValueOrDefault(53) ?? bottoms.ElementAtOrDefault(0) ?? selBottom,
@@ -48,7 +48,7 @@
             Code = "02",
             Title = "Áo Polo Dệt Sọc Dọc & Quần Jeans Xám Khói",
             Tagline = "Monochrome Cá Tính",
-            ModelImage = "/images/looks/look_transparent_2.png",
+            ModelImage = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/looks/look_transparent_2.png",
             Vibe = "Đô thị sắc nét",
             Top = curatedMap.GetValueOrDefault(3) ?? tops.ElementAtOrDefault(1) ?? selTop,
             Bottom = curatedMap.GetValueOrDefault(54) ?? bottoms.ElementAtOrDefault(1) ?? selBottom,
@@ -60,7 +60,7 @@
             Code = "03",
             Title = "Áo Polo Kẻ Ngang Túi Ngực & Quần Jeans Wash",
             Tagline = "Riviera Phóng Khoáng",
-            ModelImage = "/images/looks/look_transparent_3.png",
+            ModelImage = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/looks/look_transparent_3.png",
             Vibe = "Cổ điển trẻ trung",
             Top = curatedMap.GetValueOrDefault(4) ?? tops.ElementAtOrDefault(2) ?? selTop,
             Bottom = curatedMap.GetValueOrDefault(55) ?? bottoms.ElementAtOrDefault(2) ?? selBottom,
@@ -72,7 +72,7 @@
             Code = "04",
             Title = "Áo Nỉ Brave Mode & Quần Jeans Ghi Sáng",
             Tagline = "Streetwear Tối Giản Ấm Áp",
-            ModelImage = "/images/looks/look_transparent_4.png",
+            ModelImage = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/looks/look_transparent_4.png",
             Vibe = "Đường phố hiện đại",
             Top = curatedMap.GetValueOrDefault(41) ?? tops.ElementAtOrDefault(3) ?? selTop,
             Bottom = curatedMap.GetValueOrDefault(58) ?? bottoms.ElementAtOrDefault(3) ?? selBottom,
@@ -84,7 +84,7 @@
             Code = "05",
             Title = "Áo Bomber Da Lộn Nâu & Quần Jeans Vintage",
             Tagline = "Thời Thượng Sang Trọng",
-            ModelImage = "/images/looks/look_transparent_5.png",
+            ModelImage = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/looks/look_transparent_5.png",
             Vibe = "Cổ điển cao cấp",
             Top = curatedMap.GetValueOrDefault(30) ?? tops.ElementAtOrDefault(4) ?? selTop,
             Bottom = curatedMap.GetValueOrDefault(56) ?? bottoms.ElementAtOrDefault(4) ?? selBottom,
@@ -641,7 +641,7 @@
                     <img src="@look.ModelImage" 
                          alt="@look.Title" 
                          class="ttl-model-img" 
-                         loading="eager" />
+                         loading="eager" decoding="async" />
                 </div>
             }
         </div>
@@ -686,7 +686,7 @@
                 <!-- 1. Giày & Phụ kiện -->
                 <div class="ttl-product-card" id="cardAcc">
                     <div class="ttl-product-thumb-wrap">
-                        <img src="/images/no-image.png" class="ttl-product-thumb" id="sideAccImg" alt="Giày Sneaker" />
+                        <img src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png" class="ttl-product-thumb" id="sideAccImg" alt="Giày Sneaker" loading="lazy" decoding="async" />
                     </div>
                     <div class="ttl-product-meta">
                         <div class="ttl-product-category">3. Giày &amp; Phụ Kiện</div>
@@ -698,7 +698,7 @@
                 <!-- 2. Áo (Top) -->
                 <div class="ttl-product-card" id="cardTop">
                     <div class="ttl-product-thumb-wrap">
-                        <img src="/images/no-image.png" class="ttl-product-thumb" id="sideTopImg" alt="Áo" />
+                        <img src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png" class="ttl-product-thumb" id="sideTopImg" alt="Áo" loading="lazy" decoding="async" />
                     </div>
                     <div class="ttl-product-meta">
                         <div class="ttl-product-category">1. Áo Nam</div>
@@ -711,7 +711,7 @@
                 <!-- 3. Quần (Bottom) -->
                 <div class="ttl-product-card" id="cardBottom">
                     <div class="ttl-product-thumb-wrap">
-                        <img src="/images/no-image.png" class="ttl-product-thumb" id="sideBottomImg" alt="Quần" />
+                        <img src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png" class="ttl-product-thumb" id="sideBottomImg" alt="Quần" loading="lazy" decoding="async" />
                     </div>
                     <div class="ttl-product-meta">
                         <div class="ttl-product-category">2. Quần Nam</div>
@@ -761,8 +761,8 @@
                         var firstVar = item.BienTheSanPhams?.FirstOrDefault();
                         <div class="d-flex align-items-center gap-2 p-2 border rounded mb-2 bg-light" 
                              style="cursor: pointer;"
-                             onclick="selectStudioCustom('top', @item.MaSanPham, '@item.TenSanPham', @Convert.ToInt64(item.Gia), '@(item.HinhAnh ?? "/images/no-image.png")', @(firstVar?.MaBienThe ?? 0), '@(firstVar?.KichCo ?? "M")')">
-                            <img src="@(item.HinhAnh ?? "/images/no-image.png")" style="width: 45px; height: 45px; object-fit: cover; border-radius: 4px;" />
+                             onclick="selectStudioCustom('top', @item.MaSanPham, '@item.TenSanPham', @Convert.ToInt64(item.Gia), '@(item.HinhAnh ?? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png")', @(firstVar?.MaBienThe ?? 0), '@(firstVar?.KichCo ?? "M")')">
+                            <img src="@(item.HinhAnh ?? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png")" alt="@item.TenSanPham" loading="lazy" decoding="async" style="width: 45px; height: 45px; object-fit: cover; border-radius: 4px;" />
                             <div class="flex-grow-1 min-width-0">
                                 <div class="small fw-bold text-truncate">@item.TenSanPham</div>
                                 <div class="text-danger small fw-bold">@item.Gia.ToString("N0") ₫</div>
@@ -780,8 +780,8 @@
                         var firstVar = item.BienTheSanPhams?.FirstOrDefault();
                         <div class="d-flex align-items-center gap-2 p-2 border rounded mb-2 bg-light" 
                              style="cursor: pointer;"
-                             onclick="selectStudioCustom('bottom', @item.MaSanPham, '@item.TenSanPham', @Convert.ToInt64(item.Gia), '@(item.HinhAnh ?? "/images/no-image.png")', @(firstVar?.MaBienThe ?? 0), '@(firstVar?.KichCo ?? "30")')">
-                            <img src="@(item.HinhAnh ?? "/images/no-image.png")" style="width: 45px; height: 45px; object-fit: cover; border-radius: 4px;" />
+                             onclick="selectStudioCustom('bottom', @item.MaSanPham, '@item.TenSanPham', @Convert.ToInt64(item.Gia), '@(item.HinhAnh ?? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png")', @(firstVar?.MaBienThe ?? 0), '@(firstVar?.KichCo ?? "30")')">
+                            <img src="@(item.HinhAnh ?? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png")" alt="@item.TenSanPham" loading="lazy" decoding="async" style="width: 45px; height: 45px; object-fit: cover; border-radius: 4px;" />
                             <div class="flex-grow-1 min-width-0">
                                 <div class="small fw-bold text-truncate">@item.TenSanPham</div>
                                 <div class="text-danger small fw-bold">@item.Gia.ToString("N0") ₫</div>
@@ -799,8 +799,8 @@
                         var firstVar = item.BienTheSanPhams?.FirstOrDefault();
                         <div class="d-flex align-items-center gap-2 p-2 border rounded mb-2 bg-light" 
                              style="cursor: pointer;"
-                             onclick="selectStudioCustom('acc', @item.MaSanPham, '@item.TenSanPham', @Convert.ToInt64(item.Gia), '@(item.HinhAnh ?? "/images/no-image.png")', @(firstVar?.MaBienThe ?? 0), 'Freesize')">
-                            <img src="@(item.HinhAnh ?? "/images/no-image.png")" style="width: 45px; height: 45px; object-fit: cover; border-radius: 4px;" />
+                             onclick="selectStudioCustom('acc', @item.MaSanPham, '@item.TenSanPham', @Convert.ToInt64(item.Gia), '@(item.HinhAnh ?? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png")', @(firstVar?.MaBienThe ?? 0), 'Freesize')">
+                            <img src="@(item.HinhAnh ?? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png")" alt="@item.TenSanPham" loading="lazy" decoding="async" style="width: 45px; height: 45px; object-fit: cover; border-radius: 4px;" />
                             <div class="flex-grow-1 min-width-0">
                                 <div class="small fw-bold text-truncate">@item.TenSanPham</div>
                                 <div class="text-danger small fw-bold">@item.Gia.ToString("N0") ₫</div>
@@ -840,7 +840,7 @@
                 variantId: @(topVar?.MaBienThe ?? 0),
                 title: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(l.Top?.TenSanPham ?? "Áo phong cách")),
                 price: @(Convert.ToInt64(l.Top?.Gia ?? 0)),
-                img: "@(l.Top?.HinhAnh ?? "/images/no-image.png")",
+                img: "@(l.Top?.HinhAnh ?? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png")",
                 size: "@(topVar?.KichCo ?? "M")",
                 variants: [
                     @if (l.Top?.BienTheSanPhams != null) {
@@ -855,7 +855,7 @@
                 variantId: @(bottomVar?.MaBienThe ?? 0),
                 title: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(l.Bottom?.TenSanPham ?? "Quần phong cách")),
                 price: @(Convert.ToInt64(l.Bottom?.Gia ?? 0)),
-                img: "@(l.Bottom?.HinhAnh ?? "/images/no-image.png")",
+                img: "@(l.Bottom?.HinhAnh ?? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png")",
                 size: "@(bottomVar?.KichCo ?? "30")",
                 variants: [
                     @if (l.Bottom?.BienTheSanPhams != null) {
@@ -870,7 +870,7 @@
                 variantId: @(accVar?.MaBienThe ?? 0),
                 title: @Html.Raw(System.Text.Json.JsonSerializer.Serialize(l.Acc?.TenSanPham ?? "Phụ kiện")),
                 price: @(Convert.ToInt64(l.Acc?.Gia ?? 0)),
-                img: "@(l.Acc?.HinhAnh ?? "/images/no-image.png")",
+                img: "@(l.Acc?.HinhAnh ?? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png")",
                 size: "Freesize"
             }
         }@(i < curatedLooks.Count - 1 ? "," : "")

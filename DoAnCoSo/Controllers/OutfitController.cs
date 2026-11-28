@@ -35,8 +35,10 @@ namespace DoAnCoSo.Controllers
         {
             // 1. Tải danh sách Áo (Tops)
             var tops = await _context.SanPhams
+                .AsNoTracking()
                 .Include(s => s.LoaiSanPham).ThenInclude(l => l!.LoaiCha)
                 .Include(s => s.BienTheSanPhams)
+                .AsSplitQuery()
                 .Where(s => (s.TrangThai == "Đang bán" || s.TrangThai == "DangBan") &&
                             (s.LoaiSanPham != null && (s.LoaiSanPham.TenLoaiSanPham.Contains("Áo") || (s.LoaiSanPham.LoaiCha != null && s.LoaiSanPham.LoaiCha.TenLoaiSanPham == "Áo"))))
                 .OrderByDescending(s => s.IsNoiBat)
@@ -46,8 +48,10 @@ namespace DoAnCoSo.Controllers
 
             // 2. Tải danh sách Quần (Bottoms)
             var bottoms = await _context.SanPhams
+                .AsNoTracking()
                 .Include(s => s.LoaiSanPham).ThenInclude(l => l!.LoaiCha)
                 .Include(s => s.BienTheSanPhams)
+                .AsSplitQuery()
                 .Where(s => (s.TrangThai == "Đang bán" || s.TrangThai == "DangBan") &&
                             (s.LoaiSanPham != null && (s.LoaiSanPham.TenLoaiSanPham.Contains("Quần") || (s.LoaiSanPham.LoaiCha != null && s.LoaiSanPham.LoaiCha.TenLoaiSanPham == "Quần"))))
                 .OrderByDescending(s => s.IsNoiBat)
@@ -57,8 +61,10 @@ namespace DoAnCoSo.Controllers
 
             // 3. Tải danh sách Phụ kiện (Accessories)
             var accessories = await _context.SanPhams
+                .AsNoTracking()
                 .Include(s => s.LoaiSanPham).ThenInclude(l => l!.LoaiCha)
                 .Include(s => s.BienTheSanPhams)
+                .AsSplitQuery()
                 .Where(s => (s.TrangThai == "Đang bán" || s.TrangThai == "DangBan") &&
                             (s.LoaiSanPham != null && (s.LoaiSanPham.TenLoaiSanPham.Contains("Phụ Kiện") || s.LoaiSanPham.TenLoaiSanPham.Contains("Giày") || (s.LoaiSanPham.LoaiCha != null && (s.LoaiSanPham.LoaiCha.TenLoaiSanPham == "Phụ Kiện" || s.LoaiSanPham.LoaiCha.TenLoaiSanPham == "Giày")))))
                 .OrderByDescending(s => s.MaSanPham)
@@ -69,8 +75,10 @@ namespace DoAnCoSo.Controllers
             if (accessories.Count < 3)
             {
                 var extra = await _context.SanPhams
+                    .AsNoTracking()
                     .Include(s => s.LoaiSanPham)
                     .Include(s => s.BienTheSanPhams)
+                    .AsSplitQuery()
                     .Where(s => (s.TrangThai == "Đang bán" || s.TrangThai == "DangBan") && !tops.Select(t => t.MaSanPham).Contains(s.MaSanPham) && !bottoms.Select(b => b.MaSanPham).Contains(s.MaSanPham))
                     .Take(6)
                     .ToListAsync();
@@ -85,8 +93,10 @@ namespace DoAnCoSo.Controllers
             // 4. Lấy chi tiết các sản phẩm thuộc 5 Look Lookbook mẫu của shop
             var lookProductIds = new List<int> { 2, 3, 4, 30, 41, 53, 54, 55, 56, 58 };
             var curatedProducts = await _context.SanPhams
+                .AsNoTracking()
                 .Include(s => s.LoaiSanPham)
                 .Include(s => s.BienTheSanPhams)
+                .AsSplitQuery()
                 .Where(s => lookProductIds.Contains(s.MaSanPham))
                 .ToDictionaryAsync(s => s.MaSanPham);
 
@@ -110,8 +120,6 @@ namespace DoAnCoSo.Controllers
         [HttpPost]
         public async Task<IActionResult> AddComboToCart([FromBody] ComboAddToCartRequest request)
         {
-            var isAjax = HttpContext.Request.Headers["X-Requested-With"] == "XMLHttpRequest" || Request.ContentType?.Contains("application/json") == true;
-
             var username = HttpContext.Session.GetString("AdminUser");
             if (string.IsNullOrEmpty(username))
             {

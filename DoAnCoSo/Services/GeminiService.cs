@@ -69,21 +69,6 @@ namespace DoAnCoSo.Services
         public bool IsFallback { get; set; } = false;
     }
 
-    public class InventoryForecastResponse
-    {
-        public List<ForecastItem> HotSelling { get; set; } = new List<ForecastItem>();
-        public List<ForecastItem> SlowMoving { get; set; } = new List<ForecastItem>();
-        public string GeneralAdvice { get; set; } = string.Empty;
-    }
-
-    public class ForecastItem
-    {
-        public int ProductId { get; set; }
-        public string ProductName { get; set; } = string.Empty;
-        public string Reason { get; set; } = string.Empty;
-        public string Action { get; set; } = string.Empty; 
-    }
-
     public class ReviewSentimentResponse
     {
         public string Sentiment { get; set; } = string.Empty;
@@ -616,78 +601,6 @@ BẮT BUỘC TRẢ VỀ DƯỚI DẠNG JSON CHUẨN (KHÔNG CÓ MARKDOWN BỌC N
             }
 
             return BuildFallbackProductInfo(productName);
-        }
-
-        /// <summary>
-        /// Phân tích báo cáo tồn kho và tốc độ bán hàng để đưa ra dự báo kinh doanh.
-        /// </summary>
-        public async Task<InventoryForecastResponse> AnalyzeInventoryAndDemandAsync(string reportData)
-        {
-            try
-            {
-                var systemInstruction = new GeminiSystemInstruction
-                {
-                    parts = new List<GeminiPart>
-                    {
-                        new GeminiPart { text = "Bạn là Giám đốc kinh doanh (CSO) và Chuyên gia chuỗi cung ứng thời trang bằng AI. Nhiệm vụ của bạn là phân tích báo cáo doanh số và tồn kho được cung cấp để phát hiện các sản phẩm có rủi ro 'cháy hàng' và các mặt hàng 'tồn kho lâu', từ đó đề xuất hành động cụ thể." }
-                    }
-                };
-
-                var prompt = $@"Dưới đây là số liệu bán hàng và tồn kho hiện tại (đã tổng hợp):
-{reportData}
-
-Yêu cầu thực hiện:
-1. Xác định tối đa 3 sản phẩm đang bán rất chạy nhưng tồn kho thấp, có nguy cơ hết hàng (HotSelling).
-2. Xác định tối đa 3 sản phẩm bán rất chậm, tồn kho cao (SlowMoving).
-3. Đưa ra lời khuyên tổng quan chung về tình hình kinh doanh (GeneralAdvice).
-
-BẮT BUỘC TRẢ VỀ JSON CHUẨN (KHÔNG BỌC TRONG MARKDOWN, CHỈ JSON):
-{{
-  ""HotSelling"": [
-    {{ ""ProductId"": 1, ""ProductName"": ""Tên SP"", ""Reason"": ""Bán 100 cái tháng qua nhưng chỉ còn 10 cái."", ""Action"": ""Nhập thêm gấp 200 cái"" }}
-  ],
-  ""SlowMoving"": [
-    {{ ""ProductId"": 2, ""ProductName"": ""Tên SP"", ""Reason"": ""Tồn kho 500 cái nhưng không bán được cái nào."", ""Action"": ""Giảm giá 30% xả hàng"" }}
-  ],
-  ""GeneralAdvice"": ""Lời khuyên chung về chiến lược nhập hàng...""
-}}";
-
-                var userMessage = new GeminiMessage
-                {
-                    role = "user",
-                    parts = new List<GeminiPart> { new GeminiPart { text = prompt } }
-                };
-
-                var payload = new GeminiPayload
-                {
-                    contents = new List<GeminiMessage> { userMessage },
-                    systemInstruction = systemInstruction
-                };
-
-                var rawResponse = await CallGeminiApiAsync(payload);
-                
-                var cleanedJson = rawResponse.Trim()
-                    .Replace("```json", "")
-                    .Replace("```", "")
-                    .Trim();
-
-                var response = JsonSerializer.Deserialize<InventoryForecastResponse>(cleanedJson, JsonCaseInsensitiveOptions);
-                if (response != null)
-                {
-                    return response;
-                }
-            }
-            catch (Exception ex)
-            {
-                System.Diagnostics.Debug.WriteLine($"Inventory forecast error: {ex.Message}");
-            }
-
-            return new InventoryForecastResponse
-            {
-                GeneralAdvice = "Hệ thống khuyến nghị tiếp tục theo dõi biến động tồn kho thực tế và chuẩn bị kế hoạch bổ sung các nhóm hàng bán chạy.",
-                HotSelling = new List<ForecastItem>(),
-                SlowMoving = new List<ForecastItem>()
-            };
         }
 
         /// <summary>

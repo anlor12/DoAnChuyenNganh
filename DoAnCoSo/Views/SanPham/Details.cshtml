@@ -197,10 +197,12 @@
             <div class="product-gallery-layout">
                 <!-- Large Main Preview Image -->
                 <div class="product-gallery-main">
-                    <img src="@(string.IsNullOrEmpty(Model.HinhAnh) ? "/images/no-image.png" : Model.HinhAnh)"
+                    <img src="@(string.IsNullOrEmpty(Model.HinhAnh) ? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png" : Model.HinhAnh)"
                          alt="@Model.TenSanPham"
                          id="product2DImage"
-                         onerror="this.src='/images/no-image.png'" />
+                         fetchpriority="high"
+                         decoding="async"
+                         onerror="this.src='https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png'" />
                 </div>
 
                 @if (Model.DanhSachHinhAnh.Count > 1)
@@ -213,7 +215,7 @@
                             <div class="product-thumb-slot @(i == 0 ? "active-thumb" : "")"
                                  onclick="changeProductGalleryImage('@imgUrl', this)"
                                  title="Xem ảnh @(i + 1)">
-                                <img src="@imgUrl" alt="@Model.TenSanPham ảnh @(i + 1)" onerror="this.src='/images/no-image.png'" />
+                                <img src="@imgUrl" alt="@Model.TenSanPham ảnh @(i + 1)" loading="lazy" decoding="async" onerror="this.src='https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png'" />
                             </div>
                         }
                     </div>
@@ -337,7 +339,7 @@
                         </a>
 
                         <!-- Nút Thử đồ ảo AI (Live Virtual Fitting Room - Đồng bộ chuẩn Theme FASHION STORE) -->
-                        <button type="button" class="btn w-100 mt-2 py-3 text-uppercase fw-bold d-flex align-items-center justify-content-center gap-2" style="background: #0a0a0a; color: #ffffff; border: 1px solid #0a0a0a; border-radius: 0; font-family: var(--font-primary); font-size: 11px; letter-spacing: 2px; transition: var(--transition);" onmouseover="this.style.background='#262626'; this.style.borderColor='#262626';" onmouseout="this.style.background='#0a0a0a'; this.style.borderColor='#0a0a0a';" onclick="openVtonModal({ id: @Model.MaSanPham, name: '@Html.Raw(Model.TenSanPham?.Replace("'", "\\'"))', price: '@Model.Gia.ToString("N0") đ', imageUrl: (document.getElementById('product2DImage')?.src || '@(Model.HinhAnh ?? "/images/no-image.png")'), category: 'upper_body' })">
+                        <button type="button" class="btn w-100 mt-2 py-3 text-uppercase fw-bold d-flex align-items-center justify-content-center gap-2" style="background: #0a0a0a; color: #ffffff; border: 1px solid #0a0a0a; border-radius: 0; font-family: var(--font-primary); font-size: 11px; letter-spacing: 2px; transition: var(--transition);" onmouseover="this.style.background='#262626'; this.style.borderColor='#262626';" onmouseout="this.style.background='#0a0a0a'; this.style.borderColor='#0a0a0a';" onclick="openVtonModal({ id: @Model.MaSanPham, name: '@Html.Raw(Model.TenSanPham?.Replace("'", "\\'"))', price: '@Model.Gia.ToString("N0") đ', imageUrl: (document.getElementById('product2DImage')?.src || '@(Model.HinhAnh ?? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png")'), category: 'upper_body' })">
                             <i class="fas fa-camera me-1"></i>
                             <span>Phòng Thử Đồ Ảo AI (Live Try-On)</span>
                             <span class="badge bg-danger rounded-pill px-2 py-1 ms-1 text-white" style="font-size: 9px; letter-spacing: 0.5px;">LIVE</span>
@@ -569,7 +571,7 @@
                                 {
                                     <div class="mt-2">
                                         <div class="d-inline-block position-relative" style="cursor: pointer;" onclick="openReviewImage('@dg.HinhAnh')">
-                                            <img src="@dg.HinhAnh" alt="Ảnh mặc thực tế" class="review-thumb-img" onerror="this.style.display='none'" />
+                                            <img src="@dg.HinhAnh" alt="Ảnh mặc thực tế" class="review-thumb-img" loading="lazy" decoding="async" onerror="this.style.display='none'" />
                                             <span class="position-absolute bottom-0 start-0 bg-dark bg-opacity-75 text-white px-1 rounded-bottom" style="font-size: 9px; width: 100%; text-align: center;">
                                                 <i class="fas fa-search-plus"></i> Phóng to
                                             </span>
@@ -623,7 +625,7 @@
                     <!-- SẢN PHẨM HIỆN TẠI -->
                     <div class="col-lg-3 col-6 text-center">
                         <div class="bg-white p-2 rounded-3 border mb-2 position-relative" style="aspect-ratio: 1; overflow: hidden;">
-                            <img src="@(string.IsNullOrEmpty(Model.HinhAnh) ? "/images/no-image.png" : Model.HinhAnh)" alt="@Model.TenSanPham" class="w-100 h-100 object-fit-cover" />
+                            <img src="@(string.IsNullOrEmpty(Model.HinhAnh) ? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png" : Model.HinhAnh)" alt="@Model.TenSanPham" class="w-100 h-100 object-fit-cover" loading="lazy" decoding="async" />
                             <span class="badge bg-dark text-white position-absolute top-0 start-0 m-2" style="font-size: 10px;">Đang xem</span>
                         </div>
                         <div class="small fw-bold text-truncate" title="@Model.TenSanPham">@Model.TenSanPham</div>
@@ -636,7 +638,7 @@
                         <div class="col-lg-3 col-6 text-center position-relative">
                             <a href="/SanPham/Details/@cp.MaSanPham" class="text-decoration-none">
                                 <div class="bg-white p-2 rounded-3 border mb-2" style="aspect-ratio: 1; overflow: hidden;">
-                                    <img src="@(string.IsNullOrEmpty(cp.HinhAnh) ? "/images/no-image.png" : cp.HinhAnh)" alt="@cp.TenSanPham" class="w-100 h-100 object-fit-cover" />
+                                    <img src="@(string.IsNullOrEmpty(cp.HinhAnh) ? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png" : cp.HinhAnh)" alt="@cp.TenSanPham" class="w-100 h-100 object-fit-cover" loading="lazy" decoding="async" />
                                 </div>
                                 <div class="small fw-bold text-dark text-truncate" title="@cp.TenSanPham">@cp.TenSanPham</div>
                                 <div class="fw-bold text-danger small">@cp.Gia.ToString("N0") ₫</div>
@@ -667,7 +669,7 @@
 {
     <div class="mobile-sticky-buy-bar d-flex d-lg-none" id="mobileStickyBuyBar">
         <div class="sticky-buy-thumb">
-            <img src="@(string.IsNullOrEmpty(Model.HinhAnh) ? "/images/no-image.png" : Model.HinhAnh)" alt="@Model.TenSanPham" onerror="this.src='/images/no-image.png'" />
+            <img src="@(string.IsNullOrEmpty(Model.HinhAnh) ? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png" : Model.HinhAnh)" alt="@Model.TenSanPham" loading="lazy" decoding="async" onerror="this.src='https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png'" />
         </div>
         <div class="sticky-buy-info">
             <div class="sticky-buy-name">@Model.TenSanPham</div>

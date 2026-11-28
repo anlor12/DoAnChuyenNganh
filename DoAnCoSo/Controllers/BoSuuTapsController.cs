@@ -1,6 +1,7 @@
 using DoAnCoSo.Data;
 using DoAnCoSo.Filters;
 using DoAnCoSo.Models;
+using DoAnCoSo.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -15,15 +16,17 @@ namespace DoAnCoSo.Controllers
     public class BoSuuTapsController : Controller
     {
         private readonly ApplicationDbContext _context;
-        private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly StorefrontCacheService _cache;
+        private readonly MediaStorageService _media;
 
         /// <summary>
-        /// Constructor inject CSDL và môi trường WebHostEnvironment.
+        /// Constructor inject CSDL, StorefrontCacheService và MediaStorageService.
         /// </summary>
-        public BoSuuTapsController(ApplicationDbContext context, IWebHostEnvironment webHostEnvironment)
+        public BoSuuTapsController(ApplicationDbContext context, StorefrontCacheService cache, MediaStorageService media)
         {
             _context = context;
-            _webHostEnvironment = webHostEnvironment;
+            _cache = cache;
+            _media = media;
         }
 
         /// <summary>
@@ -77,6 +80,7 @@ namespace DoAnCoSo.Controllers
             {
                 _context.Add(model);
                 await _context.SaveChangesAsync();
+                _cache.InvalidateContent();
                 TempData["SuccessMessage"] = $"Đã tạo bộ sưu tập \"{model.TenBoSuuTap}\" thành công!";
                 return RedirectToAction(nameof(Index));
             }
@@ -143,6 +147,7 @@ namespace DoAnCoSo.Controllers
                     setDb.TrangThai = model.TrangThai;
                     _context.Update(setDb);
                     await _context.SaveChangesAsync();
+                    _cache.InvalidateContent();
                     TempData["SuccessMessage"] = "Cập nhật bộ sưu tập thành công!";
                 }
                 catch (DbUpdateConcurrencyException)
@@ -186,6 +191,7 @@ namespace DoAnCoSo.Controllers
 
             _context.DiemGhimBoSuuTaps.Add(hotspot);
             await _context.SaveChangesAsync();
+            _cache.InvalidateContent();
 
             TempData["SuccessMessage"] = "Đã thêm điểm ghim sản phẩm thành công!";
             return RedirectToAction(nameof(Edit), new { id = maBoSuuTap });
@@ -204,6 +210,7 @@ namespace DoAnCoSo.Controllers
             {
                 _context.DiemGhimBoSuuTaps.Remove(hotspot);
                 await _context.SaveChangesAsync();
+                _cache.InvalidateContent();
                 TempData["SuccessMessage"] = "Đã xóa điểm ghim thành công!";
             }
             return RedirectToAction(nameof(Edit), new { id = maBoSuuTap });
@@ -239,6 +246,7 @@ namespace DoAnCoSo.Controllers
                 DeleteImageFile(boSuuTap.HinhAnh);
                 _context.BoSuuTaps.Remove(boSuuTap);
                 await _context.SaveChangesAsync();
+                _cache.InvalidateContent();
                 TempData["SuccessMessage"] = "Đã xóa bộ sưu tập thành công!";
             }
             return RedirectToAction(nameof(Index));
@@ -253,51 +261,13 @@ namespace DoAnCoSo.Controllers
         }
 
         /// <summary>
-        /// Lưu file ảnh nền bộ sưu tập lên server.
+        /// Lưu file ảnh nền bộ sưu tập qua MediaStorageService (Supabase Storage CDN).
         /// </summary>
-        private async Task<string?> SaveImageAsync(IFormFile imageFile)
-        {
-            if (imageFile == null || imageFile.Length == 0)
-                return null;
-
-            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
-            var extension = Path.GetExtension(imageFile.FileName).ToLowerInvariant();
-
-            if (!allowedExtensions.Contains(extension))
-                return null;
-
-            var uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "images", "lookbooks");
-            Directory.CreateDirectory(uploadsFolder);
-
-            var uniqueFileName = $"{Guid.NewGuid()}{extension}";
-            var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-            using (var fileStream = new FileStream(filePath, FileMode.Create))
-            {
-                await imageFile.CopyToAsync(fileStream);
-            }
-
-            return $"/images/lookbooks/{uniqueFileName}";
-        }
+        private Task<string?> SaveImageAsync(IFormFile imageFile) => _media.SaveImageAsync(imageFile, "lookbooks");
 
         /// <summary>
-        /// Xóa file ảnh khỏi máy chủ.
+        /// Xóa file ảnh khỏi hệ thống lưu trữ.
         /// </summary>
-        private void DeleteImageFile(string? imagePath)
-        {
-            if (string.IsNullOrWhiteSpace(imagePath))
-                return;
-
-            if (imagePath.StartsWith("http", StringComparison.OrdinalIgnoreCase))
-                return;
-
-            var relativePath = imagePath.TrimStart('/').Replace("/", Path.DirectorySeparatorChar.ToString());
-            var fullPath = Path.Combine(_webHostEnvironment.WebRootPath, relativePath);
-
-            if (System.IO.File.Exists(fullPath))
-            {
-                System.IO.File.Delete(fullPath);
-            }
-        }
+        private void DeleteImageFile(string? imagePath) => _ = _media.DeleteImageAsync(imagePath);
     }
 }

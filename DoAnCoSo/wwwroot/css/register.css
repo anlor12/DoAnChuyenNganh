@@ -82,7 +82,7 @@ body {
 
 /* Có ảnh nền cửa hàng thời trang */
 .card-left.has-bg {
-    background: url('../images/store-interior.jpg.jpg') no-repeat center center;
+    background: url('https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/store-interior.jpg.jpg') no-repeat center center;
     background-size: cover;
 }
 

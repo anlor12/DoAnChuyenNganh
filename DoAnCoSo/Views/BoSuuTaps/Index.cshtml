@@ -8,7 +8,7 @@
     int totalHotspots = list.Sum(s => s.DiemGhimBoSuuTaps?.Count ?? 0);
     int activeCollections = list.Count(x => x.TrangThai == "Hoạt động");
     var firstLookbook = list.FirstOrDefault();
-    var previewImage = !string.IsNullOrEmpty(firstLookbook?.HinhAnh) ? firstLookbook.HinhAnh : "/images/store-interior.jpg.jpg";
+    var previewImage = !string.IsNullOrEmpty(firstLookbook?.HinhAnh) ? firstLookbook.HinhAnh : "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/store-interior.jpg.jpg";
 }
 
 <div class="d-flex flex-column gap-3.5">
@@ -96,7 +96,7 @@
                     <p class="text-muted mb-3" style="font-size: 11.5px;">Click bất kỳ vị trí nào trên ảnh mẫu để thử tạo điểm ghim tọa độ (X%, Y%) hoặc nhấn &quot;Cấu hình&quot; trên từng bộ sưu tập.</p>
 
                     <div id="lookbookInteractiveCanvas" onclick="addLookbookPin(event)" class="position-relative rounded-4 overflow-hidden border shadow-sm" style="height: 300px; cursor: crosshair; background: #0C3226;">
-                        <img src="@previewImage" class="w-100 h-100" style="object-fit: cover; opacity: 0.9;" alt="Lookbook Studio" onerror="this.onerror=null;this.src='/images/store-interior.jpg.jpg';" />
+                        <img src="@previewImage" class="w-100 h-100" style="object-fit: cover; opacity: 0.9;" alt="Lookbook Studio" onerror="this.onerror=null;this.src='https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/store-interior.jpg.jpg';" />
                         <div class="position-absolute top-0 start-0 w-100 h-100" style="background: linear-gradient(to top, rgba(12,50,38,0.85), transparent 55%); pointer-events: none;"></div>
 
                         <!-- Pin 1 -->
@@ -157,14 +157,14 @@
                             {
                                 @foreach (var item in list)
                                 {
-                                    var imgUrl = !string.IsNullOrEmpty(item.HinhAnh) ? item.HinhAnh : "/images/store-interior.jpg.jpg";
+                                    var imgUrl = !string.IsNullOrEmpty(item.HinhAnh) ? item.HinhAnh : "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/store-interior.jpg.jpg";
                                     <tr>
                                         <td>
                                             <img src="@imgUrl"
                                                  alt="@item.TenBoSuuTap"
                                                  class="v22-thumb-tall"
                                                  style="width: 56px; height: 72px; object-fit: cover; border-radius: 12px; flex-shrink: 0;"
-                                                 onerror="this.onerror=null;this.src='/images/store-interior.jpg.jpg';" />
+                                                 onerror="this.onerror=null;this.src='https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/store-interior.jpg.jpg';" />
                                         </td>
                                         <td>
                                             <div class="d-flex align-items-center gap-1.5 mb-0.5">

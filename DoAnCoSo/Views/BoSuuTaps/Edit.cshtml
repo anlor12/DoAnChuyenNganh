@@ -197,9 +197,9 @@
                     {
                         <div class="product-in-set-item" id="item-@hs.MaDiemGhim">
                             <img class="product-in-set-thumb"
-                                 src="@(string.IsNullOrEmpty(hs.SanPham?.HinhAnh) ? "/images/no-image.png" : hs.SanPham!.HinhAnh)"
+                                 src="@(string.IsNullOrEmpty(hs.SanPham?.HinhAnh) ? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png" : hs.SanPham!.HinhAnh)"
                                  alt="@hs.SanPham?.TenSanPham"
-                                 onerror="this.src='/images/no-image.png'" />
+                                 onerror="this.src='https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png'" />
                             <div class="product-in-set-info">
                                 <div class="product-in-set-name" title="@hs.SanPham?.TenSanPham">@hs.SanPham?.TenSanPham</div>
                                 <div class="product-in-set-price">@hs.SanPham?.Gia.ToString("N0") VNĐ</div>

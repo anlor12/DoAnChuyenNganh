@@ -168,9 +168,9 @@
                                 <div class="d-flex flex-column gap-1.5" style="max-width: 320px;">
                                     @foreach (var prod in item.Items.Take(2))
                                     {
-                                        var imgUrl = string.IsNullOrWhiteSpace(prod.HinhAnh) ? "/images/no-image.png" : prod.HinhAnh;
+                                        var imgUrl = string.IsNullOrWhiteSpace(prod.HinhAnh) ? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png" : prod.HinhAnh;
                                         <div class="d-flex align-items-center gap-2">
-                                            <img src="@imgUrl" alt="@prod.TenSanPham" style="width: 38px; height: 38px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(12,50,38,0.1); flex-shrink: 0;" onerror="this.onerror=null;this.src='/images/no-image.png';" />
+                                            <img src="@imgUrl" alt="@prod.TenSanPham" style="width: 38px; height: 38px; object-fit: cover; border-radius: 8px; border: 1px solid rgba(12,50,38,0.1); flex-shrink: 0;" onerror="this.onerror=null;this.src='https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png';" />
                                             <div class="min-w-0">
                                                 <div class="fw-semibold text-truncate" style="font-size: 11.5px; max-width: 240px;">@prod.TenSanPham</div>
                                                 <div class="font-mono text-muted" style="font-size: 10px;">Size: @prod.KichCo • SL: @prod.SoLuong</div>

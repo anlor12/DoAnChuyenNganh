@@ -1,6 +1,7 @@
 using DoAnCoSo.Data;
 using DoAnCoSo.Filters;
 using DoAnCoSo.Models;
+using DoAnCoSo.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
@@ -15,13 +16,15 @@ namespace DoAnCoSo.Controllers
     public class NguoiDungsController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly StorefrontCacheService _cache;
 
         /// <summary>
-        /// Constructor inject DbContext.
+        /// Constructor inject DbContext và StorefrontCacheService.
         /// </summary>
-        public NguoiDungsController(ApplicationDbContext context)
+        public NguoiDungsController(ApplicationDbContext context, StorefrontCacheService cache)
         {
             _context = context;
+            _cache = cache;
         }
 
         /// <summary>
@@ -30,8 +33,38 @@ namespace DoAnCoSo.Controllers
         /// </summary>
         public async Task<IActionResult> Index()
         {
-            var data = _context.NguoiDungs.Include(n => n.TaiKhoan);
-            return View(await data.ToListAsync());
+            var data = await _context.NguoiDungs
+                .AsNoTracking()
+                .Include(n => n.TaiKhoan)
+                .ToListAsync();
+
+            var thirtyDaysAgo = DateTime.Today.AddDays(-30);
+            var orderMetrics = await _context.DonHangs
+                .AsNoTracking()
+                .GroupBy(o => o.MaNguoiDung)
+                .Select(g => new
+                {
+                    MaNguoiDung = g.Key,
+                    OrdersCount = g.Count(),
+                    TotalSpent = g.Where(o => o.TrangThaiDonHang == "Hoàn thành" || o.TrangThaiThanhToan == "Đã thanh toán")
+                                  .Sum(o => (decimal?)o.TongTien) ?? 0m,
+                    HasRecentOrder = g.Any(o => o.NgayDat >= thirtyDaysAgo)
+                })
+                .ToDictionaryAsync(x => x.MaNguoiDung);
+
+            int customersWithOrders = orderMetrics.Count;
+            int active30d = orderMetrics.Values.Count(x => x.HasRecentOrder);
+            decimal totalRevenue = orderMetrics.Values.Sum(x => x.TotalSpent);
+            var sidebarCounts = await _cache.GetAdminSidebarCountsAsync();
+
+            ViewBag.CustomersWithOrders = customersWithOrders;
+            ViewBag.Active30d = active30d;
+            ViewBag.AvgSpent = customersWithOrders > 0 ? totalRevenue / customersWithOrders : 0m;
+            ViewBag.TotalAccounts = sidebarCounts.TotalAccounts;
+            ViewBag.OrdersCountMap = orderMetrics.ToDictionary(k => k.Key, v => v.Value.OrdersCount);
+            ViewBag.TotalSpentMap = orderMetrics.ToDictionary(k => k.Key, v => v.Value.TotalSpent);
+
+            return View(data);
         }
 
         /// <summary>
@@ -56,6 +89,7 @@ namespace DoAnCoSo.Controllers
             {
                 _context.NguoiDungs.Add(model);
                 await _context.SaveChangesAsync();
+                _cache.InvalidateAdminCounts();
                 return RedirectToAction(nameof(Index));
             }
 
@@ -129,6 +163,7 @@ namespace DoAnCoSo.Controllers
             {
                 _context.NguoiDungs.Remove(nguoiDung);
                 await _context.SaveChangesAsync();
+                _cache.InvalidateAdminCounts();
             }
 
             return RedirectToAction(nameof(Index));

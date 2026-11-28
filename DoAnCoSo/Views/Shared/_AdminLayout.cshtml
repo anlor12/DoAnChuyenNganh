@@ -1,4 +1,4 @@
-@inject DoAnCoSo.Data.ApplicationDbContext _db
+@inject DoAnCoSo.Services.StorefrontCacheService StoreCache
 
 @{
 
@@ -12,13 +12,15 @@
 
     var avatarLetter = !string.IsNullOrEmpty(adminUser) ? adminUser.Substring(0, 1).ToUpper() : "A";
 
-    int pendingOrders = _db.DonHangs.Count(o => o.TrangThaiDonHang == "Chờ xác nhận");
+    var sidebarCounts = await StoreCache.GetAdminSidebarCountsAsync();
 
-    int totalProds = _db.SanPhams.Count();
+    int pendingOrders = sidebarCounts.PendingOrders;
 
-    int totalAccounts = _db.TaiKhoans.Count();
+    int totalProds = sidebarCounts.TotalProds;
 
-    int totalUsers = _db.NguoiDungs.Count();
+    int totalAccounts = sidebarCounts.TotalAccounts;
+
+    int totalUsers = sidebarCounts.TotalUsers;
 
     var isDashboardActive = controller == "Home";
 
@@ -66,7 +68,7 @@
 
     <!-- Lucide Icons CDN -->
 
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@latest" defer></script>
 
     <!-- Legacy Stylesheet first, then Master Editorial Stylesheet -->
 

@@ -741,16 +741,6 @@ namespace DoAnCoSo.Controllers
             return RedirectToAction("Login", new { returnUrl });
         }
 
-        /// <summary>
-        /// POST: /Auth/FastOAuthLogin — Đã vô hiệu hóa để ngăn đăng nhập giả mạo khi đưa lên Web Public
-        /// </summary>
-        [HttpPost]
-        [ValidateAntiForgeryToken]
-        public IActionResult FastOAuthLogin()
-        {
-            return Forbid();
-        }
-
         // =========================================================================
         // HELPER FUNCTIONS: XỬ LÝ ĐỒNG BỘ TÀI KHOẢN & CẤU HÌNH HỆ THỐNG
         // =========================================================================

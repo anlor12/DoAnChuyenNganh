@@ -1,6 +1,7 @@
 using DoAnCoSo.Data;
 using DoAnCoSo.Filters;
 using DoAnCoSo.Models;
+using DoAnCoSo.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using System;
@@ -18,12 +19,14 @@ namespace DoAnCoSo.Controllers
     public class BaiVietsController : Controller
     {
         private readonly ApplicationDbContext _context;
-        private readonly IWebHostEnvironment _env;
+        private readonly StorefrontCacheService _cache;
+        private readonly MediaStorageService _media;
 
-        public BaiVietsController(ApplicationDbContext context, IWebHostEnvironment env)
+        public BaiVietsController(ApplicationDbContext context, StorefrontCacheService cache, MediaStorageService media)
         {
             _context = context;
-            _env = env;
+            _cache = cache;
+            _media = media;
         }
 
         /// <summary>
@@ -96,17 +99,7 @@ namespace DoAnCoSo.Controllers
                 // Xử lý upload ảnh nếu có
                 if (anhDaiDienFile != null && anhDaiDienFile.Length > 0)
                 {
-                    var uploadsFolder = Path.Combine(_env.WebRootPath, "images", "news");
-                    if (!Directory.Exists(uploadsFolder)) Directory.CreateDirectory(uploadsFolder);
-
-                    var uniqueFileName = Guid.NewGuid().ToString().Substring(0, 8) + "_" + Path.GetFileName(anhDaiDienFile.FileName);
-                    var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-                    using (var fileStream = new FileStream(filePath, FileMode.Create))
-                    {
-                        await anhDaiDienFile.CopyToAsync(fileStream);
-                    }
-                    baiViet.HinhAnh = "/images/news/" + uniqueFileName;
+                    baiViet.HinhAnh = await _media.SaveImageAsync(anhDaiDienFile, "news") ?? baiViet.HinhAnh;
                 }
 
                 // Tự sinh slug nếu chưa có
@@ -118,6 +111,7 @@ namespace DoAnCoSo.Controllers
                 baiViet.NgayTao = DateTime.Now;
                 _context.Add(baiViet);
                 await _context.SaveChangesAsync();
+                _cache.InvalidateContent();
 
                 TempData["SuccessMessage"] = "Đã thêm bài viết mới thành công!";
                 return RedirectToAction(nameof(Index));
@@ -158,17 +152,12 @@ namespace DoAnCoSo.Controllers
                     // Xử lý upload ảnh mới nếu có
                     if (anhDaiDienFile != null && anhDaiDienFile.Length > 0)
                     {
-                        var uploadsFolder = Path.Combine(_env.WebRootPath, "images", "news");
-                        if (!Directory.Exists(uploadsFolder)) Directory.CreateDirectory(uploadsFolder);
-
-                        var uniqueFileName = Guid.NewGuid().ToString().Substring(0, 8) + "_" + Path.GetFileName(anhDaiDienFile.FileName);
-                        var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-                        using (var fileStream = new FileStream(filePath, FileMode.Create))
+                        var uploadedUrl = await _media.SaveImageAsync(anhDaiDienFile, "news");
+                        if (!string.IsNullOrEmpty(uploadedUrl))
                         {
-                            await anhDaiDienFile.CopyToAsync(fileStream);
+                            await _media.DeleteImageAsync(existing.HinhAnh);
+                            existing.HinhAnh = uploadedUrl;
                         }
-                        existing.HinhAnh = "/images/news/" + uniqueFileName;
                     }
                     else if (!string.IsNullOrWhiteSpace(baiViet.HinhAnh))
                     {
@@ -187,6 +176,7 @@ namespace DoAnCoSo.Controllers
 
                     _context.Update(existing);
                     await _context.SaveChangesAsync();
+                    _cache.InvalidateContent();
 
                     TempData["SuccessMessage"] = "Cập nhật bài viết thành công!";
                     return RedirectToAction(nameof(Index));
@@ -212,6 +202,7 @@ namespace DoAnCoSo.Controllers
             {
                 _context.BaiViets.Remove(baiViet);
                 await _context.SaveChangesAsync();
+                _cache.InvalidateContent();
                 TempData["SuccessMessage"] = "Đã xóa bài viết thành công!";
             }
             return RedirectToAction(nameof(Index));
@@ -228,6 +219,7 @@ namespace DoAnCoSo.Controllers
 
             baiViet.TrangThai = !baiViet.TrangThai;
             await _context.SaveChangesAsync();
+            _cache.InvalidateContent();
             return Json(new { success = true, trangThai = baiViet.TrangThai });
         }
 
@@ -242,6 +234,7 @@ namespace DoAnCoSo.Controllers
 
             baiViet.NoiBat = !baiViet.NoiBat;
             await _context.SaveChangesAsync();
+            _cache.InvalidateContent();
             return Json(new { success = true, noiBat = baiViet.NoiBat });
         }
 

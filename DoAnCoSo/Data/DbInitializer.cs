@@ -125,11 +125,11 @@ namespace DoAnCoSo.Data
             // =========================================================================
             var catAo = EnsureCategory(context, "Áo", 
                 "Bộ sưu tập các dòng áo nam thời trang cao cấp: Áo T-Shirt, Áo Polo, Áo Sơ Mi, Áo Jacket, Áo Blazer, Áo Nỉ với chất liệu mềm mại, thoáng mát và phom dáng chuẩn mực.", 
-                "/images/news_office_gentleman.png", null);
+                "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/news_office_gentleman.png", null);
 
             var catQuan = EnsureCategory(context, "Quần", 
                 "Bộ sưu tập các dòng quần thời trang phong cách: Quần Jeans, Quần Tây, Quần Khaki, Quần Short, Quần Nỉ phom dáng tôn dáng, chỉn chu và bền bỉ.", 
-                "/images/news_smart_active.png", null);
+                "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/news_smart_active.png", null);
 
             var catPhuKien = EnsureCategory(context, "Phụ Kiện", 
                 "Bộ sưu tập phụ kiện thời trang cao cấp: Giày dép, Dây lưng, Ví da, Đồ lót, Tất và Cà vạt hoàn thiện phong cách phái mạnh.", 
@@ -140,43 +140,43 @@ namespace DoAnCoSo.Data
             // =========================================================================
             var catTShirt = EnsureCategory(context, "Áo T-Shirt", 
                 "Áo thun T-shirt năng động, chất liệu 100% cotton compact thoáng mát, form dáng trẻ trung hiện đại.", 
-                "/images/products/dc37be18-19ba-4298-93ac-3ffac7b89c4c.jpg", catAo.MaLoaiSanPham);
+                "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/products/dc37be18-19ba-4298-93ac-3ffac7b89c4c.jpg", catAo.MaLoaiSanPham);
 
             var catPolo = EnsureCategory(context, "Áo Polo", 
                 "Áo polo thanh lịch, dệt pique mắt chim co giãn 4 chiều, chuẩn mực phong cách smart casual.", 
-                "/images/products/30ec7ac9-08a4-4e6b-847d-d4da3500c3cf.jpg", catAo.MaLoaiSanPham);
+                "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/products/30ec7ac9-08a4-4e6b-847d-d4da3500c3cf.jpg", catAo.MaLoaiSanPham);
 
             var catSoMi = EnsureCategory(context, "Áo Sơ Mi", 
                 "Áo sơ mi công sở và dạo phố với chất liệu sợi tre, sợi sen cao cấp, chống nhăn tự nhiên.", 
-                "/images/products/03f8602f-246c-408e-882c-b1d46e7aff3b.jpg", catAo.MaLoaiSanPham);
+                "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/products/03f8602f-246c-408e-882c-b1d46e7aff3b.jpg", catAo.MaLoaiSanPham);
 
             var catJacket = EnsureCategory(context, "Áo Jacket", 
                 "Áo jacket cá tính, cản gió và chống nước nhẹ, thiết kế năng động và khỏe khoắn.", 
-                "/images/products/889da659-7c27-4861-b179-6ace42c83a9a.jpg", catAo.MaLoaiSanPham);
+                "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/products/889da659-7c27-4861-b179-6ace42c83a9a.jpg", catAo.MaLoaiSanPham);
 
             var catBlazer = EnsureCategory(context, "Áo Blazer", 
                 "Áo khoác blazer may đo tinh tế, tôn phom dáng sang trọng cho các sự kiện và công sở.", 
-                "/images/news_office_gentleman.png", catAo.MaLoaiSanPham);
+                "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/news_office_gentleman.png", catAo.MaLoaiSanPham);
 
             var catNi = EnsureCategory(context, "Áo Nỉ", 
                 "Áo nỉ chui đầu và nỉ hoodie ấm áp, êm ái, phong cách streetwear đô thị sành điệu.", 
-                "/images/news_smart_active.png", catAo.MaLoaiSanPham);
+                "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/news_smart_active.png", catAo.MaLoaiSanPham);
 
             var catSoMiTrang = EnsureCategory(context, "Áo Sơ Mi Trắng",
                 "Áo sơ mi trắng công sở thanh lịch, chất vải chống nhăn cao cấp chuẩn phong cách quý ông.",
-                "/images/fashionstore/blog_white_shirt.jpg", catAo.MaLoaiSanPham);
+                "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/blog_white_shirt.jpg", catAo.MaLoaiSanPham);
 
             var catVeston = EnsureCategory(context, "Bộ Veston",
                 "Bộ veston nam sang trọng, phom dáng chuẩn mực cho các dịp quan trọng và công sở.",
-                "/images/news_office_gentleman.png", catAo.MaLoaiSanPham);
+                "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/news_office_gentleman.png", catAo.MaLoaiSanPham);
 
             var catLen = EnsureCategory(context, "Áo Len",
                 "Áo len nam dệt kim cao cấp, mềm mại, giữ ấm hoàn hảo cho mùa thu đông.",
-                "/images/fashionstore/mega_menu_ao_banner.jpg", catAo.MaLoaiSanPham);
+                "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/mega_menu_ao_banner.jpg", catAo.MaLoaiSanPham);
 
             var catBoDo = EnsureCategory(context, "Bộ Đồ",
                 "Bộ đồ nam thời trang phong cách casual, tiện dụng và thoải mái suốt ngày dài.",
-                "/images/news_smart_active.png", catAo.MaLoaiSanPham);
+                "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/news_smart_active.png", catAo.MaLoaiSanPham);
 
             // =========================================================================
             // 3. KHỞI TẠO CÁC DANH MỤC CON CỦA 'QUẦN'
@@ -315,8 +315,8 @@ namespace DoAnCoSo.Data
             }
             var leafCategories = new (LoaiSanPham Cat, string ProdName, decimal Price, string Img, string Desc, string[] Sizes, string Color)[]
             {
-                (catBlazer, "Áo Blazer Nam May Đo Smart Casual", 850000, "/images/news_office_gentleman.png", "Áo khoác Blazer nam cao cấp phom dáng may đo chuẩn mực, ve áo thanh thoát, tôn nét đĩnh đạc và cuốn hút trong các buổi họp hay dạ tiệc.", new[] { "M", "L", "XL" }, "Xanh Navy"),
-                (catNi, "Áo Nỉ Nam Chui Đầu Premium Fleece", 420000, "/images/news_smart_active.png", "Áo nỉ chui đầu chất vải nỉ da cá dày dặn, lót bông ấm áp, mềm mịn không xơ xù, mang lại phong cách đường phố năng động.", new[] { "M", "L", "XL" }, "Xám Khói"),
+                (catBlazer, "Áo Blazer Nam May Đo Smart Casual", 850000, "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/news_office_gentleman.png", "Áo khoác Blazer nam cao cấp phom dáng may đo chuẩn mực, ve áo thanh thoát, tôn nét đĩnh đạc và cuốn hút trong các buổi họp hay dạ tiệc.", new[] { "M", "L", "XL" }, "Xanh Navy"),
+                (catNi, "Áo Nỉ Nam Chui Đầu Premium Fleece", 420000, "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/news_smart_active.png", "Áo nỉ chui đầu chất vải nỉ da cá dày dặn, lót bông ấm áp, mềm mịn không xơ xù, mang lại phong cách đường phố năng động.", new[] { "M", "L", "XL" }, "Xám Khói"),
                 (catJeans, "Quần Jeans Nam Slim Fit Co Giãn Fashion Store", 550000, "https://images.unsplash.com/photo-1542272604-780c96856592?w=1200&q=80", "Quần Jeans nam phom Slim Fit co giãn 4 chiều mềm mại, wash màu hiện đại tôn dáng nam tính, thoải mái vận động cả ngày.", new[] { "29", "30", "31", "32" }, "Xanh Denim"),
                 (catTay, "Quần Tây Nam Công Sở Cạp Chun Ẩn Smart Fit", 490000, "https://images.unsplash.com/photo-1594938298603-c8148c4dae35?w=1200&q=80", "Quần tây công sở thiết kế cạp chun thông minh linh hoạt, chất vải chéo co giãn đứng li, không nhăn nhàu suốt 8 tiếng làm việc.", new[] { "29", "30", "31", "32" }, "Đen"),
                 (catKhaki, "Quần Khaki Chino Dáng Regular Co Giãn", 460000, "https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=1200&q=80", "Quần khaki Chino phom Regular tôn dáng lịch thiệp, dễ dàng kết hợp cùng áo polo hay sơ mi trong mọi hoạt động thường nhật.", new[] { "29", "30", "31", "32" }, "Be Cát"),
@@ -573,24 +573,16 @@ namespace DoAnCoSo.Data
                 }
             };
 
+            var existingCodes = context.KhuyenMais
+                .AsNoTracking()
+                .Select(x => x.Code)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
             foreach (var v in targetVouchers)
             {
-                var existing = context.KhuyenMais.FirstOrDefault(x => x.Code == v.Code);
-                if (existing == null)
+                if (!existingCodes.Contains(v.Code))
                 {
                     context.KhuyenMais.Add(v);
-                }
-                else
-                {
-                    existing.TenChuongTrinh = v.TenChuongTrinh;
-                    existing.LoaiKhuyenMai = v.LoaiKhuyenMai;
-                    existing.GiaTriDonToiThieu = v.GiaTriDonToiThieu;
-                    existing.GiamToiDa = v.GiamToiDa;
-                    existing.QuaTangKem = v.QuaTangKem;
-                    existing.HinhAnhQuaTang = v.HinhAnhQuaTang;
-                    existing.MoTa = v.MoTa;
-                    existing.HienThiTrangChu = v.HienThiTrangChu;
-                    context.KhuyenMais.Update(existing);
                 }
             }
         }
@@ -611,7 +603,7 @@ namespace DoAnCoSo.Data
                 // Cấu hình nội dung trang Giới thiệu (About Us)
                 new CauHinhHeThong { Key = "About_Hero_Eyebrow", Value = "Fashion Store — Câu chuyện của chúng tôi", Description = "Tiêu đề phụ trên banner giới thiệu" },
                 new CauHinhHeThong { Key = "About_Hero_Title", Value = "Về Chúng Tôi", Description = "Tiêu đề chính banner giới thiệu" },
-                new CauHinhHeThong { Key = "About_Hero_Image", Value = "/images/store-interior.jpg.jpg", Description = "Hình ảnh nền banner giới thiệu" },
+                new CauHinhHeThong { Key = "About_Hero_Image", Value = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/store-interior.jpg.jpg", Description = "Hình ảnh nền banner giới thiệu" },
                 new CauHinhHeThong { Key = "About_Stat_Products", Value = "50+", Description = "Chỉ số thống kê: Sản phẩm" },
                 new CauHinhHeThong { Key = "About_Stat_Customers", Value = "10.000+", Description = "Chỉ số thống kê: Khách hàng" },
                 new CauHinhHeThong { Key = "About_Stat_Years", Value = "5+", Description = "Chỉ số thống kê: Năm kinh nghiệm" },
@@ -622,7 +614,7 @@ namespace DoAnCoSo.Data
                 new CauHinhHeThong { Key = "About_Story_Title", Value = "Sinh ra từ đam mê thời trang", Description = "Tiêu đề câu chuyện thương hiệu" },
                 new CauHinhHeThong { Key = "About_Story_P1", Value = "Khởi đầu từ một cửa hàng nhỏ với ước mơ lớn vào năm 2020, Fashion Store đã vươn mình trở thành một trong những thương hiệu thời trang được yêu thích nhất tại Việt Nam.", Description = "Đoạn 1 câu chuyện" },
                 new CauHinhHeThong { Key = "About_Story_P2", Value = "Chúng tôi không ngừng tìm kiếm những chất liệu tốt nhất, những thiết kế tinh tế nhất — tất cả vì một mục tiêu duy nhất: mang lại giá trị thực sự cho khách hàng.", Description = "Đoạn 2 câu chuyện" },
-                new CauHinhHeThong { Key = "About_Story_Image", Value = "/images/store-interior.jpg.jpg", Description = "Hình ảnh câu chuyện" },
+                new CauHinhHeThong { Key = "About_Story_Image", Value = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/store-interior.jpg.jpg", Description = "Hình ảnh câu chuyện" },
                 new CauHinhHeThong { Key = "About_Value1_Title", Value = "Chất lượng tuyệt đối", Description = "Giá trị 1: Tiêu đề" },
                 new CauHinhHeThong { Key = "About_Value1_Desc", Value = "Mỗi sản phẩm đều trải qua quy trình kiểm định nghiêm ngặt trước khi đến tay khách hàng. Không có chỗ cho sự thỏa hiệp.", Description = "Giá trị 1: Mô tả" },
                 new CauHinhHeThong { Key = "About_Value2_Title", Value = "Thiết kế hiện đại", Description = "Giá trị 2: Tiêu đề" },
@@ -631,10 +623,14 @@ namespace DoAnCoSo.Data
                 new CauHinhHeThong { Key = "About_Value3_Desc", Value = "Khách hàng là trung tâm của mọi quyết định. Chính sách đổi trả linh hoạt và hỗ trợ tư vấn 24/7.", Description = "Giá trị 3: Mô tả" }
             };
 
+            var existingConfigKeys = context.CauHinhHeThongs
+                .AsNoTracking()
+                .Select(x => x.Key)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
             foreach (var c in targetConfigs)
             {
-                var existing = context.CauHinhHeThongs.FirstOrDefault(x => x.Key == c.Key);
-                if (existing == null)
+                if (!existingConfigKeys.Contains(c.Key))
                 {
                     context.CauHinhHeThongs.Add(c);
                 }
@@ -658,7 +654,7 @@ namespace DoAnCoSo.Data
 <p>Thiết kế cạp quần co giãn thông minh giúp quý ông thoải mái vận động suốt 8 tiếng làm việc mà vẫn giữ được đường li quần sắc nét.</p>
 <h3>3. Tone màu trung tính thời thượng</h3>
 <p>Xanh navy, xám khói, be cát và xanh rêu ô liu là những gam màu chủ đạo giúp tạo nên vẻ ngoài đĩnh đạc và dễ phối đồ.</p>",
-                        HinhAnh = "/images/news_office_gentleman.png",
+                        HinhAnh = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/news_office_gentleman.png",
                         TacGia = "Nguyễn Hoàng Nam",
                         ChuyenMuc = "Xu hướng thời trang",
                         LuotXem = 1250,
@@ -678,7 +674,7 @@ namespace DoAnCoSo.Data
 <p>Nên sử dụng nước lạnh hoặc ấm dưới 30 độ C. Tránh xa các loại thuốc tẩy có nồng độ Clo cao vì sẽ phá vỡ cấu trúc sợi vải.</p>
 <h3>3. Phơi và bảo quản đúng cách</h3>
 <p>Tránh phơi trực tiếp dưới ánh nắng gay gắt ban trưa. Dùng móc gỗ hoặc móc có đệm vai cho áo vest và sơ mi để tránh bị gãy form vai.</p>",
-                        HinhAnh = "/images/news_smart_active.png",
+                        HinhAnh = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/news_smart_active.png",
                         TacGia = "Trần Minh Trang",
                         ChuyenMuc = "Mẹo hay thời trang",
                         LuotXem = 890,
@@ -1047,7 +1043,7 @@ END
                 {
                     TenBoSuuTap = "BST Quý Ông Công Sở - Gentleman Look 2026",
                     MoTa = "Phong cách lịch lãm, hiện đại dành cho quý ông thành đạt với những đường may tinh tế và chất liệu vải sợi sen độc quyền.",
-                    HinhAnh = "/images/news_office_gentleman.png",
+                    HinhAnh = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/news_office_gentleman.png",
                     TrangThai = "Hoạt động",
                     NgayTao = DateTime.Now
                 });
@@ -1056,7 +1052,7 @@ END
                 {
                     TenBoSuuTap = "BST Năng Động Dạo Phố - Smart Active 2026",
                     MoTa = "Sự kết hợp hoàn hảo giữa nét trẻ trung, năng động và thanh lịch với chất liệu co giãn 4 chiều thoáng mát.",
-                    HinhAnh = "/images/news_smart_active.png",
+                    HinhAnh = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/news_smart_active.png",
                     TrangThai = "Hoạt động",
                     NgayTao = DateTime.Now
                 });
@@ -1072,7 +1068,7 @@ END
                 TenSanPham = "Áo Sơ Mi Nam Linen Thoáng Mát",
                 MaLoaiSanPham = 1,
                 Gia = 450000,
-                HinhAnh = "/images/products/03f8602f-246c-408e-882c-b1d46e7aff3b.jpg",
+                HinhAnh = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/products/03f8602f-246c-408e-882c-b1d46e7aff3b.jpg",
                 MoTa = "Áo sơ mi nam chất liệu sợi linen tự nhiên mềm mại, kháng khuẩn, thấm hút mồ hôi cực tốt. Phù hợp diện công sở hoặc dạo phố thanh lịch.",
                 KieuCoAo = "Cổ bẻ",
                 ChatLieu = "Linen",
@@ -1088,7 +1084,7 @@ END
                 TenSanPham = "Quần Tây Nam Công Sở Smart Fit",
                 MaLoaiSanPham = 2,
                 Gia = 550000,
-                HinhAnh = "/images/products/11d835aa-9981-4575-9a09-0cf6e3836a82.jpg",
+                HinhAnh = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/products/11d835aa-9981-4575-9a09-0cf6e3836a82.jpg",
                 MoTa = "Quần tây nam thiết kế phom dáng hiện đại, chất liệu co giãn nhẹ nhàng mang lại cảm giác thoải mái khi ngồi làm việc cả ngày dài.",
                 KieuCoAo = "Không có",
                 ChatLieu = "Nano Poly",
@@ -1104,7 +1100,7 @@ END
                 TenSanPham = "Áo Polo Nam Phối Bo Cổ Năng Động",
                 MaLoaiSanPham = 1,
                 Gia = 380000,
-                HinhAnh = "/images/products/30ec7ac9-08a4-4e6b-847d-d4da3500c3cf.jpg",
+                HinhAnh = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/products/30ec7ac9-08a4-4e6b-847d-d4da3500c3cf.jpg",
                 MoTa = "Áo polo nam chất liệu Cotton Pique dệt mắt chim cao cấp, co giãn 4 chiều thoáng khí, không xù lông và giữ phom chuẩn.",
                 KieuCoAo = "Cổ bẻ",
                 ChatLieu = "Cotton",
@@ -1120,7 +1116,7 @@ END
                 TenSanPham = "Đầm Nữ Dáng Chữ A Thanh Lịch",
                 MaLoaiSanPham = 5,
                 Gia = 690000,
-                HinhAnh = "/images/products/3c27f1d5-5f82-4e17-a6c3-a2e315ea39c1.jpg",
+                HinhAnh = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/products/3c27f1d5-5f82-4e17-a6c3-a2e315ea39c1.jpg",
                 MoTa = "Váy đầm liền thân dáng chữ A thời thượng, tôn vinh vóc dáng phái đẹp, chất liệu mềm rủ tạo nét thướt tha duyên dáng.",
                 KieuCoAo = "Cổ tròn",
                 ChatLieu = "Silk",
@@ -1136,7 +1132,7 @@ END
                 TenSanPham = "Áo Khoác Gió Nam Cản Nước 2 Lớp",
                 MaLoaiSanPham = 6,
                 Gia = 590000,
-                HinhAnh = "/images/products/889da659-7c27-4861-b179-6ace42c83a9a.jpg",
+                HinhAnh = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/products/889da659-7c27-4861-b179-6ace42c83a9a.jpg",
                 MoTa = "Áo khoác gió cao cấp công nghệ cản gió và chống thấm nước mưa nhẹ, lớp lót trong lưới thoáng khí giữ ấm tối ưu.",
                 KieuCoAo = "Cổ dựng",
                 ChatLieu = "Polyester",
@@ -1152,7 +1148,7 @@ END
                 TenSanPham = "Quần Jean Nam Co Giãn Thoải Mái",
                 MaLoaiSanPham = 2,
                 Gia = 520000,
-                HinhAnh = "/images/products/da6e35c6-fa5d-4c24-ac1e-65549b2fb218.jpg",
+                HinhAnh = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/products/da6e35c6-fa5d-4c24-ac1e-65549b2fb218.jpg",
                 MoTa = "Quần jean nam chất liệu denim cao cấp pha sợi spandex đàn hồi, wash màu tự nhiên trẻ trung và phong cách.",
                 KieuCoAo = "Không có",
                 ChatLieu = "Denim",
@@ -1168,7 +1164,7 @@ END
                 TenSanPham = "Áo Thun Nữ Cotton Compact Siêu Mềm",
                 MaLoaiSanPham = 3,
                 Gia = 250000,
-                HinhAnh = "/images/products/dc37be18-19ba-4298-93ac-3ffac7b89c4c.jpg",
+                HinhAnh = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/products/dc37be18-19ba-4298-93ac-3ffac7b89c4c.jpg",
                 MoTa = "Áo thun nữ basic chất vải 100% Cotton chải kỹ siêu mềm mại, mịn màng và mát mẻ khi mặc vào mùa hè.",
                 KieuCoAo = "Cổ tròn",
                 ChatLieu = "Cotton",
@@ -1184,7 +1180,7 @@ END
                 TenSanPham = "Bộ Đồ Thể Thao Nam Co Giãn 4 Chiều",
                 MaLoaiSanPham = 7,
                 Gia = 490000,
-                HinhAnh = "/images/products/ea2a47a5-6289-4011-9a4b-8771e7730a59.jpg",
+                HinhAnh = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/products/ea2a47a5-6289-4011-9a4b-8771e7730a59.jpg",
                 MoTa = "Set đồ thể thao nam gồm áo thun và quần đùi chất liệu siêu nhẹ, thấm hút mồ hôi nhanh khô, hoàn hảo cho tập gym và chạy bộ.",
                 KieuCoAo = "Cổ tròn",
                 ChatLieu = "Spandex",
@@ -1287,54 +1283,57 @@ END
 
         private static void StandardizeLanguageStatus(ApplicationDbContext context)
         {
-            // Chuẩn hóa trạng thái tài khoản
-            foreach (var tk in context.TaiKhoans.ToList())
+            // Chuẩn hóa trạng thái tài khoản (chỉ tải các bản ghi còn dùng mã cũ)
+            var legacyAccounts = context.TaiKhoans
+                .Where(tk => tk.TrangThai == "HoatDong" || tk.TrangThai == "BiKhoa"
+                          || tk.VaiTro == "Admin" || tk.VaiTro == "User" || tk.VaiTro == "KhachHang")
+                .ToList();
+            foreach (var tk in legacyAccounts)
             {
-                bool changed = false;
-                if (tk.TrangThai == "HoatDong") { tk.TrangThai = "Hoạt động"; changed = true; }
-                else if (tk.TrangThai == "BiKhoa") { tk.TrangThai = "Bị khóa"; changed = true; }
+                if (tk.TrangThai == "HoatDong") tk.TrangThai = "Hoạt động";
+                else if (tk.TrangThai == "BiKhoa") tk.TrangThai = "Bị khóa";
 
-                if (tk.VaiTro == "Admin") { tk.VaiTro = "Quản trị viên"; changed = true; }
-                else if (tk.VaiTro == "User") { tk.VaiTro = "Nhân viên"; changed = true; }
-                else if (tk.VaiTro == "KhachHang") { tk.VaiTro = "Khách hàng"; changed = true; }
-
-                if (changed) context.TaiKhoans.Update(tk);
+                if (tk.VaiTro == "Admin") tk.VaiTro = "Quản trị viên";
+                else if (tk.VaiTro == "User") tk.VaiTro = "Nhân viên";
+                else if (tk.VaiTro == "KhachHang") tk.VaiTro = "Khách hàng";
             }
 
             // Chuẩn hóa trạng thái sản phẩm
-            foreach (var sp in context.SanPhams.ToList())
+            var legacyProducts = context.SanPhams
+                .Where(sp => sp.TrangThai == "DangBan" || sp.TrangThai == "NgungBan" || sp.GioiTinh == "Nu")
+                .ToList();
+            foreach (var sp in legacyProducts)
             {
-                bool changed = false;
-                if (sp.TrangThai == "DangBan") { sp.TrangThai = "Đang bán"; changed = true; }
-                else if (sp.TrangThai == "NgungBan") { sp.TrangThai = "Ngừng bán"; changed = true; }
-                if (sp.GioiTinh == "Nu") { sp.GioiTinh = "Nữ"; changed = true; }
-
-                if (changed) context.SanPhams.Update(sp);
+                if (sp.TrangThai == "DangBan") sp.TrangThai = "Đang bán";
+                else if (sp.TrangThai == "NgungBan") sp.TrangThai = "Ngừng bán";
+                if (sp.GioiTinh == "Nu") sp.GioiTinh = "Nữ";
             }
 
             // Chuẩn hóa trạng thái biến thể
-            foreach (var bt in context.BienTheSanPhams.ToList())
+            var legacyVariants = context.BienTheSanPhams
+                .Where(bt => bt.TrangThai == "ConHang" || bt.TrangThai == "HetHang")
+                .ToList();
+            foreach (var bt in legacyVariants)
             {
-                bool changed = false;
-                if (bt.TrangThai == "ConHang") { bt.TrangThai = "Còn hàng"; changed = true; }
-                else if (bt.TrangThai == "HetHang") { bt.TrangThai = "Hết hàng"; changed = true; }
-
-                if (changed) context.BienTheSanPhams.Update(bt);
+                if (bt.TrangThai == "ConHang") bt.TrangThai = "Còn hàng";
+                else if (bt.TrangThai == "HetHang") bt.TrangThai = "Hết hàng";
             }
 
             // Chuẩn hóa trạng thái đơn hàng
-            foreach (var dh in context.DonHangs.ToList())
+            var legacyOrders = context.DonHangs
+                .Where(dh => dh.TrangThaiDonHang == "ChoXacNhan" || dh.TrangThaiDonHang == "DangGiao"
+                          || dh.TrangThaiDonHang == "HoanThanh" || dh.TrangThaiDonHang == "DaHuy"
+                          || dh.TrangThaiThanhToan == "ChuaThanhToan" || dh.TrangThaiThanhToan == "DaThanhToan")
+                .ToList();
+            foreach (var dh in legacyOrders)
             {
-                bool changed = false;
-                if (dh.TrangThaiDonHang == "ChoXacNhan") { dh.TrangThaiDonHang = "Chờ xác nhận"; changed = true; }
-                else if (dh.TrangThaiDonHang == "DangGiao") { dh.TrangThaiDonHang = "Đang giao"; changed = true; }
-                else if (dh.TrangThaiDonHang == "HoanThanh") { dh.TrangThaiDonHang = "Hoàn thành"; changed = true; }
-                else if (dh.TrangThaiDonHang == "DaHuy") { dh.TrangThaiDonHang = "Đã hủy"; changed = true; }
+                if (dh.TrangThaiDonHang == "ChoXacNhan") dh.TrangThaiDonHang = "Chờ xác nhận";
+                else if (dh.TrangThaiDonHang == "DangGiao") dh.TrangThaiDonHang = "Đang giao";
+                else if (dh.TrangThaiDonHang == "HoanThanh") dh.TrangThaiDonHang = "Hoàn thành";
+                else if (dh.TrangThaiDonHang == "DaHuy") dh.TrangThaiDonHang = "Đã hủy";
 
-                if (dh.TrangThaiThanhToan == "ChuaThanhToan") { dh.TrangThaiThanhToan = "Chưa thanh toán"; changed = true; }
-                else if (dh.TrangThaiThanhToan == "DaThanhToan") { dh.TrangThaiThanhToan = "Đã thanh toán"; changed = true; }
-
-                if (changed) context.DonHangs.Update(dh);
+                if (dh.TrangThaiThanhToan == "ChuaThanhToan") dh.TrangThaiThanhToan = "Chưa thanh toán";
+                else if (dh.TrangThaiThanhToan == "DaThanhToan") dh.TrangThaiThanhToan = "Đã thanh toán";
             }
         }
     }

@@ -1,6 +1,4 @@
-@model IEnumerable<DoAnCoSo.Models.DonHang>
-@inject DoAnCoSo.Data.ApplicationDbContext _db
-@using Microsoft.EntityFrameworkCore
+@model DoAnCoSo.Models.AdminDashboardViewModel
 @{
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
     ViewData["Title"] = "Bảng điều khiển";
@@ -8,60 +6,30 @@
     var currentTab = Context.Request.Query["tab"].ToString();
     if (string.IsNullOrEmpty(currentTab)) currentTab = "reports";
 
-    // Real Queries from Database
-    decimal totalRevenue = _db.DonHangs
-        .Where(o => o.TrangThaiDonHang == "Hoàn thành" || o.TrangThaiThanhToan == "Đã thanh toán")
-        .Sum(o => o.TongTien);
-    decimal allOrdersValue = _db.DonHangs.Sum(o => o.TongTien);
-    decimal displayRevenue = totalRevenue > 0 ? totalRevenue : allOrdersValue;
+    decimal displayRevenue = Model.DisplayRevenue;
+    int totalOrdersCount = Model.TotalOrdersCount;
+    int totalProductsCount = Model.TotalProductsCount;
+    int totalVariantsCount = Model.TotalVariantsCount;
+    int totalCategoriesCount = Model.TotalCategoriesCount;
+    int uniqueCustomersCount = Model.UniqueCustomersCount;
+    int totalAccountsCount = Model.TotalAccountsCount;
+    int totalPointsCount = Model.TotalPointsCount;
+    int totalCollectionsCount = Model.TotalCollectionsCount;
+    int totalPinsCount = Model.TotalPinsCount;
+    int totalStockCount = Model.TotalStockCount;
+    int pendingCount = Model.PendingCount;
+    decimal avgOrderValue = Model.AvgOrderValue;
 
-    int totalOrdersCount = _db.DonHangs.Count();
-    int totalProductsCount = _db.SanPhams.Count();
-    int totalVariantsCount = _db.BienTheSanPhams.Count();
-    int totalCategoriesCount = _db.LoaiSanPhams.Count();
-    int uniqueCustomersCount = _db.DonHangs.Select(o => o.MaNguoiDung).Distinct().Count();
-    int totalAccountsCount = _db.NguoiDungs.Count();
-    int totalPointsCount = _db.NguoiDungs.Sum(u => u.DiemTichLuy);
-    int totalCollectionsCount = _db.BoSuuTaps.Count();
-    int totalPinsCount = _db.DiemGhimBoSuuTaps.Count();
-    int totalStockCount = _db.KhoHangs.Any() ? _db.KhoHangs.Sum(k => k.SoLuongTon) : 0;
+    decimal codTotal = Model.CodTotal;
+    int codCount = Model.CodCount;
+    decimal sepayTotal = Model.SepayTotal;
+    int sepayCount = Model.SepayCount;
+    int codPercent = Model.CodPercent;
+    int sepayPercent = Model.SepayPercent;
 
-    int pendingCount = _db.DonHangs.Count(o => o.TrangThaiDonHang == "Chờ xác nhận");
-    decimal avgOrderValue = totalOrdersCount > 0 ? (displayRevenue / totalOrdersCount) : 0;
-
-    var paymentMethods = _db.DonHangs
-        .GroupBy(o => o.PhuongThucThanhToan)
-        .Select(g => new { Method = g.Key, Total = g.Sum(o => o.TongTien), Count = g.Count() })
-        .ToList();
-
-    decimal codTotal = paymentMethods.Where(p => string.IsNullOrEmpty(p.Method) || p.Method.ToUpper() == "COD").Sum(p => p.Total);
-    int codCount = paymentMethods.Where(p => string.IsNullOrEmpty(p.Method) || p.Method.ToUpper() == "COD").Sum(p => p.Count);
-    decimal sepayTotal = paymentMethods.Where(p => p.Method != null && (p.Method.Contains("ChuyenKhoan") || p.Method.Contains("SePay"))).Sum(p => p.Total);
-    int sepayCount = paymentMethods.Where(p => p.Method != null && (p.Method.Contains("ChuyenKhoan") || p.Method.Contains("SePay"))).Sum(p => p.Count);
-
-    decimal calcBaseTotal = (codTotal + sepayTotal) > 0 ? (codTotal + sepayTotal) : 1;
-    int codPercent = (int)Math.Round((codTotal / calcBaseTotal) * 100);
-    int sepayPercent = 100 - codPercent;
-
-    // Top 5 Products with Variant & Sold Metrics for Tab 2
-    var top5Products = _db.SanPhams
-        .Include(p => p.LoaiSanPham)
-        .Include(p => p.BienTheSanPhams)
-        .OrderByDescending(p => p.IsNoiBat)
-        .ThenByDescending(p => p.MaSanPham)
-        .Take(5)
-        .ToList();
-
-    var soldByProduct = _db.ChiTietDonHangs
-        .Include(d => d.BienTheSanPham)
-        .Where(d => d.BienTheSanPham != null)
-        .GroupBy(d => d.BienTheSanPham!.MaSanPham)
-        .Select(g => new { MaSanPham = g.Key, TotalSold = g.Sum(x => x.SoLuong), Revenue = g.Sum(x => x.SoLuong * x.DonGia) })
-        .ToDictionary(x => x.MaSanPham, x => x);
-
-    var recentOrders = (Model != null && Model.Any())
-        ? Model.Take(5).ToList()
-        : _db.DonHangs.Include(o => o.NguoiDung).OrderByDescending(o => o.NgayDat).Take(5).ToList();
+    var top5Products = Model.Top5Products;
+    var soldByProduct = Model.SoldByProduct;
+    var recentOrders = Model.RecentOrders;
 }
 
 <!-- ==================== 8-COL LEFT + 4-COL RIGHT BENTO LAYOUT ==================== -->

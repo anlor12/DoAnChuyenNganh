@@ -1,6 +1,7 @@
 using DoAnCoSo.Data;
 using DoAnCoSo.Filters;
 using DoAnCoSo.Models;
+using DoAnCoSo.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,15 +15,17 @@ namespace DoAnCoSo.Controllers
     public class LoaiSanPhamsController : Controller
     {
         private readonly ApplicationDbContext _context;
-        private readonly IWebHostEnvironment _webHostEnvironment;
+        private readonly StorefrontCacheService _cache;
+        private readonly MediaStorageService _media;
 
         /// <summary>
         /// Constructor của LoaiSanPhamsController.
         /// </summary>
-        public LoaiSanPhamsController(ApplicationDbContext context, IWebHostEnvironment webHostEnvironment)
+        public LoaiSanPhamsController(ApplicationDbContext context, StorefrontCacheService cache, MediaStorageService media)
         {
             _context = context;
-            _webHostEnvironment = webHostEnvironment;
+            _cache = cache;
+            _media = media;
         }
 
         /// <summary>
@@ -32,8 +35,10 @@ namespace DoAnCoSo.Controllers
         public async Task<IActionResult> Index()
         {
             var data = await _context.LoaiSanPhams
+                .AsNoTracking()
                 .Include(l => l.LoaiCha)
                 .Include(l => l.LoaiCons)
+                .AsSplitQuery()
                 .OrderBy(l => l.MaLoaiCha.HasValue ? 1 : 0)
                 .ThenBy(l => l.TenLoaiSanPham)
                 .ToListAsync();
@@ -76,6 +81,7 @@ namespace DoAnCoSo.Controllers
             {
                 _context.Add(model);
                 await _context.SaveChangesAsync();
+                _cache.InvalidateCatalog();
                 return RedirectToAction(nameof(Index));
             }
 
@@ -138,6 +144,7 @@ namespace DoAnCoSo.Controllers
                     
                     _context.Update(loaiDb);
                     await _context.SaveChangesAsync();
+                    _cache.InvalidateCatalog();
                 }
                 catch (DbUpdateConcurrencyException)
                 {
@@ -243,6 +250,7 @@ namespace DoAnCoSo.Controllers
                 DeleteImageFile(loaiSanPham.HinhAnh);
                 _context.LoaiSanPhams.Remove(loaiSanPham);
                 await _context.SaveChangesAsync();
+                _cache.InvalidateCatalog();
             }
             return RedirectToAction(nameof(Index));
         }
@@ -256,67 +264,13 @@ namespace DoAnCoSo.Controllers
         }
 
         /// <summary>
-        /// Lưu ảnh danh mục vào thư mục images/categories trên server.
+        /// Lưu ảnh danh mục qua MediaStorageService (Supabase Storage CDN).
         /// </summary>
-        private async Task<string?> SaveImageAsync(IFormFile imageFile)
-        {
-            if (imageFile == null || imageFile.Length == 0)
-                return null;
-
-            var allowedExtensions = new[] { ".jpg", ".jpeg", ".png", ".webp", ".gif" };
-            var extension = Path.GetExtension(imageFile.FileName).ToLowerInvariant();
-
-            if (!allowedExtensions.Contains(extension))
-                return null;
-
-            var uploadsFolder = Path.Combine(_webHostEnvironment.WebRootPath, "images", "categories");
-            Directory.CreateDirectory(uploadsFolder);
-
-            var uniqueFileName = $"{Guid.NewGuid()}{extension}";
-            var filePath = Path.Combine(uploadsFolder, uniqueFileName);
-
-            using (var fileStream = new FileStream(filePath, FileMode.Create))
-            {
-                await imageFile.CopyToAsync(fileStream);
-            }
-
-            return $"/images/categories/{uniqueFileName}";
-        }
+        private Task<string?> SaveImageAsync(IFormFile imageFile) => _media.SaveImageAsync(imageFile, "categories");
 
         /// <summary>
-        /// Xóa tập tin hình ảnh khỏi đĩa cứng.
+        /// Xóa tập tin hình ảnh khỏi hệ thống lưu trữ.
         /// </summary>
-        private void DeleteImageFile(string? imagePath)
-        {
-            if (string.IsNullOrWhiteSpace(imagePath))
-                return;
-
-            // Không xóa nếu đây là link ảnh seed online
-            if (imagePath.StartsWith("http", StringComparison.OrdinalIgnoreCase))
-                return;
-
-            // Chỉ xóa file nếu nằm trong thư mục uploads của categories (/images/categories/)
-            var normalized = imagePath.Replace("\\", "/").Trim();
-            if (!normalized.StartsWith("/images/categories/", StringComparison.OrdinalIgnoreCase) &&
-                !normalized.StartsWith("images/categories/", StringComparison.OrdinalIgnoreCase))
-            {
-                return;
-            }
-
-            var relativePath = imagePath.TrimStart('/').Replace("/", Path.DirectorySeparatorChar.ToString());
-            var fullPath = Path.Combine(_webHostEnvironment.WebRootPath, relativePath);
-
-            if (System.IO.File.Exists(fullPath))
-            {
-                try
-                {
-                    System.IO.File.Delete(fullPath);
-                }
-                catch
-                {
-                    // Bỏ qua lỗi nếu file đang bị khóa bởi tiến trình khác
-                }
-            }
-        }
+        private void DeleteImageFile(string? imagePath) => _ = _media.DeleteImageAsync(imagePath);
     }
 }

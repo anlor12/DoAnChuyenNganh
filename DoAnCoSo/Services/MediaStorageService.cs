@@ -1,0 +1,205 @@
+using System.Net.Http.Headers;
+using DoAnCoSo.Data;
+using Microsoft.EntityFrameworkCore;
+
+namespace DoAnCoSo.Services
+{
+    /// <summary>
+    /// Dịch vụ lưu trữ và phân giải đường dẫn media (Supabase Storage CDN + fallback thư mục wwwroot cục bộ).
+    /// </summary>
+    public class MediaStorageService
+    {
+        private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
+        {
+            ".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"
+        };
+
+        private static readonly Dictionary<string, string> MimeByExtension = new(StringComparer.OrdinalIgnoreCase)
+        {
+            [".jpg"] = "image/jpeg",
+            [".jpeg"] = "image/jpeg",
+            [".png"] = "image/png",
+            [".webp"] = "image/webp",
+            [".gif"] = "image/gif",
+            [".svg"] = "image/svg+xml"
+        };
+
+        private static readonly HashSet<string> ManagedSubfolders = new(StringComparer.OrdinalIgnoreCase)
+        {
+            "products", "variants", "categories", "lookbooks", "news", "gifts", "about", "reviews"
+        };
+
+        private readonly HttpClient _httpClient;
+        private readonly IConfiguration _configuration;
+        private readonly IWebHostEnvironment _env;
+        private readonly IServiceScopeFactory _scopeFactory;
+
+        public MediaStorageService(
+            HttpClient httpClient,
+            IConfiguration configuration,
+            IWebHostEnvironment env,
+            IServiceScopeFactory scopeFactory)
+        {
+            _httpClient = httpClient;
+            _configuration = configuration;
+            _env = env;
+            _scopeFactory = scopeFactory;
+        }
+
+        public string SupabaseUrl => (_configuration["Supabase:Url"] ?? string.Empty).Trim().TrimEnd('/');
+        public string Bucket => (_configuration["Supabase:Bucket"] ?? "annguyen").Trim().Trim('/');
+
+        public string PublicBaseUrl
+        {
+            get
+            {
+                var configured = (_configuration["Supabase:PublicBaseUrl"] ?? string.Empty).Trim().TrimEnd('/');
+                if (!string.IsNullOrEmpty(configured)) return configured;
+                if (!string.IsNullOrEmpty(SupabaseUrl) && !string.IsNullOrEmpty(Bucket))
+                    return $"{SupabaseUrl}/storage/v1/object/public/{Bucket}";
+                return string.Empty;
+            }
+        }
+
+        public string ResolveUrl(string? path)
+        {
+            if (string.IsNullOrWhiteSpace(path))
+            {
+                return string.IsNullOrEmpty(PublicBaseUrl) ? "/images/no-image.png" : $"{PublicBaseUrl}/images/no-image.png";
+            }
+
+            if (path.StartsWith("http://", StringComparison.OrdinalIgnoreCase)
+                || path.StartsWith("https://", StringComparison.OrdinalIgnoreCase)
+                || path.StartsWith("data:", StringComparison.OrdinalIgnoreCase))
+            {
+                return path;
+            }
+
+            if (!string.IsNullOrEmpty(PublicBaseUrl)
+                && (path.StartsWith("/images/", StringComparison.OrdinalIgnoreCase)
+                    || path.StartsWith("/videos/", StringComparison.OrdinalIgnoreCase)))
+            {
+                return $"{PublicBaseUrl}{path}";
+            }
+
+            return path;
+        }
+
+        private async Task<string> GetServiceKeyAsync()
+        {
+            var key = (_configuration["Supabase:ServiceKey"] ?? Environment.GetEnvironmentVariable("SUPABASE_SERVICE_KEY") ?? string.Empty).Trim();
+            if (!string.IsNullOrEmpty(key)) return key;
+
+            using var scope = _scopeFactory.CreateScope();
+            var db = scope.ServiceProvider.GetRequiredService<ApplicationDbContext>();
+            var cfg = await db.CauHinhHeThongs.AsNoTracking().FirstOrDefaultAsync(c => c.Key == "Supabase_ServiceKey");
+            return cfg?.Value?.Trim() ?? string.Empty;
+        }
+
+        public async Task<string?> SaveImageAsync(IFormFile? imageFile, string subfolder, string? filePrefix = null)
+        {
+            if (imageFile == null || imageFile.Length == 0)
+                return null;
+
+            var extension = Path.GetExtension(imageFile.FileName).ToLowerInvariant();
+            if (!AllowedExtensions.Contains(extension))
+                return null;
+
+            var cleanSubfolder = subfolder.Trim('/');
+            var prefix = string.IsNullOrEmpty(filePrefix) ? string.Empty : filePrefix;
+            var uniqueFileName = $"{prefix}{Guid.NewGuid()}{extension}";
+            var relativeObjectPath = $"images/{cleanSubfolder}/{uniqueFileName}";
+
+            var serviceKey = await GetServiceKeyAsync();
+            if (!string.IsNullOrEmpty(SupabaseUrl) && !string.IsNullOrEmpty(serviceKey))
+            {
+                await using var ms = new MemoryStream();
+                await imageFile.CopyToAsync(ms);
+                var bytes = ms.ToArray();
+
+                var uploadUrl = $"{SupabaseUrl}/storage/v1/object/{Bucket}/{relativeObjectPath}";
+                using var req = new HttpRequestMessage(HttpMethod.Post, uploadUrl);
+                req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", serviceKey);
+                req.Headers.Add("apikey", serviceKey);
+                req.Headers.Add("x-upsert", "true");
+                req.Headers.Add("cache-control", "31536000");
+                req.Content = new ByteArrayContent(bytes);
+                req.Content.Headers.ContentType = new MediaTypeHeaderValue(MimeByExtension.GetValueOrDefault(extension, "application/octet-stream"));
+
+                var resp = await _httpClient.SendAsync(req);
+                if (resp.IsSuccessStatusCode)
+                {
+                    return $"{PublicBaseUrl}/{relativeObjectPath}";
+                }
+            }
+
+            // Fallback về lưu cục bộ nếu chưa cấu hình Supabase ServiceKey
+            var webRoot = string.IsNullOrEmpty(_env.WebRootPath)
+                ? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")
+                : _env.WebRootPath;
+            var uploadsFolder = Path.Combine(webRoot, "images", cleanSubfolder);
+            Directory.CreateDirectory(uploadsFolder);
+
+            var filePath = Path.Combine(uploadsFolder, uniqueFileName);
+            using (var fileStream = new FileStream(filePath, FileMode.Create))
+            {
+                await imageFile.CopyToAsync(fileStream);
+            }
+
+            return $"/{relativeObjectPath}";
+        }
+
+        public async Task DeleteImageAsync(string? imagePath)
+        {
+            if (string.IsNullOrWhiteSpace(imagePath))
+                return;
+
+            var trimmed = imagePath.Trim();
+
+            // 1. Xóa trên Supabase Storage nếu là URL thuộc bucket hiện tại và nằm trong thư mục upload được quản lý
+            if (!string.IsNullOrEmpty(PublicBaseUrl) && trimmed.StartsWith(PublicBaseUrl + "/images/", StringComparison.OrdinalIgnoreCase))
+            {
+                var relPath = trimmed[(PublicBaseUrl.Length + 1)..]; // "images/products/xxx.jpg"
+                var parts = relPath.Split('/', StringSplitOptions.RemoveEmptyEntries);
+                if (parts.Length >= 3 && ManagedSubfolders.Contains(parts[1]))
+                {
+                    var serviceKey = await GetServiceKeyAsync();
+                    if (!string.IsNullOrEmpty(SupabaseUrl) && !string.IsNullOrEmpty(serviceKey))
+                    {
+                        var deleteUrl = $"{SupabaseUrl}/storage/v1/object/{Bucket}/{relPath}";
+                        using var req = new HttpRequestMessage(HttpMethod.Delete, deleteUrl);
+                        req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", serviceKey);
+                        req.Headers.Add("apikey", serviceKey);
+                        try
+                        {
+                            await _httpClient.SendAsync(req);
+                        }
+                        catch
+                        {
+                            // Bỏ qua lỗi mạng khi dọn file cũ
+                        }
+                    }
+                }
+                return;
+            }
+
+            // 2. Xóa file cục bộ nếu còn tồn tại trên đĩa
+            var normalized = trimmed.Replace('\\', '/');
+            if (!normalized.StartsWith("/images/", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            var segs = normalized.TrimStart('/').Split('/', StringSplitOptions.RemoveEmptyEntries);
+            if (segs.Length < 3 || !ManagedSubfolders.Contains(segs[1]))
+                return;
+
+            var webRoot = string.IsNullOrEmpty(_env.WebRootPath)
+                ? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")
+                : _env.WebRootPath;
+            var fullPath = Path.Combine(webRoot, normalized.TrimStart('/').Replace("/", Path.DirectorySeparatorChar.ToString()));
+            if (File.Exists(fullPath))
+            {
+                File.Delete(fullPath);
+            }
+        }
+    }
+}

@@ -1,9 +1,9 @@
 @model IEnumerable<DoAnCoSo.Models.DonHang>
-@inject DoAnCoSo.Data.ApplicationDbContext _db
 @{
     ViewData["Title"] = "Quản lý đơn hàng";
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 
+    var itemCounts = ViewBag.ItemCounts as Dictionary<int, int> ?? new Dictionary<int, int>();
     int pendingCount = Model?.Count(o => o.TrangThaiDonHang == "Chờ xác nhận") ?? 0;
     int processingCount = Model?.Count(o => o.TrangThaiDonHang == "Đang xử lý" || o.TrangThaiDonHang == "Đang giao") ?? 0;
     int completedCount = Model?.Count(o => o.TrangThaiDonHang == "Hoàn thành") ?? 0;
@@ -170,8 +170,8 @@
                     {
                         @foreach (var item in Model)
                         {
-                            int itemsCount = _db.ChiTietDonHangs.Count(d => d.MaDonHang == item.MaDonHang);
-                            var customerEmail = _db.TaiKhoans.FirstOrDefault(t => t.MaTaiKhoan == (item.NguoiDung != null ? item.NguoiDung.MaTaiKhoan : 0))?.Email ?? "khachvanglai@fashionstore.com";
+                            int itemsCount = itemCounts.GetValueOrDefault(item.MaDonHang);
+                            var customerEmail = item.NguoiDung?.TaiKhoan?.Email ?? "khachvanglai@fashionstore.com";
 
                             var isPending = item.TrangThaiDonHang == "Chờ xác nhận";
                             var isCancelled = item.TrangThaiDonHang == "Đã hủy";

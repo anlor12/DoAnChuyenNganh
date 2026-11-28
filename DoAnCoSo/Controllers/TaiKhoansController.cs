@@ -1,6 +1,7 @@
 using DoAnCoSo.Data;
 using DoAnCoSo.Filters;
 using DoAnCoSo.Models;
+using DoAnCoSo.Services;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
@@ -14,13 +15,15 @@ namespace DoAnCoSo.Controllers
     public class TaiKhoansController : Controller
     {
         private readonly ApplicationDbContext _context;
+        private readonly StorefrontCacheService _cache;
 
         /// <summary>
-        /// Constructor inject DbContext.
+        /// Constructor inject DbContext và StorefrontCacheService.
         /// </summary>
-        public TaiKhoansController(ApplicationDbContext context)
+        public TaiKhoansController(ApplicationDbContext context, StorefrontCacheService cache)
         {
             _context = context;
+            _cache = cache;
         }
 
         /// <summary>
@@ -29,7 +32,9 @@ namespace DoAnCoSo.Controllers
         /// </summary>
         public async Task<IActionResult> Index()
         {
-            var danhSach = await _context.TaiKhoans.ToListAsync();
+            var danhSach = await _context.TaiKhoans.AsNoTracking().ToListAsync();
+            var counts = await _cache.GetAdminSidebarCountsAsync();
+            ViewBag.TotalUsers = counts.TotalUsers;
             return View(danhSach);
         }
 
@@ -64,6 +69,7 @@ namespace DoAnCoSo.Controllers
                 }
                 _context.Add(taiKhoan);
                 await _context.SaveChangesAsync();
+                _cache.InvalidateAdminCounts();
                 return RedirectToAction(nameof(Index));
             }
             return View(taiKhoan);
@@ -175,6 +181,7 @@ namespace DoAnCoSo.Controllers
             {
                 _context.TaiKhoans.Remove(taiKhoan);
                 await _context.SaveChangesAsync();
+                _cache.InvalidateAdminCounts();
             }
             return RedirectToAction(nameof(Index));
         }

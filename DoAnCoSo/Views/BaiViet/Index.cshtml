@@ -139,10 +139,10 @@
             <div class="row g-0 align-items-center">
                 <div class="col-lg-7">
                     <div style="aspect-ratio: 16/10; overflow: hidden; position: relative;">
-                        <img src="@(string.IsNullOrEmpty(f!.HinhAnh) ? "/images/news_office_gentleman.png" : f.HinhAnh)" 
+                        <img src="@(string.IsNullOrEmpty(f!.HinhAnh) ? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/news_office_gentleman.png" : f.HinhAnh)" 
                              alt="@f.TieuDe" 
                              class="w-100 h-100 object-fit-cover" 
-                             onerror="this.src='/images/news_office_gentleman.png';" />
+                             onerror="this.src='https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/news_office_gentleman.png';" />
                         <span class="blog-badge" style="background: #e11d48;">
                             <i class="fas fa-star me-1"></i> Tiêu điểm
                         </span>
@@ -195,10 +195,10 @@
                 <div class="col-md-6 col-lg-4">
                     <article class="blog-card">
                         <div class="blog-card-img-wrap">
-                            <img src="@(string.IsNullOrEmpty(post.HinhAnh) ? "/images/news_office_gentleman.png" : post.HinhAnh)" 
+                            <img src="@(string.IsNullOrEmpty(post.HinhAnh) ? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/news_office_gentleman.png" : post.HinhAnh)" 
                                  alt="@post.TieuDe" 
                                  class="blog-card-img" 
-                                 onerror="this.src='/images/news_office_gentleman.png';" />
+                                 onerror="this.src='https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/news_office_gentleman.png';" />
                             <span class="blog-badge">@(post.ChuyenMuc ?? "Tin tức")</span>
                         </div>
                         <div class="p-4 d-flex flex-column flex-grow-1">

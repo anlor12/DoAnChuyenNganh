@@ -26,32 +26,32 @@
         <div class="carousel-inner">
             <div class="carousel-item active">
                 <a href="/SanPham?sapXep=moi_nhat">
-                    <img src="/images/fashionstore/hero_new_arrivals.jpg" class="d-block w-100" alt="New Arrivals" />
+                    <img src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/hero_new_arrivals.jpg" class="d-block w-100" alt="New Arrivals" fetchpriority="high" decoding="async" />
                 </a>
             </div>
             <div class="carousel-item">
                 <a href="/SanPham@(soMi != null ? "?maLoai=" + soMi : "")">
-                    <img src="/images/fashionstore/hero_shirts.jpg" class="d-block w-100" alt="Shirts For Every Moment" />
+                    <img src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/hero_shirts.jpg" class="d-block w-100" alt="Shirts For Every Moment" loading="lazy" decoding="async" />
                 </a>
             </div>
             <div class="carousel-item">
                 <a href="/SanPham@(quanTay != null ? "?maLoai=" + quanTay : "")">
-                    <img src="/images/fashionstore/hero_pants.jpg" class="d-block w-100" alt="The Perfect Fit" />
+                    <img src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/hero_pants.jpg" class="d-block w-100" alt="The Perfect Fit" loading="lazy" decoding="async" />
                 </a>
             </div>
             <div class="carousel-item">
                 <a href="/SanPham@(jacket != null ? "?maLoai=" + jacket : "")">
-                    <img src="/images/fashionstore/hero_jackets.jpg" class="d-block w-100" alt="FASHION STORE Outerwear & Jackets" />
+                    <img src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/hero_jackets.jpg" class="d-block w-100" alt="FASHION STORE Outerwear & Jackets" loading="lazy" decoding="async" />
                 </a>
             </div>
             <div class="carousel-item">
                 <a href="/SanPham@(giay != null ? "?maLoai=" + giay : "")">
-                    <img src="/images/fashionstore/hero_shoes.jpg" class="d-block w-100" alt="Giày da & Phụ kiện" />
+                    <img src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/hero_shoes.jpg" class="d-block w-100" alt="Giày da & Phụ kiện" loading="lazy" decoding="async" />
                 </a>
             </div>
             <div class="carousel-item">
                 <a href="/SanPham?sapXep=gia_tang">
-                    <img src="/images/fashionstore/hero_promo.jpg" asp-append-version="true" class="d-block w-100" alt="Chương trình ưu đãi - Tặng túi Tote" />
+                    <img src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/hero_promo.jpg" asp-append-version="true" class="d-block w-100" alt="Chương trình ưu đãi - Tặng túi Tote" loading="lazy" decoding="async" />
                 </a>
             </div>
         </div>
@@ -133,22 +133,22 @@
         <div class="home-banner home-banner-slider home-banner--4column">
             <div class="home-banner-item">
                 <a href="/SanPham@(quanTay != null ? "?maLoai=" + quanTay : "")" title="Quần Tây FASHION STORE">
-                    <img src="/images/fashionstore/subbanner_pants.jpg" alt="The Perfect Fit - Quần Tây" loading="lazy" />
+                    <img src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/subbanner_pants.jpg" alt="The Perfect Fit - Quần Tây" loading="lazy" decoding="async" />
                 </a>
             </div>
             <div class="home-banner-item">
                 <a href="/SanPham@(soMi != null ? "?maLoai=" + soMi : "")" title="Áo Sơ Mi FASHION STORE">
-                    <img src="/images/fashionstore/subbanner_shirts.jpg" alt="Shirts For Every Moment" loading="lazy" />
+                    <img src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/subbanner_shirts.jpg" alt="Shirts For Every Moment" loading="lazy" decoding="async" />
                 </a>
             </div>
             <div class="home-banner-item">
                 <a href="/SanPham@(polo != null ? "?maLoai=" + polo : "")" title="Áo Polo FASHION STORE">
-                    <img src="/images/fashionstore/subbanner_polo.jpg" alt="The Modern Polo" loading="lazy" />
+                    <img src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/subbanner_polo.jpg" alt="The Modern Polo" loading="lazy" decoding="async" />
                 </a>
             </div>
             <div class="home-banner-item">
                 <a href="/SanPham@(khaki != null ? "?maLoai=" + khaki : "")" title="Quần Khaki FASHION STORE">
-                    <img src="/images/fashionstore/subbanner_khaki.jpg" alt="Effortlessly Well-Dressed - Khaki" loading="lazy" />
+                    <img src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/subbanner_khaki.jpg" alt="Effortlessly Well-Dressed - Khaki" loading="lazy" decoding="async" />
                 </a>
             </div>
         </div>
@@ -159,8 +159,8 @@
 <section class="home-section home-video-fw">
     <div class="home-section-content">
         <div class="banner-video">
-            <video autoplay muted loop playsinline width="100%">
-                <source src="/videos/fashionstore/CAMPAIGN_18_YEAR.mp4" type="video/mp4" />
+            <video class="fs-lazy-video" muted loop playsinline preload="none" width="100%">
+                <source data-src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/videos/fashionstore/CAMPAIGN_18_YEAR.mp4" type="video/mp4" />
             </video>
         </div>
     </div>
@@ -183,7 +183,7 @@
                         <div class="fs-product-card">
                             <div class="fs-product-thumb">
                                 <a href="/SanPham/Details/@item.MaSanPham">
-                                    <img src="@(string.IsNullOrEmpty(item.HinhAnh) ? "/images/hero_banner.png" : item.HinhAnh)" alt="@item.TenSanPham" loading="lazy" />
+                                    <img src="@(string.IsNullOrEmpty(item.HinhAnh) ? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/hero_banner.png" : item.HinhAnh)" alt="@item.TenSanPham" loading="lazy" decoding="async" />
                                 </a>
                                 @if (item.IsNoiBat)
                                 {
@@ -234,17 +234,17 @@
             <div class="carousel-inner">
                 <div class="carousel-item active">
                     <a href="/SanPham@(soMi != null ? "?maLoai=" + soMi : "")">
-                        <img src="/images/fashionstore/bottom_shirts.jpg" class="d-block w-100" alt="Comfort In Every Detail" />
+                        <img src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/bottom_shirts.jpg" class="d-block w-100" alt="Comfort In Every Detail" loading="lazy" decoding="async" />
                     </a>
                 </div>
                 <div class="carousel-item">
                     <a href="/SanPham@(quanTay != null ? "?maLoai=" + quanTay : "")">
-                        <img src="/images/fashionstore/bottom_pants.jpg" class="d-block w-100" alt="Smart Fit For Modern Men" />
+                        <img src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/bottom_pants.jpg" class="d-block w-100" alt="Smart Fit For Modern Men" loading="lazy" decoding="async" />
                     </a>
                 </div>
                 <div class="carousel-item">
                     <a href="/SanPham@(polo != null ? "?maLoai=" + polo : "")">
-                        <img src="/images/fashionstore/bottom_polo.jpg" class="d-block w-100" alt="Modern Polo" />
+                        <img src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/bottom_polo.jpg" class="d-block w-100" alt="Modern Polo" loading="lazy" decoding="async" />
                     </a>
                 </div>
             </div>
@@ -267,9 +267,9 @@
         @{
             var latestArticles = (ViewBag.LatestArticles as IEnumerable<DoAnCoSo.Models.BaiViet>)?.ToList();
             var fallbackBlogImgs = new[] {
-                "/images/fashionstore/blog_tote.jpg",
-                "/images/fashionstore/blog_white_shirt.jpg",
-                "/images/fashionstore/blog_cafebiz.jpg"
+                "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/blog_tote.jpg",
+                "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/blog_white_shirt.jpg",
+                "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/blog_cafebiz.jpg"
             };
         }
         <div class="fs-blog-accordion" id="fsBlogAccordion">
@@ -282,11 +282,11 @@
                     var imgSrc = string.IsNullOrEmpty(art.HinhAnh) ? fallbackBlogImgs[i % fallbackBlogImgs.Length] : art.HinhAnh;
                     if (imgSrc.Contains("news_office_gentleman.png", StringComparison.OrdinalIgnoreCase))
                     {
-                        imgSrc = "/images/fashionstore/blog_cafebiz.jpg";
+                        imgSrc = "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/blog_cafebiz.jpg";
                     }
                     <article class="fs-blog-card @(i == defaultExpandedIdx ? "is-expanded" : "")" data-blog-index="@i">
                         <a href="/BaiViet/ChiTiet/@art.MaBaiViet" class="fs-blog-img" aria-label="@art.TieuDe">
-                            <img src="@imgSrc" alt="@art.TieuDe" loading="lazy" />
+                            <img src="@imgSrc" alt="@art.TieuDe" loading="lazy" decoding="async" />
                         </a>
                         <div class="fs-blog-body">
                             <h3 class="fs-blog-headline">
@@ -302,7 +302,7 @@
             {
                 <article class="fs-blog-card" data-blog-index="0">
                     <a href="/BaiViet" class="fs-blog-img" aria-label="FASHION STORE Tặng Túi Tote Thời Trang">
-                        <img src="/images/fashionstore/blog_tote.jpg" asp-append-version="true" alt="FASHION STORE Tặng Túi Tote Thời Trang" loading="lazy" />
+                        <img src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/blog_tote.jpg" asp-append-version="true" alt="FASHION STORE Tặng Túi Tote Thời Trang" loading="lazy" decoding="async" />
                     </a>
                     <div class="fs-blog-body">
                         <h3 class="fs-blog-headline">
@@ -314,7 +314,7 @@
                 </article>
                 <article class="fs-blog-card is-expanded" data-blog-index="1">
                     <a href="/BaiViet" class="fs-blog-img" aria-label="Chọn Sơ Mi Trắng Chọn FASHION STORE">
-                        <img src="/images/fashionstore/blog_white_shirt.jpg" alt="Chọn Sơ Mi Trắng Chọn FASHION STORE" loading="lazy" />
+                        <img src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/blog_white_shirt.jpg" alt="Chọn Sơ Mi Trắng Chọn FASHION STORE" loading="lazy" decoding="async" />
                     </a>
                     <div class="fs-blog-body">
                         <h3 class="fs-blog-headline">
@@ -326,7 +326,7 @@
                 </article>
                 <article class="fs-blog-card" data-blog-index="2">
                     <a href="/Home/GioiThieu" class="fs-blog-img" aria-label="FASHION STORE x CafeBiz">
-                        <img src="/images/fashionstore/blog_cafebiz.jpg" alt="FASHION STORE x CafeBiz" loading="lazy" />
+                        <img src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/blog_cafebiz.jpg" alt="FASHION STORE x CafeBiz" loading="lazy" decoding="async" />
                     </a>
                     <div class="fs-blog-body">
                         <h3 class="fs-blog-headline">
@@ -368,7 +368,7 @@
 <!-- 7. FASHION STORE SUBSCRIBE & VIDEO PROMO (Split 50/50) -->
 <section class="home-section home-subcribe">
     <div class="home-subcribe-container">
-        <div class="home-subcribe--left" style="background-image: url('/images/fashionstore/newsletter_bg.jpg');">
+        <div class="home-subcribe--left" style="background-image: url('https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/fashionstore/newsletter_bg.jpg');">
             <div class="fs-subcribe-card fs-reveal">
                 <h3 class="fs-subcribe-heading">ĐĂNG KÝ NHẬN KHUYẾN MÃI</h3>
                 <p class="fs-subcribe-desc">Đừng bỏ lỡ hàng ngàn sản phẩm và chương trình siêu hấp dẫn từ FASHION STORE</p>
@@ -380,10 +380,50 @@
         </div>
         <div class="home-subcribe--right">
             <div class="banner-video">
-                <video autoplay muted loop playsinline width="100%">
-                    <source src="/videos/fashionstore/video_email_8.mp4" type="video/mp4" />
+                <video class="fs-lazy-video" muted loop playsinline preload="none" width="100%">
+                    <source data-src="https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/videos/fashionstore/video_email_8.mp4" type="video/mp4" />
                 </video>
             </div>
         </div>
     </div>
 </section>
+
+<script>
+    (function () {
+        var videos = document.querySelectorAll('video.fs-lazy-video');
+        if (!videos.length) return;
+
+        function hydrateVideo(video) {
+            if (!video.dataset.hydrated) {
+                video.querySelectorAll('source[data-src]').forEach(function (src) {
+                    src.setAttribute('src', src.getAttribute('data-src'));
+                    src.removeAttribute('data-src');
+                });
+                video.dataset.hydrated = '1';
+                video.load();
+            }
+        }
+
+        if ('IntersectionObserver' in window) {
+            var io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (entry) {
+                    var video = entry.target;
+                    if (entry.isIntersecting) {
+                        hydrateVideo(video);
+                        var p = video.play();
+                        if (p && p.catch) p.catch(function () { });
+                    } else {
+                        video.pause();
+                    }
+                });
+            }, { rootMargin: '250px 0px' });
+            videos.forEach(function (v) { io.observe(v); });
+        } else {
+            videos.forEach(function (v) {
+                hydrateVideo(v);
+                var p = v.play();
+                if (p && p.catch) p.catch(function () { });
+            });
+        }
+    })();
+</script>

@@ -1,10 +1,9 @@
 @model DoAnCoSo.Models.DonHang
-@inject DoAnCoSo.Data.ApplicationDbContext _db
 @{
     ViewData["Title"] = "Chi tiết đơn hàng ORD-" + Model.NgayDat.ToString("yyyyMMdd") + "-" + Model.MaDonHang;
     Layout = "~/Views/Shared/_AdminLayout.cshtml";
 
-    var customerEmail = _db.TaiKhoans.FirstOrDefault(t => t.MaTaiKhoan == (Model.NguoiDung != null ? Model.NguoiDung.MaTaiKhoan : 0))?.Email ?? "khachvanglai@fashionstore.com";
+    var customerEmail = Model.NguoiDung?.TaiKhoan?.Email ?? "khachvanglai@fashionstore.com";
 
     var isPending = Model.TrangThaiDonHang == "Chờ xác nhận";
     var isCancelled = Model.TrangThaiDonHang == "Đã hủy";

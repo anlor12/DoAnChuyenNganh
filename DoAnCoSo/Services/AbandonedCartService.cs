@@ -82,7 +82,7 @@ namespace DoAnCoSo.Services
                     TenSanPham = c.BienTheSanPham?.SanPham?.TenSanPham ?? "Sản phẩm Fashion Store",
                     KichCo = c.BienTheSanPham?.KichCo ?? "Tiêu chuẩn",
                     MauSac = c.BienTheSanPham?.MauSac ?? "Đa dạng",
-                    HinhAnh = !string.IsNullOrEmpty(c.BienTheSanPham?.HinhAnh) ? c.BienTheSanPham.HinhAnh : (c.BienTheSanPham?.SanPham?.HinhAnh ?? "/images/no-image.png"),
+                    HinhAnh = !string.IsNullOrEmpty(c.BienTheSanPham?.HinhAnh) ? c.BienTheSanPham.HinhAnh : (c.BienTheSanPham?.SanPham?.HinhAnh ?? "https://pzhiqmhnrmgklkeyxckq.supabase.co/storage/v1/object/public/annguyen/images/no-image.png"),
                     DonGia = c.BienTheSanPham?.SanPham?.Gia ?? 0,
                     SoLuong = c.SoLuong
                 }).ToList();
