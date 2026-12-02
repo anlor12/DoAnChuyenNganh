@@ -83,7 +83,7 @@ export class FittingRoom3D {
   constructor(containerEl) {
     this.container = containerEl;
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color('#EEF2F6');
+    this.scene.background = new THREE.Color('#E9EEF5');
 
     const initW = Math.max(300, containerEl.clientWidth || 480);
     const initH = Math.max(380, containerEl.clientHeight || 560);
@@ -95,7 +95,7 @@ export class FittingRoom3D {
     this.renderer.setSize(initW, initH);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.06;
+    this.renderer.toneMappingExposure = 0.98;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     containerEl.innerHTML = '';
@@ -105,7 +105,7 @@ export class FittingRoom3D {
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
 
     // Đèn Studio 3 điểm: Key Light + Fill Light + Rim Light + Hemisphere
-    const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.75);
+    const keyLight = new THREE.DirectionalLight(0xfffaf2, 1.35);
     keyLight.position.set(2.4, 3.6, 2.9);
     keyLight.castShadow = true;
     keyLight.shadow.mapSize.set(1024, 1024);
@@ -117,7 +117,7 @@ export class FittingRoom3D {
     keyLight.shadow.camera.bottom = -0.5;
     keyLight.shadow.bias = -0.0005;
 
-    const fillLight = new THREE.DirectionalLight(0xe2eeff, 0.72);
+    const fillLight = new THREE.DirectionalLight(0xe2eeff, 0.55);
     fillLight.position.set(-2.5, 2.0, 2.2);
 
     const rimLight = new THREE.DirectionalLight(0xffffff, 1.05);
@@ -197,33 +197,46 @@ export class FittingRoom3D {
 
   _applyHumanBodyMaterial(skinHex) {
     if (!this.avatarRoot) return;
-    const body = this.avatarRoot.getObjectByName('Human_Body');
-    if (!body) return;
+    const bodyNode = this.avatarRoot.getObjectByName('Human_Body');
+    if (!bodyNode) return;
 
-    if (!body.material || !body.material.isMeshPhysicalMaterial) {
-      body.material = new THREE.MeshPhysicalMaterial();
+    const defaultSkin = this.currentGender === 'female' ? '#E8B89A' : '#DBA88A';
+    const skinMeshes = [];
+    bodyNode.traverse((obj) => {
+      if (!obj.isMesh) return;
+      const matName = (obj.material?.name || '').toLowerCase();
+      if (matName.includes('eye')) {
+        // Preserve glossy dark eye material from MPFB2 GLB
+        return;
+      }
+      skinMeshes.push(obj);
+    });
+
+    for (const mesh of skinMeshes) {
+      if (!mesh.material || !mesh.material.isMeshPhysicalMaterial) {
+        mesh.material = new THREE.MeshPhysicalMaterial({ name: 'Human_Skin_Mat' });
+      }
+      const mat = mesh.material;
+      if (this.mannequinMode === 'porcelain') {
+        mat.color.set('#F3F4F6');
+        mat.roughness = 0.24;
+        mat.metalness = 0.04;
+        mat.clearcoat = 0.62;
+        mat.clearcoatRoughness = 0.18;
+        mat.sheen = 0.10;
+        mat.sheenColor.set('#ffffff');
+      } else {
+        mat.color.set(skinHex || defaultSkin);
+        mat.roughness = 0.52;
+        mat.metalness = 0.00;
+        mat.clearcoat = 0.04;
+        mat.clearcoatRoughness = 0.65;
+        mat.sheen = 0.22;
+        mat.sheenRoughness = 0.65;
+        mat.sheenColor.set('#ffd9c8');
+      }
+      mat.needsUpdate = true;
     }
-    const mat = body.material;
-    if (this.mannequinMode === 'porcelain') {
-      mat.color.set('#F3F4F6');
-      mat.roughness = 0.24;
-      mat.metalness = 0.04;
-      mat.clearcoat = 0.62;
-      mat.clearcoatRoughness = 0.18;
-      mat.sheen = 0.10;
-      mat.sheenColor.set('#ffffff');
-    } else {
-      const defaultSkin = this.currentGender === 'female' ? '#E8B89A' : '#DBA88A';
-      mat.color.set(skinHex || defaultSkin);
-      mat.roughness = 0.52;
-      mat.metalness = 0.00;
-      mat.clearcoat = 0.06;
-      mat.clearcoatRoughness = 0.65;
-      mat.sheen = 0.28;
-      mat.sheenRoughness = 0.65;
-      mat.sheenColor.set('#ffd9c8');
-    }
-    mat.needsUpdate = true;
   }
 
   setMannequinMode(mode = 'skin') {
@@ -238,7 +251,7 @@ export class FittingRoom3D {
     this.customMeshes.clear();
     this.currentGender = normGender;
 
-    const gltf = await this.gltfLoader.loadAsync(`/models/avatar_${normGender}.glb?v=2`);
+    const gltf = await this.gltfLoader.loadAsync(`/models/avatar_${normGender}.glb?v=mpfb2`);
     this.avatarRoot = gltf.scene;
     this.avatarRoot.traverse((obj) => {
       if (obj.isMesh) {
