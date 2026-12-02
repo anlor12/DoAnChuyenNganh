@@ -24,6 +24,7 @@ namespace DoAnCoSo.Services
         private const string FeaturedProductsKey = "storefront:featured_products";
         private const string LatestArticlesPrefix = "storefront:latest_articles:";
         private const string AdminSidebarCountsKey = "admin:sidebar_counts";
+        public const string TryOn3DCatalogKey = "storefront:tryon3d_catalog";
 
         public StorefrontCacheService(ApplicationDbContext context, IMemoryCache cache)
         {
@@ -198,6 +199,7 @@ namespace DoAnCoSo.Services
             _cache.Remove(CategoriesKey);
             _cache.Remove(CategoryTreeKey);
             _cache.Remove(FeaturedProductsKey);
+            _cache.Remove(TryOn3DCatalogKey);
         }
 
         public void InvalidateConfigs()

@@ -771,5 +771,108 @@ namespace DoAnCoSo.Controllers
 
             return View(donHang);
         }
+
+        public class TryOn3DOutfitItem
+        {
+            public int MaBienThe { get; set; }
+            public int SoLuong { get; set; } = 1;
+        }
+
+        /// <summary>
+        /// POST: /api/tryon3d/add-outfit
+        /// Thêm đồng loạt các món phối trên Ma-nơ-canh 3D vào giỏ hàng, có kiểm tra tồn kho.
+        /// </summary>
+        [HttpPost("/api/tryon3d/add-outfit")]
+        public async Task<IActionResult> AddTryOn3DOutfit([FromBody] List<TryOn3DOutfitItem>? items)
+        {
+            if (items == null || !items.Any(i => i.MaBienThe > 0 && i.SoLuong > 0))
+            {
+                return BadRequest(new { success = false, message = "Danh sách trang phục chọn mua đang trống." });
+            }
+
+            var cart = await GetOrCreateCartAsync();
+            if (cart == null)
+            {
+                return Json(new
+                {
+                    success = false,
+                    message = "Vui lòng đăng nhập để thêm bộ trang phục 3D vào giỏ hàng.",
+                    redirectUrl = Url.Action("Login", "Auth")
+                });
+            }
+
+            var validItems = items
+                .Where(i => i.MaBienThe > 0)
+                .GroupBy(i => i.MaBienThe)
+                .Select(g => new { MaBienThe = g.Key, SoLuong = Math.Max(1, g.Sum(x => x.SoLuong)) })
+                .ToList();
+
+            var variantIds = validItems.Select(x => x.MaBienThe).ToList();
+            var variants = await _context.BienTheSanPhams
+                .Include(b => b.SanPham)
+                .Where(b => variantIds.Contains(b.MaBienThe))
+                .ToDictionaryAsync(b => b.MaBienThe);
+
+            var stockMap = await _context.KhoHangs
+                .AsNoTracking()
+                .Where(k => variantIds.Contains(k.MaBienThe))
+                .GroupBy(k => k.MaBienThe)
+                .Select(g => new { MaBienThe = g.Key, Total = g.Sum(x => x.SoLuongTon) })
+                .ToDictionaryAsync(x => x.MaBienThe, x => x.Total);
+
+            foreach (var reqItem in validItems)
+            {
+                if (!variants.TryGetValue(reqItem.MaBienThe, out var variant))
+                {
+                    return Json(new { success = false, message = $"Không tìm thấy biến thể sản phẩm #{reqItem.MaBienThe}." });
+                }
+
+                var existingQty = cart.ChiTietGioHangs?.FirstOrDefault(c => c.MaBienThe == reqItem.MaBienThe)?.SoLuong ?? 0;
+                if (stockMap.TryGetValue(reqItem.MaBienThe, out var stock) && stock < existingQty + reqItem.SoLuong)
+                {
+                    return Json(new
+                    {
+                        success = false,
+                        message = $"\"{variant.SanPham?.TenSanPham}\" (Size {variant.KichCo}, Màu {variant.MauSac}) chỉ còn {stock} sản phẩm trong kho."
+                    });
+                }
+            }
+
+            int addedItems = 0;
+            foreach (var reqItem in validItems)
+            {
+                var existing = cart.ChiTietGioHangs?.FirstOrDefault(c => c.MaBienThe == reqItem.MaBienThe);
+                if (existing != null)
+                {
+                    existing.SoLuong += reqItem.SoLuong;
+                }
+                else
+                {
+                    _context.ChiTietGioHangs.Add(new ChiTietGioHang
+                    {
+                        MaGioHang = cart.MaGioHang,
+                        MaBienThe = reqItem.MaBienThe,
+                        SoLuong = reqItem.SoLuong
+                    });
+                }
+                addedItems += reqItem.SoLuong;
+            }
+
+            cart.NgayCapNhat = DateTime.Now;
+            cart.DaGuiNhacNho = false;
+            _context.GioHangs.Update(cart);
+            await _context.SaveChangesAsync();
+
+            var cartCount = await _context.ChiTietGioHangs
+                .Where(c => c.MaGioHang == cart.MaGioHang)
+                .SumAsync(c => c.SoLuong);
+
+            return Json(new
+            {
+                success = true,
+                cartCount,
+                message = $"Đã thêm thành công {addedItems} món trong bộ phối 3D vào giỏ hàng!"
+            });
+        }
     }
 }

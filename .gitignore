@@ -37,6 +37,7 @@ SeedDataSnapshot.json.gz
 
 # Node / Frontend build artifacts
 node_modules/
+tools/asset-generator/node_modules/
 /dist/
 !**/wwwroot/lib/**/dist/
 

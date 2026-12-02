@@ -29,6 +29,7 @@ namespace DoAnCoSo.Services
         public List<ThongBaoHetHang> ThongBaoHetHangs { get; set; } = new();
         public List<LichSuDiemThuong> LichSuDiemThuongs { get; set; } = new();
         public List<NhatKyHeThong> NhatKyHeThongs { get; set; } = new();
+        public List<HoSoVocDang> HoSoVocDangs { get; set; } = new();
     }
 
     /// <summary>
@@ -82,7 +83,8 @@ namespace DoAnCoSo.Services
                 GoiYKichCos = await context.GoiYKichCos.AsNoTracking().OrderBy(x => x.MaGoiY).ToListAsync(),
                 ThongBaoHetHangs = await context.ThongBaoHetHangs.AsNoTracking().OrderBy(x => x.MaThongBao).ToListAsync(),
                 LichSuDiemThuongs = await context.LichSuDiemThuongs.AsNoTracking().OrderBy(x => x.Id).ToListAsync(),
-                NhatKyHeThongs = await context.NhatKyHeThongs.AsNoTracking().OrderBy(x => x.Id).ToListAsync()
+                NhatKyHeThongs = await context.NhatKyHeThongs.AsNoTracking().OrderBy(x => x.Id).ToListAsync(),
+                HoSoVocDangs = await context.HoSoVocDangs.AsNoTracking().OrderBy(x => x.MaHoSo).ToListAsync()
             };
 
             // Đảm bảo toàn bộ mật khẩu chưa băm đều được nâng cấp sang PBKDF2 trước khi đóng gói
@@ -210,6 +212,8 @@ namespace DoAnCoSo.Services
             NormalizeZeroPrimaryKeys(payload.NhatKyHeThongs, x => x.Id, (x, id) => x.Id = id);
             InsertBatch(context, payload.NhatKyHeThongs);
 
+            InsertBatch(context, payload.HoSoVocDangs);
+
             // 3. Đồng bộ lại toàn bộ identity sequence trên PostgreSQL trước khi ghi marker
             if (context.Database.IsNpgsql())
             {
@@ -260,7 +264,7 @@ namespace DoAnCoSo.Services
                         ""DiemGhimBoSuuTaps"", ""ChiTietDonHangs"", ""ChiTietGioHangs"", ""DanhGias"",
                         ""GoiYKichCos"", ""ThongBaoHetHangs"", ""LichSuDiemThuongs"", ""KhoHangs"",
                         ""BienTheSanPhams"", ""SanPhams"", ""DonHangs"", ""GioHangs"", ""LoaiSanPhams"",
-                        ""NguoiDungs"", ""TaiKhoans"", ""BoSuuTaps"", ""BaiViets"", ""KhuyenMais"",
+                        ""HoSoVocDangs"", ""NguoiDungs"", ""TaiKhoans"", ""BoSuuTaps"", ""BaiViets"", ""KhuyenMais"",
                         ""NhatKyHeThongs"", ""CauHinhHeThongs""
                     RESTART IDENTITY CASCADE;
                 ");
@@ -298,6 +302,7 @@ namespace DoAnCoSo.Services
             context.SaveChanges();
             context.ChangeTracker.Clear();
 
+            context.HoSoVocDangs.RemoveRange(context.HoSoVocDangs);
             context.NguoiDungs.RemoveRange(context.NguoiDungs);
             context.SaveChanges();
             context.TaiKhoans.RemoveRange(context.TaiKhoans);
@@ -340,7 +345,8 @@ namespace DoAnCoSo.Services
                 ("GoiYKichCos", "MaGoiY"),
                 ("ThongBaoHetHangs", "MaThongBao"),
                 ("LichSuDiemThuongs", "Id"),
-                ("NhatKyHeThongs", "Id")
+                ("NhatKyHeThongs", "Id"),
+                ("HoSoVocDangs", "MaHoSo")
             };
 
             foreach (var (table, col) in sequences)

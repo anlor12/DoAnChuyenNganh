@@ -56,7 +56,15 @@ namespace DoAnCoSo.Controllers
         public IActionResult Create()
         {
             LoadLoaiSanPhamDropDown();
-            return View();
+            return View(new SanPham
+            {
+                ChoPhepThu3D = true,
+                ViTriMac3D = "top",
+                MaPhoi3D = "Top_TShirt",
+                ChatLieuVai3D = "cotton",
+                FormDang3D = "regular",
+                DoCoGianVai = 5.0m
+            });
         }
 
         /// <summary>
@@ -71,7 +79,8 @@ namespace DoAnCoSo.Controllers
             IFormFile? imageFile2, 
             IFormFile? imageFile3, 
             IFormFile? imageFile4,
-            List<IFormFile>? batchImages)
+            List<IFormFile>? batchImages,
+            IFormFile? customGlbFile)
         {
             // 1. Xử lý tải ảnh hàng loạt nếu có
             if (batchImages != null && batchImages.Any())
@@ -112,6 +121,12 @@ namespace DoAnCoSo.Controllers
                 if (img4 != null) model.HinhAnh4 = img4;
             }
 
+            if (customGlbFile != null && customGlbFile.Length > 0)
+            {
+                var glbUrl = await _media.SaveModel3DAsync(customGlbFile);
+                if (glbUrl != null) model.CustomGlbUrl = glbUrl;
+            }
+
             if (!ModelState.IsValid)
             {
                 LoadLoaiSanPhamDropDown(model.MaLoaiSanPham);
@@ -120,6 +135,7 @@ namespace DoAnCoSo.Controllers
 
             _context.SanPhams.Add(model);
             await _context.SaveChangesAsync();
+            TryOn3DSeedHelper.EnsureTryOn3DData(_context);
             _cache.InvalidateCatalog();
             _cache.InvalidateAdminCounts();
             return RedirectToAction(nameof(Index));
@@ -158,7 +174,8 @@ namespace DoAnCoSo.Controllers
             List<IFormFile>? batchImages,
             bool removeImage2 = false,
             bool removeImage3 = false,
-            bool removeImage4 = false)
+            bool removeImage4 = false,
+            IFormFile? customGlbFile = null)
         {
             if (id != model.MaSanPham) return NotFound();
 
@@ -263,7 +280,28 @@ namespace DoAnCoSo.Controllers
             sanPhamDb.ChatLieu = model.ChatLieu;
             sanPhamDb.FormDang = model.FormDang;
 
+            sanPhamDb.ChoPhepThu3D = model.ChoPhepThu3D;
+            sanPhamDb.ViTriMac3D = model.ViTriMac3D;
+            sanPhamDb.MaPhoi3D = model.MaPhoi3D;
+            sanPhamDb.ChatLieuVai3D = model.ChatLieuVai3D;
+            sanPhamDb.FormDang3D = model.FormDang3D;
+            sanPhamDb.DoCoGianVai = model.DoCoGianVai;
+            if (customGlbFile != null && customGlbFile.Length > 0)
+            {
+                var glbUrl = await _media.SaveModel3DAsync(customGlbFile);
+                if (glbUrl != null) sanPhamDb.CustomGlbUrl = glbUrl;
+            }
+            else if (!string.IsNullOrWhiteSpace(model.CustomGlbUrl))
+            {
+                sanPhamDb.CustomGlbUrl = model.CustomGlbUrl.Trim();
+            }
+            else
+            {
+                sanPhamDb.CustomGlbUrl = null;
+            }
+
             await _context.SaveChangesAsync();
+            TryOn3DSeedHelper.EnsureTryOn3DData(_context);
             _cache.InvalidateCatalog();
 
             // Ghi nhật ký kiểm soát nếu giá sản phẩm bị thay đổi
@@ -352,7 +390,7 @@ namespace DoAnCoSo.Controllers
                     _context.KhoHangs.RemoveRange(khoHangs);
 
                     // 4. Xóa gợi ý kích cỡ liên quan
-                    var goiYKichCos = _context.GoiYKichCos.Where(g => bienTheIds.Contains(g.MaBienThe));
+                    var goiYKichCos = _context.GoiYKichCos.Where(g => g.MaSanPham == id || (g.MaBienThe.HasValue && bienTheIds.Contains(g.MaBienThe.Value)));
                     _context.GoiYKichCos.RemoveRange(goiYKichCos);
 
                     // 5. Xóa ảnh các biến thể
@@ -363,6 +401,11 @@ namespace DoAnCoSo.Controllers
 
                     // 6. Xóa các biến thể
                     _context.BienTheSanPhams.RemoveRange(sanPham.BienTheSanPhams);
+                }
+                else
+                {
+                    var goiYKichCosBySp = _context.GoiYKichCos.Where(g => g.MaSanPham == id);
+                    _context.GoiYKichCos.RemoveRange(goiYKichCosBySp);
                 }
 
                 // 7. Xóa đánh giá liên quan

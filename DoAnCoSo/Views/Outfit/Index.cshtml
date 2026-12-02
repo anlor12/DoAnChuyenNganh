@@ -610,6 +610,149 @@
 </style>
 }
 
+<!-- ======================================================================
+     3D MIX & MATCH STUDIO (MA-NƠ-CANH 3D THAM SỐ 360° + AI BODY SCANNER)
+     ====================================================================== -->
+<section class="container-fluid px-3 px-lg-4 py-4" style="background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%); border-bottom: 1px solid #e2e8f0;">
+    <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+        <div>
+            <span class="badge bg-dark text-white rounded-pill px-3 py-1 mb-1" style="font-size:10px; letter-spacing:1px;">3D MIX &amp; MATCH STUDIO</span>
+            <h2 class="fw-bold mb-0" style="font-size: 22px;">Phòng Thử Đồ Ma-nơ-canh 3D Tham Số 360°</h2>
+        </div>
+        <div class="small text-muted">
+            Quét ảnh AI hoặc kéo 6 thanh trượt cơ thể • Phối đồng bộ Áo + Quần / Đầm • Tư vấn Size theo từng vùng
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <!-- CỘT TRÁI: QUÉT ẢNH AI & 6 THANH TRƯỢT CƠ THỂ -->
+        <div class="col-lg-3">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100">
+                <div class="small fw-bold text-uppercase text-muted mb-2" style="font-size:10.5px;">1. Giới tính &amp; Dáng mẫu Demo</div>
+                <div class="btn-group w-100 mb-2">
+                    <button type="button" class="btn btn-dark btn-sm" data-out3d-gender="male"><i class="fas fa-mars me-1"></i> Nam</button>
+                    <button type="button" class="btn btn-outline-dark btn-sm" data-out3d-gender="female"><i class="fas fa-venus me-1"></i> Nữ</button>
+                </div>
+                <div id="out3dPresetsWrap" class="d-flex gap-1 mb-3"></div>
+
+                <div class="small fw-bold text-uppercase text-muted mb-2" style="font-size:10.5px;">2. AI Quét ảnh 2D ra vóc dáng</div>
+                <label class="btn btn-outline-primary btn-sm w-100 fw-semibold mb-2">
+                    <i class="fas fa-camera-retro me-1"></i> Tải ảnh toàn thân để AI quét
+                    <input type="file" id="out3dPhotoInput" accept="image/*" class="d-none" />
+                </label>
+                <div id="out3dScanStatus" class="small mb-2" style="font-size:11px;"></div>
+                <canvas id="out3dOverlayCanvas" class="w-100 rounded border mb-2 d-none" style="max-height:150px; object-fit:contain; background:#fff;"></canvas>
+
+                <div class="small fw-bold text-uppercase text-muted mb-2 mt-1" style="font-size:10.5px;">3. Chiều cao, Cân nặng &amp; 6 Shape Keys</div>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between" style="font-size:11.5px;"><span>Chiều cao</span><strong id="out3dHeightVal">170 cm</strong></div>
+                    <input type="range" id="out3dHeight" class="form-range" min="145" max="195" step="1" value="170" />
+                </div>
+                <div class="mb-2">
+                    <div class="d-flex justify-content-between" style="font-size:11.5px;"><span>Cân nặng</span><strong id="out3dWeightVal">65 kg</strong></div>
+                    <input type="range" id="out3dWeight" class="form-range" min="40" max="115" step="1" value="65" />
+                </div>
+
+                <div class="row g-2 mb-2" style="font-size:11px;">
+                    <div class="col-6">
+                        <div class="d-flex justify-content-between"><span>Đầy đặn (Fat)</span><strong id="out3dMorphFatVal">0.00</strong></div>
+                        <input type="range" id="out3dMorphFat" class="form-range" min="0" max="1" step="0.02" value="0" />
+                    </div>
+                    <div class="col-6">
+                        <div class="d-flex justify-content-between"><span>Mảnh (Thin)</span><strong id="out3dMorphThinVal">0.00</strong></div>
+                        <input type="range" id="out3dMorphThin" class="form-range" min="0" max="1" step="0.02" value="0" />
+                    </div>
+                    <div class="col-6">
+                        <div class="d-flex justify-content-between"><span>Rộng vai</span><strong id="out3dMorphShoulderVal">0.25</strong></div>
+                        <input type="range" id="out3dMorphShoulder" class="form-range" min="0" max="1" step="0.02" value="0.25" />
+                    </div>
+                    <div class="col-6">
+                        <div class="d-flex justify-content-between"><span>Vòng ngực</span><strong id="out3dMorphChestVal">0.27</strong></div>
+                        <input type="range" id="out3dMorphChest" class="form-range" min="0" max="1" step="0.02" value="0.27" />
+                    </div>
+                    <div class="col-6">
+                        <div class="d-flex justify-content-between"><span>Vòng eo</span><strong id="out3dMorphWaistVal">0.25</strong></div>
+                        <input type="range" id="out3dMorphWaist" class="form-range" min="0" max="1" step="0.02" value="0.25" />
+                    </div>
+                    <div class="col-6">
+                        <div class="d-flex justify-content-between"><span>Vòng hông</span><strong id="out3dMorphHipVal">0.29</strong></div>
+                        <input type="range" id="out3dMorphHip" class="form-range" min="0" max="1" step="0.02" value="0.29" />
+                    </div>
+                </div>
+
+                <div id="out3dMetricsBox" class="p-2 rounded bg-light border d-flex flex-wrap gap-2 mb-2" style="font-size:11px;"></div>
+                <button type="button" id="out3dSaveProfileBtn" class="btn btn-dark btn-sm w-100 fw-bold mt-auto">
+                    <i class="fas fa-save me-1"></i> Lưu số đo của tôi
+                </button>
+            </div>
+        </div>
+
+        <!-- CỘT GIỮA: KHUNG MA-NƠ-CANH 3D PBR 360° -->
+        <div class="col-lg-5">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100 d-flex flex-column justify-content-between">
+                <div id="outfit3dCanvasWrap" style="width:100%; height: 500px; border-radius: 12px; overflow: hidden; background: #f1f5f9; border: 1px solid #e2e8f0;">
+                    <div class="d-flex align-items-center justify-content-center h-100 text-muted small">
+                        <span class="spinner-border spinner-border-sm me-2"></span> Đang khởi tạo Ma-nơ-canh 3D...
+                    </div>
+                </div>
+
+                <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 pt-3">
+                    <div class="btn-group btn-group-sm">
+                        <button type="button" class="btn btn-outline-dark" data-out3d-cam="full">Toàn thân</button>
+                        <button type="button" class="btn btn-outline-dark" data-out3d-cam="upper">Thân trên</button>
+                        <button type="button" class="btn btn-outline-dark" data-out3d-cam="side">Góc nghiêng</button>
+                    </div>
+                    <div class="d-flex flex-wrap align-items-center gap-2">
+                        <div class="btn-group btn-group-sm" role="group" title="Chất liệu Ma-nơ-canh">
+                            <button type="button" class="btn btn-dark" data-out3d-skinmode="skin">Da Người Tự Nhiên</button>
+                            <button type="button" class="btn btn-outline-dark" data-out3d-skinmode="porcelain">Ma-nơ-canh Sứ Luxury</button>
+                        </div>
+                        <div class="form-check form-switch m-0 small">
+                            <input class="form-check-input" type="checkbox" id="out3dAutoRotate" />
+                            <label class="form-check-label" for="out3dAutoRotate">Xoay</label>
+                        </div>
+                        <div class="form-check form-switch m-0 small">
+                            <input class="form-check-input" type="checkbox" id="out3dHeatmapToggle" />
+                            <label class="form-check-label fw-bold text-success" for="out3dHeatmapToggle">Fit Heatmap</label>
+                        </div>
+                        <button type="button" id="out3dScreenshotBtn" class="btn btn-dark btn-sm">
+                            <i class="fas fa-camera me-1"></i> .PNG
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- CỘT PHẢI: KHO SẢN PHẨM THẬT, TƯ VẤN SIZE & MUA TRỌN BỘ -->
+        <div class="col-lg-4">
+            <div class="card border-0 shadow-sm rounded-4 p-3 h-100 d-flex flex-column justify-content-between">
+                <div>
+                    <div class="small fw-bold text-uppercase text-muted mb-2" style="font-size:10.5px;">Chọn trang phục phối lên Ma-nơ-canh</div>
+                    <div class="btn-group w-100 mb-2">
+                        <button type="button" class="btn btn-dark btn-sm" data-out3d-slot="top">Áo (Top)</button>
+                        <button type="button" class="btn btn-outline-dark btn-sm" data-out3d-slot="bottom">Quần (Bottom)</button>
+                        <button type="button" class="btn btn-outline-dark btn-sm" data-out3d-slot="full_body">Đầm / Bộ</button>
+                    </div>
+                    <div id="out3dCatalogGrid" class="mb-3 pe-1" style="max-height: 205px; overflow-y: auto;"></div>
+
+                    <div class="small fw-bold text-uppercase text-muted mb-2" style="font-size:10.5px;">Đang mặc &amp; Tư vấn Size từng món</div>
+                    <div id="out3dWornList" class="pe-1" style="max-height: 220px; overflow-y: auto;"></div>
+                </div>
+
+                <div class="pt-2 border-top">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small text-muted fw-semibold">Tổng bộ đang mặc:</span>
+                        <span id="out3dTotalPrice" class="fs-5 fw-bold text-danger">0 ₫</span>
+                    </div>
+                    <button type="button" id="out3dBuyAllBtn" class="btn btn-dark w-100 py-2 fw-bold text-uppercase" style="font-size:12px; letter-spacing:1px;">
+                        <i class="fas fa-bag-shopping me-1"></i> Mua Trọn Bộ Đang Mặc
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
 <div class="ttl-viewport" id="ttlViewport">
     
     <!-- CỘT TRÁI: SÂN KHẤU 3D XOAY NGƯỜI MẪU (ROTATING RUNWAY) -->
@@ -817,6 +960,7 @@
 @await Html.PartialAsync("_VirtualTryOnModal")
 
 @section Scripts {
+<script type="module" src="~/js/tryon3d/outfit-studio.js" asp-append-version="true"></script>
 <script type="module" src="~/js/virtual-tryon.js" asp-append-version="true"></script>
 <script>
     // Dữ liệu 5 Look thời trang

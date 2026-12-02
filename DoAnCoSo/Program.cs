@@ -249,9 +249,18 @@ if (enableHttpsRedirect)
 
 app.UseResponseCompression();
 
-// Phục vụ file tĩnh từ wwwroot với Cache-Control tối ưu ở môi trường Production
+// Phục vụ file tĩnh từ wwwroot với MIME types cho 3D (.glb/.gltf/MediaPipe) và Cache-Control tối ưu ở môi trường Production
+var contentTypeProvider = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider();
+contentTypeProvider.Mappings[".glb"] = "model/gltf-binary";
+contentTypeProvider.Mappings[".gltf"] = "model/gltf+json";
+contentTypeProvider.Mappings[".hdr"] = "application/octet-stream";
+contentTypeProvider.Mappings[".task"] = "application/octet-stream";
+contentTypeProvider.Mappings[".wasm"] = "application/wasm";
+contentTypeProvider.Mappings[".mjs"] = "text/javascript";
+
 app.UseStaticFiles(new StaticFileOptions
 {
+    ContentTypeProvider = contentTypeProvider,
     OnPrepareResponse = ctx =>
     {
         if (!app.Environment.IsDevelopment())
@@ -259,7 +268,8 @@ app.UseStaticFiles(new StaticFileOptions
             var reqPath = ctx.Context.Request.Path;
             var maxAge = (reqPath.StartsWithSegments("/images")
                        || reqPath.StartsWithSegments("/videos")
-                       || reqPath.StartsWithSegments("/lib"))
+                       || reqPath.StartsWithSegments("/lib")
+                       || reqPath.StartsWithSegments("/models"))
                 ? "public,max-age=2592000"
                 : "public,max-age=604800";
             ctx.Context.Response.Headers["Cache-Control"] = maxAge;

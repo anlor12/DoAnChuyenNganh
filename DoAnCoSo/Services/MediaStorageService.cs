@@ -11,7 +11,7 @@ namespace DoAnCoSo.Services
     {
         private static readonly HashSet<string> AllowedExtensions = new(StringComparer.OrdinalIgnoreCase)
         {
-            ".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg"
+            ".jpg", ".jpeg", ".png", ".webp", ".gif", ".svg", ".glb", ".gltf"
         };
 
         private static readonly Dictionary<string, string> MimeByExtension = new(StringComparer.OrdinalIgnoreCase)
@@ -21,12 +21,14 @@ namespace DoAnCoSo.Services
             [".png"] = "image/png",
             [".webp"] = "image/webp",
             [".gif"] = "image/gif",
-            [".svg"] = "image/svg+xml"
+            [".svg"] = "image/svg+xml",
+            [".glb"] = "model/gltf-binary",
+            [".gltf"] = "model/gltf+json"
         };
 
         private static readonly HashSet<string> ManagedSubfolders = new(StringComparer.OrdinalIgnoreCase)
         {
-            "products", "variants", "categories", "lookbooks", "news", "gifts", "about", "reviews"
+            "products", "variants", "categories", "lookbooks", "news", "gifts", "about", "reviews", "models3d", "fabrics"
         };
 
         private readonly HttpClient _httpClient;
@@ -147,6 +149,31 @@ namespace DoAnCoSo.Services
             }
 
             return $"/{relativeObjectPath}";
+        }
+
+        public async Task<string?> SaveModel3DAsync(IFormFile? modelFile)
+        {
+            if (modelFile == null || modelFile.Length == 0)
+                return null;
+
+            var extension = Path.GetExtension(modelFile.FileName).ToLowerInvariant();
+            if (extension != ".glb" && extension != ".gltf")
+                return null;
+
+            var webRoot = string.IsNullOrEmpty(_env.WebRootPath)
+                ? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")
+                : _env.WebRootPath;
+            var folder = Path.Combine(webRoot, "models", "custom");
+            Directory.CreateDirectory(folder);
+
+            var fileName = $"custom_{Guid.NewGuid()}{extension}";
+            var fullPath = Path.Combine(folder, fileName);
+            using (var stream = new FileStream(fullPath, FileMode.Create))
+            {
+                await modelFile.CopyToAsync(stream);
+            }
+
+            return $"/models/custom/{fileName}";
         }
 
         public async Task DeleteImageAsync(string? imagePath)

@@ -70,6 +70,16 @@
 
     <script src="https://unpkg.com/lucide@latest" defer></script>
 
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "/lib/three/build/three.module.js",
+        "three/addons/": "/lib/three/examples/jsm/",
+        "mediapipe-vision": "/lib/mediapipe/vision_bundle.mjs"
+      }
+    }
+    </script>
+
     <!-- Legacy Stylesheet first, then Master Editorial Stylesheet -->
 
     <link rel="stylesheet" href="~/css/admin.css" asp-append-version="true" />

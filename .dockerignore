@@ -4,5 +4,6 @@
 **/.git/
 **/App_Data/
 **/logs/
+tools/
 *.user
 *.suo

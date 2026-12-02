@@ -83,7 +83,7 @@ namespace DoAnCoSo.Controllers
         /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Create(BienTheSanPham model, IFormFile? imageFile)
+        public async Task<IActionResult> Create(BienTheSanPham model, IFormFile? imageFile, IFormFile? fabricTextureFile)
         {
             // Kiểm tra và lưu file ảnh nếu có
             if (imageFile != null)
@@ -97,6 +97,17 @@ namespace DoAnCoSo.Controllers
                 {
                     model.HinhAnh = imagePath;
                 }
+            }
+
+            if (fabricTextureFile != null)
+            {
+                var texPath = await _media.SaveImageAsync(fabricTextureFile, "fabrics");
+                if (texPath != null) model.AnhTextureVaiUrl = texPath;
+            }
+
+            if (string.IsNullOrWhiteSpace(model.MaMauHex))
+            {
+                model.MaMauHex = TryOn3DSeedHelper.ResolveHex(model.MauSac);
             }
 
             // Nếu dữ liệu model không hợp lệ
@@ -146,7 +157,7 @@ namespace DoAnCoSo.Controllers
         /// </summary>
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public async Task<IActionResult> Edit(int id, BienTheSanPham model, IFormFile? imageFile)
+        public async Task<IActionResult> Edit(int id, BienTheSanPham model, IFormFile? imageFile, IFormFile? fabricTextureFile)
         {
             if (id != model.MaBienThe) return NotFound();
 
@@ -169,6 +180,12 @@ namespace DoAnCoSo.Controllers
                 }
             }
 
+            if (fabricTextureFile != null)
+            {
+                var texPath = await _media.SaveImageAsync(fabricTextureFile, "fabrics");
+                if (texPath != null) model.AnhTextureVaiUrl = texPath;
+            }
+
             // Nếu dữ liệu không hợp lệ
             if (!ModelState.IsValid)
             {
@@ -183,6 +200,12 @@ namespace DoAnCoSo.Controllers
             bienTheDb.MauSac = model.MauSac;
             bienTheDb.Gia = model.Gia;
             bienTheDb.TrangThai = model.TrangThai;
+            bienTheDb.MaMauHex = string.IsNullOrWhiteSpace(model.MaMauHex)
+                ? TryOn3DSeedHelper.ResolveHex(model.MauSac)
+                : model.MaMauHex.Trim();
+            bienTheDb.AnhTextureVaiUrl = string.IsNullOrWhiteSpace(model.AnhTextureVaiUrl)
+                ? bienTheDb.AnhTextureVaiUrl
+                : model.AnhTextureVaiUrl.Trim();
 
             await _context.SaveChangesAsync();
             _cache.InvalidateCatalog();

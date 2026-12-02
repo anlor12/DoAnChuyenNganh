@@ -43,6 +43,16 @@
 
     <link href="https://fonts.googleapis.com/css2?family=Montserrat:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700;1,900&display=swap" rel="stylesheet" />
 
+    <script type="importmap">
+    {
+      "imports": {
+        "three": "/lib/three/build/three.module.js",
+        "three/addons/": "/lib/three/examples/jsm/",
+        "mediapipe-vision": "/lib/mediapipe/vision_bundle.mjs"
+      }
+    }
+    </script>
+
     @await RenderSectionAsync("Styles", required: false)
 
     <style>
@@ -1058,6 +1068,8 @@
 
                 <li><a href="/SanPham?sapXep=online">CHỈ BÁN ONLINE</a></li>
 
+                <li><a href="/Outfit" style="color:#0f172a; font-weight:700;"><i class="fas fa-cube me-1 text-primary"></i>PHÒNG PHỐI ĐỒ 3D</a></li>
+
                 <li class="nav-item-dropdown">
                     <a href="/Outfit" class="nav-dropdown-toggle">
                         KHÁM PHÁ <i class="fas fa-chevron-down" style="font-size: 8px; margin-left: 3px; transition: transform 0.25s ease;"></i>
@@ -1426,7 +1438,7 @@
 
                         <li><a href="/Outfit" class="fw-bold"><i class="fas fa-compass me-1 text-primary"></i>Tất cả Khám Phá</a></li>
 
-                        <li><a href="/Outfit">Phối Đồ 3D</a></li>
+                        <li><a href="/Outfit">Phòng Phối Đồ 3D</a></li>
 
                         <li><a href="/SanPham?sapXep=ban_chay">Bộ Sưu Tập</a></li>
 
