@@ -151,19 +151,34 @@ namespace DoAnCoSo.Services
             return $"/{relativeObjectPath}";
         }
 
-        public async Task<string?> SaveModel3DAsync(IFormFile? modelFile)
+        public const long MaxModel3DSizeBytes = 15L * 1024 * 1024;
+
+        public (bool IsValid, string? ErrorMessage) ValidateModel3DFile(IFormFile? modelFile)
         {
             if (modelFile == null || modelFile.Length == 0)
-                return null;
+                return (true, null);
 
             var extension = Path.GetExtension(modelFile.FileName).ToLowerInvariant();
             if (extension != ".glb" && extension != ".gltf")
+                return (false, "Chỉ hỗ trợ định dạng tệp 3D .glb hoặc .gltf.");
+
+            if (modelFile.Length > MaxModel3DSizeBytes)
+                return (false, "Dung lượng tệp 3D tối đa là 15 MB.");
+
+            return (true, null);
+        }
+
+        public async Task<string?> SaveModel3DAsync(IFormFile? modelFile)
+        {
+            var (isValid, _) = ValidateModel3DFile(modelFile);
+            if (!isValid || modelFile == null || modelFile.Length == 0)
                 return null;
 
+            var extension = Path.GetExtension(modelFile.FileName).ToLowerInvariant();
             var webRoot = string.IsNullOrEmpty(_env.WebRootPath)
                 ? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")
                 : _env.WebRootPath;
-            var folder = Path.Combine(webRoot, "models", "custom");
+            var folder = Path.Combine(webRoot, "uploads", "3d", "models");
             Directory.CreateDirectory(folder);
 
             var fileName = $"custom_{Guid.NewGuid()}{extension}";
@@ -173,7 +188,7 @@ namespace DoAnCoSo.Services
                 await modelFile.CopyToAsync(stream);
             }
 
-            return $"/models/custom/{fileName}";
+            return $"/uploads/3d/models/{fileName}";
         }
 
         public async Task DeleteImageAsync(string? imagePath)

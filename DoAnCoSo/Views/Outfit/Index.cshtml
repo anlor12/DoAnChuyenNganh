@@ -607,6 +607,12 @@
             height: 48vh;
         }
     }
+
+    @@media (max-width: 767.98px) {
+        #outfit3dCanvasWrap {
+            height: 370px !important;
+        }
+    }
 </style>
 }
 
@@ -707,6 +713,10 @@
                             <button type="button" class="btn btn-dark" data-out3d-skinmode="skin">Da Người Tự Nhiên</button>
                             <button type="button" class="btn btn-outline-dark" data-out3d-skinmode="porcelain">Ma-nơ-canh Sứ Luxury</button>
                         </div>
+                        <div class="btn-group btn-group-sm" role="group" title="Phông nền Studio">
+                            <button type="button" class="btn btn-dark" data-out3d-theme="light">Studio Sáng</button>
+                            <button type="button" class="btn btn-outline-dark" data-out3d-theme="dark">Cinema Dark</button>
+                        </div>
                         <div class="form-check form-switch m-0 small">
                             <input class="form-check-input" type="checkbox" id="out3dAutoRotate" />
                             <label class="form-check-label" for="out3dAutoRotate">Xoay</label>
@@ -747,6 +757,7 @@
                     <button type="button" id="out3dBuyAllBtn" class="btn btn-dark w-100 py-2 fw-bold text-uppercase" style="font-size:12px; letter-spacing:1px;">
                         <i class="fas fa-bag-shopping me-1"></i> Mua Trọn Bộ Đang Mặc
                     </button>
+                    <div id="out3dCartFeedback" class="mt-2 d-none small"></div>
                 </div>
             </div>
         </div>

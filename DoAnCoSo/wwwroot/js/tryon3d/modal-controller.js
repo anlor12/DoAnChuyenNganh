@@ -18,6 +18,82 @@ let currentBodyState = {
   morphTargets: { Fat: 0, Thin: 0, ShoulderWidth: 0.25, ChestSize: 0.27, WaistWidth: 0.25, HipWidth: 0.29 }
 };
 let lastFitResult = { recommendedSize: 'M', evaluations: {} };
+const PROFILE_STORAGE_KEY = 'doancoso_tryon3d_profile';
+
+function loadProfileFromLocal() {
+  try {
+    const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveProfileToLocal(payload) {
+  try {
+    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify({ ...payload, savedAt: Date.now() }));
+  } catch { /* ignore */ }
+}
+
+function applyProfileToModalState(p) {
+  if (!p) return;
+  let morphs = currentBodyState.morphTargets;
+  try {
+    if (typeof p.morphTargetsJson === 'string' && p.morphTargetsJson) morphs = JSON.parse(p.morphTargetsJson);
+    else if (p.morphTargets && typeof p.morphTargets === 'object') morphs = p.morphTargets;
+  } catch { /* ignore */ }
+
+  const h = Number(p.chieuCaoCm) || 170;
+  const w = Number(p.canNangKg) || 65;
+  currentBodyState = {
+    gender: p.gioiTinh === 'female' ? 'female' : 'male',
+    heightCm: h,
+    weightKg: w,
+    skinHex: p.maMauDaHex || '#E5B89B',
+    nguonDuLieu: p.nguonDuLieu || 'default',
+    measurements: {
+      heightCm: h,
+      weightKg: w,
+      bmi: Number((w / Math.pow(h / 100, 2)).toFixed(1)),
+      shoulderCm: Number(p.rongVaiCm) || 42,
+      chestCm: Number(p.vongNgucCm) || 92,
+      waistCm: Number(p.vongEoCm) || 76,
+      hipCm: Number(p.vongHongCm) || 94
+    },
+    morphTargets: morphs
+  };
+}
+
+function syncStudioLinkAndDetailsPage() {
+  const studioLink = document.getElementById('vton3dStudioLink');
+  if (studioLink && currentProduct3d?.maSanPham) {
+    const q = new URLSearchParams({ productId: String(currentProduct3d.maSanPham) });
+    if (selectedColorName) q.set('color', selectedColorName);
+    if (selectedSizeCode) q.set('size', selectedSizeCode);
+    studioLink.href = `/Outfit?${q.toString()}`;
+  }
+
+  const cartLabel = document.getElementById('vton3dAddRecCartLabel');
+  if (cartLabel) {
+    const sz = selectedSizeCode || lastFitResult?.recommendedSize || '';
+    cartLabel.textContent = sz ? `Mua Size ${sz} & Thêm vào Giỏ hàng` : 'Chọn Size gợi ý & Thêm vào Giỏ hàng';
+  }
+
+  // Đồng bộ lựa chọn size/màu ngược ra ngoài trang Details.cshtml nếu đang ở trang Chi tiết
+  const variant = getSelectedVariant();
+  if (variant && typeof window.selectVariant === 'function') {
+    const pills = document.querySelectorAll('.variant-option');
+    for (const pill of pills) {
+      const oc = pill.getAttribute('onclick') || '';
+      if (oc.includes(`(this, ${variant.maBienThe},`) || oc.includes(` ${variant.maBienThe},`)) {
+        if (!pill.classList.contains('selected')) {
+          pill.click();
+        }
+        break;
+      }
+    }
+  }
+}
 
 async function loadPresets() {
   if (presetsCache) return presetsCache;
@@ -29,33 +105,27 @@ async function loadPresets() {
 }
 
 async function loadSavedProfile() {
+  const localProfile = loadProfileFromLocal();
   try {
     const res = await fetch('/api/tryon3d/body-profile', { cache: 'no-store' });
-    if (!res.ok) return;
-    const data = await res.json();
-    if (data?.success && data.profile) {
-      const p = data.profile;
-      let morphs = currentBodyState.morphTargets;
-      try { if (p.morphTargetsJson) morphs = JSON.parse(p.morphTargetsJson); } catch { /* ignore */ }
-      currentBodyState = {
-        gender: p.gioiTinh === 'female' ? 'female' : 'male',
-        heightCm: Number(p.chieuCaoCm) || 170,
-        weightKg: Number(p.canNangKg) || 65,
-        skinHex: p.maMauDaHex || '#E5B89B',
-        nguonDuLieu: p.nguonDuLieu || 'default',
-        measurements: {
-          heightCm: Number(p.chieuCaoCm) || 170,
-          weightKg: Number(p.canNangKg) || 65,
-          bmi: Number(((Number(p.canNangKg) || 65) / Math.pow((Number(p.chieuCaoCm) || 170) / 100, 2)).toFixed(1)),
-          shoulderCm: Number(p.rongVaiCm) || 42,
-          chestCm: Number(p.vongNgucCm) || 92,
-          waistCm: Number(p.vongEoCm) || 76,
-          hipCm: Number(p.vongHongCm) || 94
-        },
-        morphTargets: morphs
-      };
+    if (res.ok) {
+      const data = await res.json();
+      if (data?.success && data.profile) {
+        if (!data.isDefault) {
+          applyProfileToModalState(data.profile);
+          saveProfileToLocal(data.profile);
+          return;
+        }
+        if (localProfile) {
+          applyProfileToModalState(localProfile);
+          return;
+        }
+        applyProfileToModalState(data.profile);
+        return;
+      }
     }
   } catch { /* ignore */ }
+  if (localProfile) applyProfileToModalState(localProfile);
 }
 
 function syncBodyInputsUI() {
@@ -115,10 +185,35 @@ async function applyProductGarmentTo3D() {
   if (!studio3d || !currentProduct3d) return;
   if (!currentProduct3d.choPhepThu3D) return;
   const variant = getSelectedVariant();
+  const slot = currentProduct3d.viTriMac3D || 'top';
+
+  if (slot === 'top') {
+    await studio3d.equipGarment({
+      slot: 'bottom',
+      baseMeshCode: 'Bottom_Jeans',
+      colorHex: '#334155',
+      colorName: 'Xanh Jean',
+      productName: 'Quần Jean Cơ Bản',
+      fabricType: 'denim'
+    });
+  } else if (slot === 'bottom') {
+    await studio3d.equipGarment({
+      slot: 'top',
+      baseMeshCode: 'Top_TShirt',
+      colorHex: '#F8FAFC',
+      colorName: 'Trắng',
+      productName: 'Áo Thun Cơ Bản',
+      fabricType: 'cotton'
+    });
+  }
+
   await studio3d.equipGarment({
-    slot: currentProduct3d.viTriMac3D || 'top',
+    slot,
     baseMeshCode: currentProduct3d.maPhoi3D || 'Top_TShirt',
     colorHex: variant?.maMauHex || '#F8FAFC',
+    colorName: variant?.mauSac || selectedColorName || '',
+    productName: currentProduct3d.tenSanPham || '',
+    productImageUrl: currentProduct3d.hinhAnh || '',
     textureUrl: variant?.anhTextureVaiUrl || null,
     fabricType: currentProduct3d.chatLieuVai3D || 'cotton',
     customGlbUrl: currentProduct3d.customGlbUrl || null
@@ -126,7 +221,7 @@ async function applyProductGarmentTo3D() {
   const hmToggle = document.getElementById('vton3dHeatmapToggle');
   if (hmToggle?.checked) {
     const evalItem = lastFitResult.evaluations[selectedSizeCode || lastFitResult.recommendedSize];
-    studio3d.setFitHeatmap(true, evalItem?.overallColor || '#10B981');
+    studio3d.setFitHeatmap(true, evalItem ? { [slot]: evalItem } : '#10B981');
   }
 }
 
@@ -175,11 +270,14 @@ function refreshFitAdvisor() {
       refreshFitAdvisor();
       const hmToggle = document.getElementById('vton3dHeatmapToggle');
       if (studio3d && hmToggle?.checked) {
-        studio3d.setFitHeatmap(true, ev.overallColor);
+        const slot = currentProduct3d?.viTriMac3D || 'top';
+        studio3d.setFitHeatmap(true, { [slot]: ev });
       }
     };
     sizesWrap.appendChild(btn);
   });
+
+  syncStudioLinkAndDetailsPage();
 
   const activeEval = lastFitResult.evaluations[selectedSizeCode];
   if (detailWrap && activeEval) {
@@ -222,12 +320,13 @@ function renderColorSwatches() {
       selectedColorName = c.mauSac;
       renderColorSwatches();
       await applyProductGarmentTo3D();
+      syncStudioLinkAndDetailsPage();
     };
     wrap.appendChild(btn);
   });
 }
 
-async function loadProduct3d(productId) {
+async function loadProduct3d(productId, opts = null) {
   const nameEl = document.getElementById('vton3dProdName');
   const priceEl = document.getElementById('vton3dProdPrice');
   const imgEl = document.getElementById('vton3dProdImg');
@@ -240,8 +339,11 @@ async function loadProduct3d(productId) {
     const data = await res.json();
     if (!data?.success || !data.product) return;
     currentProduct3d = data.product;
-    selectedColorName = currentProduct3d.bienThes?.[0]?.mauSac || null;
-    selectedSizeCode = null;
+    const initOpts = opts || window.__vton3dInitialOpts || {};
+    selectedColorName = (initOpts.colorName && currentProduct3d.bienThes?.some((b) => b.mauSac === initOpts.colorName))
+      ? initOpts.colorName
+      : (currentProduct3d.bienThes?.[0]?.mauSac || null);
+    selectedSizeCode = initOpts.sizeCode || null;
 
     if (nameEl) nameEl.textContent = currentProduct3d.tenSanPham;
     if (priceEl) priceEl.textContent = `${Number(currentProduct3d.gia || 0).toLocaleString('vi-VN')} ₫`;
@@ -384,28 +486,32 @@ function bindModal3DEvents() {
   document.getElementById('vton3dSaveProfileBtn')?.addEventListener('click', async () => {
     const btn = document.getElementById('vton3dSaveProfileBtn');
     if (btn) btn.disabled = true;
+    const m = currentBodyState.measurements;
+    const payload = {
+      gioiTinh: currentBodyState.gender,
+      chieuCaoCm: currentBodyState.heightCm,
+      canNangKg: currentBodyState.weightKg,
+      rongVaiCm: m.shoulderCm,
+      vongNgucCm: m.chestCm,
+      vongEoCm: m.waistCm,
+      vongHongCm: m.hipCm,
+      maMauDaHex: currentBodyState.skinHex,
+      morphTargetsJson: JSON.stringify(currentBodyState.morphTargets),
+      nguonDuLieu: currentBodyState.nguonDuLieu
+    };
+    saveProfileToLocal(payload);
     try {
-      const m = currentBodyState.measurements;
       const res = await fetch('/api/tryon3d/body-profile', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          gioiTinh: currentBodyState.gender,
-          chieuCaoCm: currentBodyState.heightCm,
-          canNangKg: currentBodyState.weightKg,
-          rongVaiCm: m.shoulderCm,
-          vongNgucCm: m.chestCm,
-          vongEoCm: m.waistCm,
-          vongHongCm: m.hipCm,
-          maMauDaHex: currentBodyState.skinHex,
-          morphTargetsJson: JSON.stringify(currentBodyState.morphTargets),
-          nguonDuLieu: currentBodyState.nguonDuLieu
-        })
+        body: JSON.stringify(payload)
       });
       const data = await res.json();
       if (typeof showCartToast === 'function') {
         showCartToast(data?.message || 'Đã lưu số đo 3D!', Boolean(data?.success));
       }
+    } catch {
+      if (typeof showCartToast === 'function') showCartToast('Đã lưu số đo trên trình duyệt này!', true);
     } finally {
       if (btn) btn.disabled = false;
     }
@@ -429,17 +535,34 @@ function bindModal3DEvents() {
     });
   });
 
+  document.querySelectorAll('[data-vton3d-theme]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const theme = btn.getAttribute('data-vton3d-theme') || 'light';
+      studio3d?.setStudioTheme(theme);
+      document.querySelectorAll('[data-vton3d-theme]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('btn-dark', active);
+        b.classList.toggle('btn-outline-dark', !active);
+      });
+    });
+  });
+
   document.getElementById('vton3dAutoRotate')?.addEventListener('change', (e) => {
     studio3d?.setAutoRotate(e.target.checked);
   });
 
   document.getElementById('vton3dHeatmapToggle')?.addEventListener('change', (e) => {
     const activeEval = lastFitResult.evaluations[selectedSizeCode || lastFitResult.recommendedSize];
-    studio3d?.setFitHeatmap(e.target.checked, activeEval?.overallColor || '#10B981');
+    const slot = currentProduct3d?.viTriMac3D || 'top';
+    studio3d?.setFitHeatmap(e.target.checked, activeEval ? { [slot]: activeEval } : '#10B981');
   });
 
   document.getElementById('vton3dScreenshotBtn')?.addEventListener('click', () => {
-    studio3d?.downloadScreenshot(`tryon3d-${currentProduct3d?.maSanPham || 'model'}.png`);
+    const priceText = currentProduct3d?.gia ? `${Number(currentProduct3d.gia).toLocaleString('vi-VN')} ₫` : '';
+    studio3d?.downloadScreenshot(`tryon3d-${currentProduct3d?.maSanPham || 'model'}.png`, {
+      title: currentProduct3d?.tenSanPham || 'Fashion 3D Studio',
+      priceText
+    });
   });
 
   document.getElementById('vton3dAddRecCartBtn')?.addEventListener('click', async () => {
@@ -502,7 +625,12 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 
 // Hook thêm trường hợp virtual-tryon.js nạp sau modal-controller.js
-window.setVton3DProductId = function (id) {
+window.setVton3DProductId = function (id, opts = null) {
   window.__vton3dPendingProductId = id;
-  if (studio3d && id) loadProduct3d(id);
+  if (opts) window.__vton3dInitialOpts = opts;
+  if (studio3d && id) loadProduct3d(id, opts);
 };
+
+window.addEventListener('beforeunload', () => {
+  try { studio3d?.dispose?.(); } catch { /* ignore */ }
+});

@@ -81,6 +81,10 @@
     #vtonModal .btn-vton-download:disabled { opacity: 0.4; cursor: not-allowed; }
     .vton3d-col { overflow-y: auto; max-height: 100%; scrollbar-width: thin; }
     #vton3dCanvasWrap { width: 100%; height: 470px; border-radius: 10px; overflow: hidden; border: 1px solid #e2e8f0; background: #f1f5f9; }
+    @@media (max-width: 991.98px) {
+        #vton3dCanvasWrap { height: 330px; }
+        #vtonModal .modal-body { overflow-y: auto !important; }
+    }
 </style>
 
 <div class="modal fade" id="vtonModal" tabindex="-1" aria-labelledby="vtonModalLabel" aria-hidden="true" data-bs-backdrop="static">
@@ -189,6 +193,10 @@
                                         <button type="button" class="btn btn-dark" data-vton3d-skinmode="skin">Da Tự Nhiên</button>
                                         <button type="button" class="btn btn-outline-dark" data-vton3d-skinmode="porcelain">Sứ Luxury</button>
                                     </div>
+                                    <div class="btn-group btn-group-sm" role="group">
+                                        <button type="button" class="btn btn-dark" data-vton3d-theme="light">Sáng</button>
+                                        <button type="button" class="btn btn-outline-dark" data-vton3d-theme="dark">Cinema</button>
+                                    </div>
                                     <div class="form-check form-switch m-0 small">
                                         <input class="form-check-input" type="checkbox" id="vton3dAutoRotate" />
                                         <label class="form-check-label" for="vton3dAutoRotate">Xoay</label>
@@ -237,8 +245,12 @@
                             <div class="pt-3 border-top">
                                 <button type="button" id="vton3dAddRecCartBtn" class="btn-vton-cart">
                                     <i class="fas fa-cart-plus"></i>
-                                    <span>Chọn Size gợi ý &amp; Thêm vào Giỏ hàng</span>
+                                    <span id="vton3dAddRecCartLabel">Chọn Size gợi ý &amp; Thêm vào Giỏ hàng</span>
                                 </button>
+                                <a id="vton3dStudioLink" href="/Outfit" class="btn btn-outline-dark w-100 mt-2 fw-bold text-uppercase d-flex align-items-center justify-content-center gap-2" style="font-size:11px; letter-spacing:1.2px; padding:10px 14px; border-radius:6px;">
+                                    <i class="fas fa-layer-group"></i>
+                                    <span>Phối thêm đồ khác tại Phòng Studio 3D</span>
+                                </a>
                             </div>
                         </div>
 

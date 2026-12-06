@@ -866,6 +866,7 @@ namespace DoAnCoSo.Controllers
                 {
                     success = true,
                     isDefault = true,
+                    isAuthenticated = user != null,
                     profile = new
                     {
                         gioiTinh = defaultGender,
@@ -887,6 +888,7 @@ namespace DoAnCoSo.Controllers
             {
                 success = true,
                 isDefault = false,
+                isAuthenticated = user != null,
                 profile = new
                 {
                     gioiTinh = profile.GioiTinh,
@@ -966,7 +968,11 @@ namespace DoAnCoSo.Controllers
             return Ok(new
             {
                 success = true,
-                message = "Đã lưu hồ sơ số đo 3D thành công!",
+                isAuthenticated = user != null,
+                savedScope = user != null ? "database" : "browser",
+                message = user != null
+                    ? "Đã lưu hồ sơ số đo vào tài khoản của bạn!"
+                    : "Đã lưu số đo trên trình duyệt này!",
                 profile = new
                 {
                     gioiTinh = profile.GioiTinh,

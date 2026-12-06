@@ -23,6 +23,47 @@ const worn = {
 };
 
 let activeCatalogSlot = 'top';
+const PROFILE_STORAGE_KEY = 'doancoso_tryon3d_profile';
+
+function loadProfileFromLocal() {
+  try {
+    const raw = localStorage.getItem(PROFILE_STORAGE_KEY);
+    return raw ? JSON.parse(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveProfileToLocal(payload) {
+  try {
+    localStorage.setItem(PROFILE_STORAGE_KEY, JSON.stringify({ ...payload, savedAt: Date.now() }));
+  } catch { /* ignore */ }
+}
+
+function applyProfileObject(p) {
+  if (!p) return;
+  let morphs = bodyState.morphTargets;
+  try {
+    if (typeof p.morphTargetsJson === 'string' && p.morphTargetsJson) morphs = JSON.parse(p.morphTargetsJson);
+    else if (p.morphTargets && typeof p.morphTargets === 'object') morphs = p.morphTargets;
+  } catch { /* ignore */ }
+
+  bodyState.gender = p.gioiTinh === 'female' ? 'female' : 'male';
+  bodyState.heightCm = Number(p.chieuCaoCm) || 170;
+  bodyState.weightKg = Number(p.canNangKg) || 65;
+  bodyState.skinHex = p.maMauDaHex || '#E5B89B';
+  bodyState.nguonDuLieu = p.nguonDuLieu || 'saved';
+  bodyState.morphTargets = morphs;
+  bodyState.measurements = {
+    heightCm: bodyState.heightCm,
+    weightKg: bodyState.weightKg,
+    bmi: Number((bodyState.weightKg / Math.pow(bodyState.heightCm / 100, 2)).toFixed(1)),
+    shoulderCm: Number(p.rongVaiCm) || 42,
+    chestCm: Number(p.vongNgucCm) || 92,
+    waistCm: Number(p.vongEoCm) || 76,
+    hipCm: Number(p.vongHongCm) || 94
+  };
+}
 
 function syncSlidersUI() {
   const setVal = (id, v, txtId, suffix = '') => {
@@ -85,6 +126,9 @@ async function equipSlotOn3D(slot) {
     slot,
     baseMeshCode: p.maPhoi3D || (slot === 'bottom' ? 'Bottom_Jeans' : slot === 'full_body' ? 'Full_Dress' : 'Top_TShirt'),
     colorHex: v?.maMauHex || '#F8FAFC',
+    colorName: v?.mauSac || slotObj.colorName || '',
+    productName: p.tenSanPham || '',
+    productImageUrl: p.hinhAnh || '',
     textureUrl: v?.anhTextureVaiUrl || null,
     fabricType: p.chatLieuVai3D || 'cotton',
     customGlbUrl: p.customGlbUrl || null
@@ -144,15 +188,14 @@ function updateHeatmapIfEnabled() {
     studio.setFitHeatmap(false);
     return;
   }
+  const slotMap = {};
   const activeSlots = worn.full_body.product ? ['full_body'] : ['top', 'bottom'];
-  let worstColor = '#10B981';
   for (const s of activeSlots) {
     const sObj = worn[s];
     const ev = sObj.fitResult?.evaluations?.[sObj.sizeCode];
-    if (ev?.overallColor === '#EF4444') { worstColor = '#EF4444'; break; }
-    if (ev?.overallColor === '#F59E0B') worstColor = '#F59E0B';
+    if (ev) slotMap[s] = ev;
   }
-  studio.setFitHeatmap(true, worstColor);
+  studio.setFitHeatmap(true, slotMap);
 }
 
 function renderCatalogGrid() {
@@ -295,24 +338,19 @@ async function initOutfitStudio3D() {
   ]);
 
   if (profileRes.status === 'fulfilled' && profileRes.value?.success && profileRes.value.profile) {
-    const p = profileRes.value.profile;
-    let morphs = bodyState.morphTargets;
-    try { if (p.morphTargetsJson) morphs = JSON.parse(p.morphTargetsJson); } catch { /* ignore */ }
-    bodyState.gender = p.gioiTinh === 'female' ? 'female' : 'male';
-    bodyState.heightCm = Number(p.chieuCaoCm) || 170;
-    bodyState.weightKg = Number(p.canNangKg) || 65;
-    bodyState.skinHex = p.maMauDaHex || '#E5B89B';
-    bodyState.nguonDuLieu = p.nguonDuLieu || 'default';
-    bodyState.morphTargets = morphs;
-    bodyState.measurements = {
-      heightCm: bodyState.heightCm,
-      weightKg: bodyState.weightKg,
-      bmi: Number((bodyState.weightKg / Math.pow(bodyState.heightCm / 100, 2)).toFixed(1)),
-      shoulderCm: Number(p.rongVaiCm) || 42,
-      chestCm: Number(p.vongNgucCm) || 92,
-      waistCm: Number(p.vongEoCm) || 76,
-      hipCm: Number(p.vongHongCm) || 94
-    };
+    const serverRes = profileRes.value;
+    const localProfile = loadProfileFromLocal();
+    if (!serverRes.isDefault) {
+      applyProfileObject(serverRes.profile);
+      saveProfileToLocal(serverRes.profile);
+    } else if (localProfile) {
+      applyProfileObject(localProfile);
+    } else {
+      applyProfileObject(serverRes.profile);
+    }
+  } else {
+    const localProfile = loadProfileFromLocal();
+    if (localProfile) applyProfileObject(localProfile);
   }
 
   if (catalogRes.status === 'fulfilled' && catalogRes.value?.success) {
@@ -330,8 +368,6 @@ async function initOutfitStudio3D() {
       btn.style.fontSize = '10.5px';
       btn.innerHTML = `<div class="fw-bold">${p.name}</div><div class="text-muted" style="font-size:9.5px;">${p.subtitle}</div>`;
       btn.onclick = async () => {
-        const prevGender = bodyState.gender;
-        bodyState.gender = p.gender || bodyState.gender;
         bodyState.heightCm = p.heightCm;
         bodyState.weightKg = p.weightKg;
         bodyState.skinHex = p.skinHex || '#E5B89B';
@@ -348,7 +384,7 @@ async function initOutfitStudio3D() {
         bodyState.nguonDuLieu = 'slider';
         lastRatios = null;
         syncSlidersUI();
-        await applyMorphsAndSync(prevGender !== bodyState.gender);
+        await applyMorphsAndSync(false);
       };
       presetsWrap.appendChild(btn);
     });
@@ -357,23 +393,67 @@ async function initOutfitStudio3D() {
   await studio.loadAvatar(bodyState.gender);
   syncSlidersUI();
 
-  // Mặc phối mặc định hoặc theo ?topId=...&bottomId=...
+  // Mặc phối mặc định hoặc theo ?productId=...&topId=...&bottomId=...
   const params = new URLSearchParams(window.location.search);
+  const productIdParam = Number(params.get('productId') || 0);
   const topIdParam = Number(params.get('topId') || 0);
   const bottomIdParam = Number(params.get('bottomId') || 0);
+  const colorParam = params.get('color') || null;
+  const sizeParam = params.get('size') || null;
 
-  const initialTop = catalog.find((p) => p.maSanPham === topIdParam) || catalog.find((p) => p.viTriMac3D === 'top');
-  const initialBottom = catalog.find((p) => p.maSanPham === bottomIdParam) || catalog.find((p) => p.viTriMac3D === 'bottom');
-  if (initialTop?.viTriMac3D === 'full_body') {
-    worn.full_body = { product: initialTop, colorName: initialTop.bienThes?.[0]?.mauSac || null, sizeCode: null, fitResult: null };
+  let focusProduct = productIdParam > 0 ? catalog.find((p) => p.maSanPham === productIdParam) : null;
+  if (productIdParam > 0 && !focusProduct) {
+    try {
+      const pRes = await fetch(`/api/tryon3d/product/${productIdParam}`, { cache: 'no-store' }).then((r) => r.json());
+      if (pRes?.success && pRes.product) {
+        focusProduct = pRes.product;
+        catalog = [focusProduct, ...catalog.filter((c) => c.maSanPham !== focusProduct.maSanPham)];
+      }
+    } catch { /* ignore */ }
+  }
+
+  let initialTop = catalog.find((p) => p.maSanPham === topIdParam) || null;
+  let initialBottom = catalog.find((p) => p.maSanPham === bottomIdParam) || null;
+  let initialFull = null;
+
+  if (focusProduct) {
+    const slotFocus = focusProduct.viTriMac3D || 'top';
+    activeCatalogSlot = slotFocus;
+    if (slotFocus === 'full_body') initialFull = focusProduct;
+    else if (slotFocus === 'bottom') initialBottom = focusProduct;
+    else initialTop = focusProduct;
+  }
+
+  if (!initialFull) {
+    initialTop = initialTop || catalog.find((p) => p.viTriMac3D === 'top');
+    initialBottom = initialBottom || catalog.find((p) => p.viTriMac3D === 'bottom');
+  }
+
+  if (initialFull) {
+    worn.full_body = {
+      product: initialFull,
+      colorName: (focusProduct?.maSanPham === initialFull.maSanPham && colorParam) || initialFull.bienThes?.[0]?.mauSac || null,
+      sizeCode: (focusProduct?.maSanPham === initialFull.maSanPham && sizeParam) || null,
+      fitResult: null
+    };
     await equipSlotOn3D('full_body');
   } else {
     if (initialTop) {
-      worn.top = { product: initialTop, colorName: initialTop.bienThes?.[0]?.mauSac || null, sizeCode: null, fitResult: null };
+      worn.top = {
+        product: initialTop,
+        colorName: (focusProduct?.maSanPham === initialTop.maSanPham && colorParam) || initialTop.bienThes?.[0]?.mauSac || null,
+        sizeCode: (focusProduct?.maSanPham === initialTop.maSanPham && sizeParam) || null,
+        fitResult: null
+      };
       await equipSlotOn3D('top');
     }
     if (initialBottom) {
-      worn.bottom = { product: initialBottom, colorName: initialBottom.bienThes?.[0]?.mauSac || null, sizeCode: null, fitResult: null };
+      worn.bottom = {
+        product: initialBottom,
+        colorName: (focusProduct?.maSanPham === initialBottom.maSanPham && colorParam) || initialBottom.bienThes?.[0]?.mauSac || null,
+        sizeCode: (focusProduct?.maSanPham === initialBottom.maSanPham && sizeParam) || null,
+        fitResult: null
+      };
       await equipSlotOn3D('bottom');
     }
   }
@@ -446,13 +526,15 @@ function bindEvents() {
   });
 
   document.getElementById('out3dPhotoInput')?.addEventListener('change', (e) => {
-    const file = e.target.files?.[0];
+    const inputEl = e.target;
+    const file = inputEl.files?.[0];
     if (!file) return;
     const statusEl = document.getElementById('out3dScanStatus');
     const canvas = document.getElementById('out3dOverlayCanvas');
     if (statusEl) statusEl.innerHTML = '<span class="text-primary"><i class="fas fa-spinner fa-spin me-1"></i>AI đang phân tích dáng người...</span>';
 
     const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
     img.onload = async () => {
       try {
         const res = await analyzeFullBodyPhoto(img, canvas, bodyState.heightCm, bodyState.weightKg);
@@ -464,36 +546,51 @@ function bindEvents() {
         canvas?.classList.remove('d-none');
         syncSlidersUI();
         await applyMorphsAndSync(false);
-        if (statusEl) statusEl.innerHTML = '<span class="text-success fw-bold"><i class="fas fa-check-circle me-1"></i>Quét AI hoàn tất!</span>';
+        if (statusEl) statusEl.innerHTML = '<span class="text-success fw-bold"><i class="fas fa-check-circle me-1"></i>Quét AI hoàn tất! Đã cập nhật số đo lên 3D.</span>';
       } catch (err) {
-        if (statusEl) statusEl.innerHTML = `<span class="text-danger">${err?.message || 'Lỗi phân tích ảnh.'}</span>`;
+        if (statusEl) {
+          statusEl.innerHTML = `<span class="text-danger"><i class="fas fa-triangle-exclamation me-1"></i>${err?.message || 'Không nhận diện được đầy đủ cơ thể. Vui lòng chụp ảnh toàn thân đủ sáng và rõ chân.'}</span>`;
+        }
       } finally {
-        URL.revokeObjectURL(img.src);
+        URL.revokeObjectURL(objectUrl);
+        inputEl.value = '';
       }
     };
-    img.src = URL.createObjectURL(file);
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      inputEl.value = '';
+      if (statusEl) statusEl.innerHTML = '<span class="text-danger">Không thể đọc tệp ảnh này. Vui lòng chọn ảnh JPG/PNG hợp lệ.</span>';
+    };
+    img.src = objectUrl;
   });
 
   document.getElementById('out3dSaveProfileBtn')?.addEventListener('click', async () => {
     const m = bodyState.measurements;
-    const res = await fetch('/api/tryon3d/body-profile', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        gioiTinh: bodyState.gender,
-        chieuCaoCm: bodyState.heightCm,
-        canNangKg: bodyState.weightKg,
-        rongVaiCm: m.shoulderCm,
-        vongNgucCm: m.chestCm,
-        vongEoCm: m.waistCm,
-        vongHongCm: m.hipCm,
-        maMauDaHex: bodyState.skinHex,
-        morphTargetsJson: JSON.stringify(bodyState.morphTargets),
-        nguonDuLieu: bodyState.nguonDuLieu
-      })
-    });
-    const data = await res.json();
-    if (typeof showCartToast === 'function') showCartToast(data?.message || 'Đã lưu số đo!', Boolean(data?.success));
+    const payload = {
+      gioiTinh: bodyState.gender,
+      chieuCaoCm: bodyState.heightCm,
+      canNangKg: bodyState.weightKg,
+      rongVaiCm: m.shoulderCm,
+      vongNgucCm: m.chestCm,
+      vongEoCm: m.waistCm,
+      vongHongCm: m.hipCm,
+      maMauDaHex: bodyState.skinHex,
+      morphTargetsJson: JSON.stringify(bodyState.morphTargets),
+      nguonDuLieu: bodyState.nguonDuLieu
+    };
+    saveProfileToLocal(payload);
+
+    try {
+      const res = await fetch('/api/tryon3d/body-profile', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+      const data = await res.json();
+      if (typeof showCartToast === 'function') showCartToast(data?.message || 'Đã lưu số đo!', Boolean(data?.success));
+    } catch {
+      if (typeof showCartToast === 'function') showCartToast('Đã lưu số đo trên trình duyệt này!', true);
+    }
   });
 
   document.querySelectorAll('[data-out3d-cam]').forEach((btn) => {
@@ -510,23 +607,53 @@ function bindEvents() {
       });
     });
   });
+  document.querySelectorAll('[data-out3d-theme]').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const theme = btn.getAttribute('data-out3d-theme') || 'light';
+      studio?.setStudioTheme(theme);
+      document.querySelectorAll('[data-out3d-theme]').forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle('btn-dark', active);
+        b.classList.toggle('btn-outline-dark', !active);
+      });
+    });
+  });
   document.getElementById('out3dAutoRotate')?.addEventListener('change', (e) => studio?.setAutoRotate(e.target.checked));
   document.getElementById('out3dHeatmapToggle')?.addEventListener('change', () => updateHeatmapIfEnabled());
-  document.getElementById('out3dScreenshotBtn')?.addEventListener('click', () => studio?.downloadScreenshot('mix-match-3d.png'));
+  document.getElementById('out3dScreenshotBtn')?.addEventListener('click', () => {
+    const activeSlots = worn.full_body.product ? ['full_body'] : ['top', 'bottom'];
+    const names = activeSlots.map((s) => worn[s].product?.tenSanPham).filter(Boolean);
+    const title = names.length ? names.join(' + ') : 'Mix & Match 3D Outfit';
+    const priceText = document.getElementById('out3dTotalPrice')?.textContent || '';
+    studio?.downloadScreenshot('mix-match-3d.png', { title, priceText });
+  });
 
   document.getElementById('out3dBuyAllBtn')?.addEventListener('click', async () => {
     const activeSlots = worn.full_body.product ? ['full_body'] : ['top', 'bottom'];
     const items = [];
+    const localOutOfStock = [];
     for (const slot of activeSlots) {
+      const p = worn[slot].product;
       const v = getVariant(worn[slot]);
-      if (v?.maBienThe > 0) items.push({ maBienThe: v.maBienThe, soLuong: 1 });
+      if (v?.maBienThe > 0) {
+        if (typeof v.tonKho === 'number' && v.tonKho <= 0) {
+          localOutOfStock.push(`${p?.tenSanPham || 'Sản phẩm'} (${v.kichThuoc})`);
+        } else {
+          items.push({ maBienThe: v.maBienThe, soLuong: 1 });
+        }
+      }
     }
     if (items.length === 0) {
-      alert('Vui lòng chọn ít nhất 1 sản phẩm trên Ma-nơ-canh.');
+      const msg = localOutOfStock.length
+        ? `Các món đang mặc đã hết hàng: ${localOutOfStock.join(', ')}. Vui lòng chọn size/sản phẩm khác.`
+        : 'Vui lòng chọn ít nhất 1 sản phẩm trên Ma-nơ-canh.';
+      if (typeof showCartToast === 'function') showCartToast(msg, false);
+      else alert(msg);
       return;
     }
 
     const btn = document.getElementById('out3dBuyAllBtn');
+    const feedback = document.getElementById('out3dCartFeedback');
     if (btn) btn.disabled = true;
     try {
       const res = await fetch('/api/tryon3d/add-outfit', {
@@ -536,14 +663,32 @@ function bindEvents() {
       });
       const data = await res.json();
       if (data.success) {
-        if (typeof showCartToast === 'function') showCartToast(data.message, true);
-        if (typeof updateCartBadge === 'function') updateCartBadge(data.cartCount);
+        const extraWarn = localOutOfStock.length ? ` (Bỏ qua hết hàng: ${localOutOfStock.join(', ')})` : '';
+        const finalMsg = `${data.message}${extraWarn}`;
+        if (typeof showCartToast === 'function') showCartToast(finalMsg, true);
+        if (typeof updateCartBadge === 'function' && typeof data.cartCount === 'number') {
+          updateCartBadge(data.cartCount);
+        }
+        if (feedback) {
+          feedback.className = 'mt-2 p-2 rounded border border-success bg-success-subtle text-success-emphasis d-flex align-items-center justify-content-between gap-2 small';
+          feedback.innerHTML = `<span class="text-truncate">${finalMsg}</span><a href="/Cart" class="btn btn-success btn-sm fw-bold flex-shrink-0">Xem giỏ hàng</a>`;
+        }
       } else if (data.redirectUrl) {
         if (typeof showCartToast === 'function') showCartToast(data.message, false);
-        setTimeout(() => { window.location.href = data.redirectUrl; }, 1200);
+        if (feedback) {
+          feedback.className = 'mt-2 p-2 rounded border border-warning bg-warning-subtle text-dark d-flex align-items-center justify-content-between gap-2 small';
+          feedback.innerHTML = `<span>${data.message}</span><a href="${data.redirectUrl}" class="btn btn-dark btn-sm fw-bold flex-shrink-0">Đăng nhập</a>`;
+        }
+        setTimeout(() => { window.location.href = data.redirectUrl; }, 1400);
       } else {
-        alert(data.message || 'Không thể thêm bộ đồ vào giỏ.');
+        if (typeof showCartToast === 'function') showCartToast(data.message || 'Không thể thêm bộ đồ vào giỏ.', false);
+        if (feedback) {
+          feedback.className = 'mt-2 p-2 rounded border border-danger bg-danger-subtle text-danger small';
+          feedback.textContent = data.message || 'Không thể thêm bộ đồ vào giỏ.';
+        }
       }
+    } catch {
+      if (typeof showCartToast === 'function') showCartToast('Lỗi kết nối khi thêm vào giỏ hàng.', false);
     } finally {
       if (btn) btn.disabled = false;
     }

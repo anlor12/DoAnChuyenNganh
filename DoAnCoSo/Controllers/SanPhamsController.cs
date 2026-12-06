@@ -121,16 +121,22 @@ namespace DoAnCoSo.Controllers
                 if (img4 != null) model.HinhAnh4 = img4;
             }
 
-            if (customGlbFile != null && customGlbFile.Length > 0)
+            var (glbValid, glbError) = _media.ValidateModel3DFile(customGlbFile);
+            if (!glbValid && !string.IsNullOrEmpty(glbError))
             {
-                var glbUrl = await _media.SaveModel3DAsync(customGlbFile);
-                if (glbUrl != null) model.CustomGlbUrl = glbUrl;
+                ModelState.AddModelError("CustomGlbUrl", glbError);
             }
 
             if (!ModelState.IsValid)
             {
                 LoadLoaiSanPhamDropDown(model.MaLoaiSanPham);
                 return View(model);
+            }
+
+            if (customGlbFile != null && customGlbFile.Length > 0)
+            {
+                var glbUrl = await _media.SaveModel3DAsync(customGlbFile);
+                if (glbUrl != null) model.CustomGlbUrl = glbUrl;
             }
 
             _context.SanPhams.Add(model);
@@ -253,6 +259,12 @@ namespace DoAnCoSo.Controllers
                     DeleteImageFile(sanPhamDb.HinhAnh4);
                     sanPhamDb.HinhAnh4 = newImg4;
                 }
+            }
+
+            var (glbValid, glbError) = _media.ValidateModel3DFile(customGlbFile);
+            if (!glbValid && !string.IsNullOrEmpty(glbError))
+            {
+                ModelState.AddModelError("CustomGlbUrl", glbError);
             }
 
             if (!ModelState.IsValid)

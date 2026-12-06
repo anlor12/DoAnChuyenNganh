@@ -29,7 +29,7 @@ namespace DoAnCoSo.Data
             // Nếu có gói snapshot dữ liệu thật đi kèm (deploy Railway/Cloud), nạp nguyên vẹn toàn bộ bảng
             if (DoAnCoSo.Services.DbSnapshotService.TryImportSnapshot(context, logger))
             {
-                TryOn3DSeedHelper.EnsureTryOn3DData(context);
+                TryOn3DSeedHelper.EnsureTryOn3DData(context, resyncMisclassified: true);
                 return;
             }
 
@@ -70,7 +70,7 @@ namespace DoAnCoSo.Data
             context.SaveChanges();
 
             // 10. Tự động phân loại 3D, màu Hex và thông số size chuẩn cho toàn bộ sản phẩm
-            TryOn3DSeedHelper.EnsureTryOn3DData(context);
+            TryOn3DSeedHelper.EnsureTryOn3DData(context, resyncMisclassified: true);
         }
 
         private static LoaiSanPham EnsureCategory(ApplicationDbContext context, string name, string desc, string img, int? parentId)

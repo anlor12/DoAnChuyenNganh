@@ -45,3 +45,13 @@ tools/asset-generator/node_modules/
 DoAnCoSo/wwwroot/images/
 DoAnCoSo/wwwroot/videos/
 appsettings.Local.json
+
+# 3D Source & Blender Temporary Assets
+*.blend
+*.blend1
+*.blend2
+tools/blender/*.png
+tools/blender/*.jpg
+tools/blender/*.html
+tools/metaperson/
+tools/real_assets/

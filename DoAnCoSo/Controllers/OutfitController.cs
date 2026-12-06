@@ -34,7 +34,7 @@ namespace DoAnCoSo.Controllers
         [Route("Outfit")]
         [Route("Outfit/Index")]
         [Route("BoSuuTaps/OutfitBuilder")]
-        public async Task<IActionResult> Index(int? topId, int? bottomId, int? accessoryId, string? gender = "Nam")
+        public async Task<IActionResult> Index(int? topId, int? bottomId, int? accessoryId, int? productId = null, string? gender = "Nam")
         {
             // 1. Tải danh sách Áo (Tops)
             var tops = await _context.SanPhams
@@ -339,7 +339,9 @@ namespace DoAnCoSo.Controllers
                     maBienThe = b.MaBienThe,
                     mauSac = b.MauSac,
                     kichThuoc = b.KichCo,
-                    maMauHex = string.IsNullOrWhiteSpace(b.MaMauHex) ? TryOn3DSeedHelper.ResolveHex(b.MauSac) : b.MaMauHex,
+                    maMauHex = (string.IsNullOrWhiteSpace(b.MaMauHex) || b.MaMauHex == "#CBD5E1")
+                        ? TryOn3DSeedHelper.ResolveHex(b.MauSac, p.TenSanPham)
+                        : b.MaMauHex,
                     anhTextureVaiUrl = string.IsNullOrWhiteSpace(b.AnhTextureVaiUrl)
                         ? TryOn3DSeedHelper.ResolveDefaultFabricTexture(fabric, mesh, p.TenSanPham)
                         : b.AnhTextureVaiUrl,

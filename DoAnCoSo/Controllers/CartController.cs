@@ -820,28 +820,33 @@ namespace DoAnCoSo.Controllers
                 .Select(g => new { MaBienThe = g.Key, Total = g.Sum(x => x.SoLuongTon) })
                 .ToDictionaryAsync(x => x.MaBienThe, x => x.Total);
 
+            var addedNames = new List<string>();
+            var warnings = new List<string>();
+            var skippedItems = new List<object>();
+            int addedItems = 0;
+
             foreach (var reqItem in validItems)
             {
                 if (!variants.TryGetValue(reqItem.MaBienThe, out var variant))
                 {
-                    return Json(new { success = false, message = $"Không tìm thấy biến thể sản phẩm #{reqItem.MaBienThe}." });
+                    warnings.Add($"Không tìm thấy biến thể sản phẩm #{reqItem.MaBienThe}.");
+                    skippedItems.Add(new { maBienThe = reqItem.MaBienThe, reason = "Không tìm thấy biến thể" });
+                    continue;
                 }
 
-                var existingQty = cart.ChiTietGioHangs?.FirstOrDefault(c => c.MaBienThe == reqItem.MaBienThe)?.SoLuong ?? 0;
+                var productTitle = variant.SanPham?.TenSanPham ?? $"Sản phẩm #{variant.MaSanPham}";
+                var existing = cart.ChiTietGioHangs?.FirstOrDefault(c => c.MaBienThe == reqItem.MaBienThe);
+                var existingQty = existing?.SoLuong ?? 0;
+
                 if (stockMap.TryGetValue(reqItem.MaBienThe, out var stock) && stock < existingQty + reqItem.SoLuong)
                 {
-                    return Json(new
-                    {
-                        success = false,
-                        message = $"\"{variant.SanPham?.TenSanPham}\" (Size {variant.KichCo}, Màu {variant.MauSac}) chỉ còn {stock} sản phẩm trong kho."
-                    });
+                    var warnMsg = $"\"{productTitle}\" (Size {variant.KichCo}, Màu {variant.MauSac}) " +
+                                  (stock <= 0 ? "đã hết hàng" : $"chỉ còn {stock} sản phẩm trong kho");
+                    warnings.Add(warnMsg);
+                    skippedItems.Add(new { maBienThe = reqItem.MaBienThe, tenSanPham = productTitle, size = variant.KichCo, mauSac = variant.MauSac, stock });
+                    continue;
                 }
-            }
 
-            int addedItems = 0;
-            foreach (var reqItem in validItems)
-            {
-                var existing = cart.ChiTietGioHangs?.FirstOrDefault(c => c.MaBienThe == reqItem.MaBienThe);
                 if (existing != null)
                 {
                     existing.SoLuong += reqItem.SoLuong;
@@ -855,7 +860,21 @@ namespace DoAnCoSo.Controllers
                         SoLuong = reqItem.SoLuong
                     });
                 }
+
                 addedItems += reqItem.SoLuong;
+                addedNames.Add($"{productTitle} ({variant.KichCo})");
+            }
+
+            if (addedItems == 0)
+            {
+                return Json(new
+                {
+                    success = false,
+                    addedItems = 0,
+                    warnings,
+                    skippedItems,
+                    message = warnings.Count > 0 ? string.Join(" | ", warnings) : "Không có sản phẩm hợp lệ để thêm vào giỏ."
+                });
             }
 
             cart.NgayCapNhat = DateTime.Now;
@@ -867,11 +886,19 @@ namespace DoAnCoSo.Controllers
                 .Where(c => c.MaGioHang == cart.MaGioHang)
                 .SumAsync(c => c.SoLuong);
 
+            var summaryMsg = warnings.Count > 0
+                ? $"Đã thêm {addedNames.Count} món ({string.Join(", ", addedNames)}) vào giỏ. Món bỏ qua: {string.Join("; ", warnings)}"
+                : $"Đã thêm thành công {addedItems} món trong bộ phối 3D vào giỏ hàng!";
+
             return Json(new
             {
                 success = true,
+                partial = warnings.Count > 0,
+                addedItems,
                 cartCount,
-                message = $"Đã thêm thành công {addedItems} món trong bộ phối 3D vào giỏ hàng!"
+                warnings,
+                skippedItems,
+                message = summaryMsg
             });
         }
     }

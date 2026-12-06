@@ -31,17 +31,17 @@ namespace DoAnCoSo.Data
             string? fab = (full.Contains("lua") || full.Contains("silk") || full.Contains("satin") || full.Contains("voan")) ? "silk"
                         : (full.Contains("da ") || full.Contains("leather")) ? "leather"
                         : (full.Contains("jean") || full.Contains("denim") || full.Contains("bo ")) ? "denim"
-                        : (full.Contains("len") || full.Contains("wool") || full.Contains("ni ") || full.Contains("fleece")) ? "wool" : null;
+                        : (full.Contains("len") || full.Contains("wool") || full.Contains("ni ") || full.Contains("ao ni") || full.Contains("fleece")) ? "wool" : null;
 
             if (text.Contains("dam") || text.Contains("vay lien") || text.Contains("dress") || text.Contains("jumpsuit") || text.Contains("ao dai"))
                 return (true, "full_body", "Full_Dress", fab ?? "silk", fit, 4.0m);
             if (text.Contains("short") || text.Contains("quan dui") || text.Contains("quan ngo") || text.Contains("sooc"))
                 return (true, "bottom", "Bottom_Shorts", fab ?? "cotton", fit, 4.5m);
-            if (text.Contains("jean") || text.Contains("denim") || text.Contains("quan bo"))
+            if ((text.Contains("jean") || text.Contains("denim") || text.Contains("quan bo")) && !text.Contains("ao khoac") && !text.Contains("ao so mi"))
                 return (true, "bottom", "Bottom_Jeans", "denim", fit, 3.0m);
-            if (text.Contains("quan") || text.Contains("kaki") || text.Contains("trousers") || text.Contains("chan vay") || text.Contains("skirt"))
+            if (text.Contains("quan") || text.Contains("kaki") || text.Contains("trousers") || text.Contains("jogger") || text.Contains("ong rong") || text.Contains("chan vay") || text.Contains("skirt"))
                 return (true, "bottom", "Bottom_Trousers", fab ?? "cotton", fit, 4.5m);
-            if (text.Contains("hoodie") || text.Contains("sweater") || text.Contains("khoac") || text.Contains("jacket") || text.Contains("cardigan") || text.Contains("len"))
+            if (text.Contains("hoodie") || text.Contains("sweater") || text.Contains("khoac") || text.Contains("jacket") || text.Contains("cardigan") || text.Contains("bomber") || text.Contains("ao ni") || text.Contains("len"))
                 return (true, "top", "Top_Hoodie", fab ?? "wool", fit == "regular" ? "oversize" : fit, 6.0m);
             if ((text.Contains("so mi") || text.Contains("shirt") || text.Contains("blazer") || text.Contains("vest")) && !text.Contains("t-shirt") && !text.Contains("tshirt"))
                 return (true, "top", "Top_Shirt", fab ?? "cotton", fit, 2.5m);
@@ -51,17 +51,32 @@ namespace DoAnCoSo.Data
             return (true, "top", "Top_TShirt", fab ?? "cotton", fit, 8.0m);
         }
 
-        public static string ResolveHex(string? colorName)
+        public static string ResolveHex(string? colorName, string? productName = null)
         {
-            var c = NormalizeVi(colorName);
             var map = new (string K, string V)[] {
-                ("trang kem","#F5F2EB"),("trang","#F8FAFC"),("white","#F8FAFC"),("den","#18181B"),("black","#18181B"),
-                ("xanh navy","#1E3A5F"),("navy","#1E3A5F"),("xanh than","#1B2A4A"),("xanh jean","#3B6EA5"),("denim","#3B6EA5"),
+                ("trang kem","#F5F2EB"),("trang","#F8FAFC"),("white","#F8FAFC"),("xanh jean","#3B6EA5"),("denim","#3B6EA5"),
+                ("den","#18181B"),("black","#18181B"),("xanh navy","#1E3A5F"),("navy","#1E3A5F"),("xanh than","#1B2A4A"),
                 ("xanh duong","#2563EB"),("xanh baby","#93C5FD"),("xanh reu","#3F6212"),("olive","#4D7C0F"),("xanh la","#15803D"),
                 ("do do","#7F1D1D"),("burgundy","#7F1D1D"),("do","#DC2626"),("hong","#EC4899"),("nau bo","#9A5B25"),("nau","#6B4423"),
-                ("be","#E8DCC4"),("beige","#E8DCC4"),("kem","#EFE6D5"),("xam","#71717A"),("ghi","#94A3B8"),("vang","#EAB308"),("cam","#EA580C"),("tim","#7C3AED")
+                ("be","#E8DCC4"),("beige","#E8DCC4"),("kem","#EFE6D5"),("xam","#94A3B8"),("ghi","#94A3B8"),("vang","#EAB308"),("cam","#EA580C"),("tim","#7C3AED")
             };
-            foreach (var (k, v) in map) if (c.Contains(k)) return v;
+
+            var c = NormalizeVi(colorName);
+            if (!string.IsNullOrWhiteSpace(c) && c != "mac dinh")
+            {
+                foreach (var (k, v) in map) if (c.Contains(k)) return v;
+            }
+
+            var p = NormalizeVi(productName);
+            if (!string.IsNullOrWhiteSpace(p))
+            {
+                foreach (var (k, v) in map) if (p.Contains(k)) return v;
+                if (p.Contains("hoodie") || p.Contains("ni ") || p.Contains("sweater")) return "#94A3B8";
+                if (p.Contains("jean") || p.Contains("denim")) return "#3B6EA5";
+                if (p.Contains("blazer") || p.Contains("vest")) return "#1E293B";
+                if (p.Contains("dam") || p.Contains("vay")) return "#E8DCC4";
+            }
+
             return "#CBD5E1";
         }
 
@@ -122,9 +137,9 @@ namespace DoAnCoSo.Data
             return (BaseShoulder + ease * 0.25m, BaseChest + ease, BaseWaist + ease * 0.90m, 0m, BaseLenTop);
         }
 
-        public static void EnsureTryOn3DData(ApplicationDbContext context)
+        public static void EnsureTryOn3DData(ApplicationDbContext context, bool resyncMisclassified = false)
         {
-            // 1. Phân loại 3D cho tất cả SanPham chưa có MaPhoi3D (hoặc cần cập nhật)
+            // 1. Phân loại 3D cho tất cả SanPham chưa có MaPhoi3D (hoặc đồng bộ lại sản phẩm phân loại nhầm khi khởi động)
             var products = context.SanPhams
                 .Include(s => s.LoaiSanPham)
                 .Include(s => s.BienTheSanPhams)
@@ -133,10 +148,23 @@ namespace DoAnCoSo.Data
             bool changed = false;
             foreach (var sp in products)
             {
-                if (string.IsNullOrWhiteSpace(sp.MaPhoi3D) && sp.ChoPhepThu3D)
+                bool needsInitial = string.IsNullOrWhiteSpace(sp.MaPhoi3D) && sp.ChoPhepThu3D;
+                bool canResync = resyncMisclassified && sp.ChoPhepThu3D && string.IsNullOrWhiteSpace(sp.CustomGlbUrl);
+                if (!needsInitial && !canResync) continue;
+
+                var (allow, slot, mesh, fabric, fit, stretch) = Classify(sp.TenSanPham, sp.LoaiSanPham?.TenLoaiSanPham, sp.MoTa);
+                if (needsInitial)
                 {
-                    var (allow, slot, mesh, fabric, fit, stretch) = Classify(sp.TenSanPham, sp.LoaiSanPham?.TenLoaiSanPham, sp.MoTa);
                     sp.ChoPhepThu3D = allow;
+                    sp.ViTriMac3D = slot;
+                    sp.MaPhoi3D = mesh;
+                    sp.ChatLieuVai3D = fabric;
+                    sp.FormDang3D = fit;
+                    sp.DoCoGianVai = stretch;
+                    changed = true;
+                }
+                else if (canResync && allow && (sp.ViTriMac3D != slot || sp.MaPhoi3D != mesh))
+                {
                     sp.ViTriMac3D = slot;
                     sp.MaPhoi3D = mesh;
                     sp.ChatLieuVai3D = fabric;
@@ -158,10 +186,14 @@ namespace DoAnCoSo.Data
 
             foreach (var bt in variants)
             {
-                if (string.IsNullOrWhiteSpace(bt.MaMauHex))
+                if (string.IsNullOrWhiteSpace(bt.MaMauHex) || bt.MaMauHex == "#CBD5E1")
                 {
-                    bt.MaMauHex = ResolveHex(bt.MauSac);
-                    changed = true;
+                    var resolved = ResolveHex(bt.MauSac, bt.SanPham?.TenSanPham);
+                    if (resolved != bt.MaMauHex)
+                    {
+                        bt.MaMauHex = resolved;
+                        changed = true;
+                    }
                 }
                 if (string.IsNullOrWhiteSpace(bt.AnhTextureVaiUrl) && bt.SanPham != null && bt.SanPham.ChoPhepThu3D)
                 {

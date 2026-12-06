@@ -67,12 +67,18 @@
 
                     <div class="col-md-6">
                         <label asp-for="CustomGlbUrl" class="form-label fw-semibold">URL file .GLB tùy chỉnh (tùy chọn)</label>
-                        <input asp-for="CustomGlbUrl" id="CustomGlbUrl" class="form-control" placeholder="/models/custom/..." />
+                        <input asp-for="CustomGlbUrl" id="CustomGlbUrl" class="form-control" placeholder="/uploads/3d/models/..." />
+                        <span asp-validation-for="CustomGlbUrl" class="text-danger small"></span>
                     </div>
 
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold">Hoặc tải file .GLB/.GLTF riêng</label>
-                        <input type="file" name="customGlbFile" accept=".glb,.gltf" class="form-control" />
+                        <label class="form-label fw-semibold">Hoặc tải file .GLB/.GLTF riêng (tối đa 15 MB)</label>
+                        <input type="file" name="customGlbFile" id="customGlbFileInput" accept=".glb,.gltf" class="form-control" />
+                        <div id="adminCustomGlbError" class="text-danger small mt-1 d-none"></div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div id="admin3dSizeHint" class="p-2 rounded border bg-white text-muted" style="font-size:11.5px;"></div>
                     </div>
 
                     <div class="col-md-12">
@@ -122,8 +128,25 @@
 
     let adminStudio = null;
     let previewGender = '@((Model?.GioiTinh == "Nữ" || Model?.GioiTinh == "Nu") ? "female" : "male")';
+    let localPreviewGlbUrl = null;
+
+    function updateAdminSizeHint() {
+        const hintEl = document.getElementById('admin3dSizeHint');
+        if (!hintEl) return;
+        const slot = document.getElementById('ViTriMac3D')?.value || 'top';
+        const fit = document.getElementById('FormDang3D')?.value || 'regular';
+        const ease = fit === 'slim' ? 4 : fit === 'oversize' ? 14 : 8;
+        if (slot === 'bottom') {
+            hintEl.innerHTML = `<i class="bi bi-rulers me-1 text-primary"></i><strong>Bảng size 3D (${fit}):</strong> Size S (Eo ${74 + ease * 0.55 | 0}cm / Hông ${92 + ease * 0.7 | 0}cm) • Size M (Eo ${79 + ease * 0.55 | 0}cm / Hông ${96 + ease * 0.7 | 0}cm) • Size L (Eo ${85 + ease * 0.55 | 0}cm / Hông ${102 + ease * 0.7 | 0}cm)`;
+        } else if (slot === 'full_body') {
+            hintEl.innerHTML = `<i class="bi bi-rulers me-1 text-primary"></i><strong>Bảng size 3D (${fit}):</strong> Size S (Ngực ${90 + ease}cm / Eo ${Math.round(74 + ease * 0.85)}cm) • Size M (Ngực ${96 + ease}cm / Eo ${Math.round(79 + ease * 0.85)}cm) • Size L (Ngực ${102 + ease}cm / Eo ${Math.round(85 + ease * 0.85)}cm)`;
+        } else {
+            hintEl.innerHTML = `<i class="bi bi-rulers me-1 text-primary"></i><strong>Bảng size 3D (${fit}):</strong> Size S (Vai ${42 + Math.round(ease * 0.25)}cm / Ngực ${90 + ease}cm) • Size M (Vai ${44 + Math.round(ease * 0.25)}cm / Ngực ${96 + ease}cm) • Size L (Vai ${46 + Math.round(ease * 0.25)}cm / Ngực ${102 + ease}cm)`;
+        }
+    }
 
     async function refreshAdminPreview(reloadAvatar = false) {
+        updateAdminSizeHint();
         if (!adminStudio) return;
         if (reloadAvatar) {
             await adminStudio.loadAvatar(previewGender);
@@ -133,7 +156,7 @@
         const fabric = document.getElementById('ChatLieuVai3D')?.value || 'cotton';
         const colorHex = document.getElementById('adminPreviewColorHex')?.value || '#1E3A5F';
         const texUrl = document.getElementById('adminPreviewTexUrl')?.value || null;
-        const customGlb = document.getElementById('CustomGlbUrl')?.value?.trim() || null;
+        const customGlb = localPreviewGlbUrl || document.getElementById('CustomGlbUrl')?.value?.trim() || null;
 
         await adminStudio.equipGarment({
             slot,
@@ -146,6 +169,7 @@
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
+        updateAdminSizeHint();
         const wrap = document.getElementById('adminLive3dCanvas');
         if (!wrap) return;
         adminStudio = new FittingRoom3D(wrap);
@@ -155,8 +179,49 @@
 
         ['ViTriMac3D', 'MaPhoi3D', 'ChatLieuVai3D', 'FormDang3D', 'CustomGlbUrl', 'adminPreviewColorHex', 'adminPreviewTexUrl'].forEach((id) => {
             const el = document.getElementById(id);
-            el?.addEventListener('change', () => refreshAdminPreview(false));
+            el?.addEventListener('change', () => {
+                if (id === 'CustomGlbUrl' && localPreviewGlbUrl) {
+                    URL.revokeObjectURL(localPreviewGlbUrl);
+                    localPreviewGlbUrl = null;
+                }
+                refreshAdminPreview(false);
+            });
             el?.addEventListener('input', () => refreshAdminPreview(false));
+        });
+
+        document.getElementById('customGlbFileInput')?.addEventListener('change', (e) => {
+            const input = e.target;
+            const errEl = document.getElementById('adminCustomGlbError');
+            const file = input.files?.[0];
+            if (localPreviewGlbUrl) {
+                URL.revokeObjectURL(localPreviewGlbUrl);
+                localPreviewGlbUrl = null;
+            }
+            if (!file) {
+                errEl?.classList.add('d-none');
+                refreshAdminPreview(false);
+                return;
+            }
+            const lower = file.name.toLowerCase();
+            if (!lower.endsWith('.glb') && !lower.endsWith('.gltf')) {
+                if (errEl) {
+                    errEl.textContent = 'Chỉ hỗ trợ định dạng .glb hoặc .gltf.';
+                    errEl.classList.remove('d-none');
+                }
+                input.value = '';
+                return;
+            }
+            if (file.size > 15 * 1024 * 1024) {
+                if (errEl) {
+                    errEl.textContent = 'Dung lượng tệp 3D tối đa 15 MB.';
+                    errEl.classList.remove('d-none');
+                }
+                input.value = '';
+                return;
+            }
+            errEl?.classList.add('d-none');
+            localPreviewGlbUrl = URL.createObjectURL(file);
+            refreshAdminPreview(false);
         });
 
         document.getElementById('GioiTinh')?.addEventListener('change', async (e) => {
@@ -171,5 +236,10 @@
             previewGender = 'female';
             await refreshAdminPreview(true);
         });
+    });
+
+    window.addEventListener('beforeunload', () => {
+        if (localPreviewGlbUrl) URL.revokeObjectURL(localPreviewGlbUrl);
+        try { adminStudio?.dispose?.(); } catch { }
     });
 </script>

@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { NodeIO } from '@gltf-transform/core';
+import { ALL_EXTENSIONS } from '@gltf-transform/extensions';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const rootDir = path.resolve(__dirname, '..', '..');
@@ -16,7 +17,7 @@ const EXPECTED_MORPHS = ['Fat', 'Thin', 'ShoulderWidth', 'ChestSize', 'WaistWidt
 
 async function verifyAndFix(fileName) {
   const fullPath = path.join(modelsDir, fileName);
-  const io = new NodeIO();
+  const io = new NodeIO().registerExtensions(ALL_EXTENSIONS);
   const doc = await io.read(fullPath);
 
   const root = doc.getRoot();
@@ -38,11 +39,11 @@ async function verifyAndFix(fileName) {
     const posAttr = prim ? prim.getAttribute('POSITION') : null;
     const vCount = posAttr ? posAttr.getCount() : 0;
 
-    if (!Array.isArray(extras.targetNames) || extras.targetNames.length !== EXPECTED_MORPHS.length) {
+    if (targetCount > 0 && (!Array.isArray(extras.targetNames) || extras.targetNames.length !== EXPECTED_MORPHS.length)) {
       mesh.setExtras({ ...extras, targetNames: EXPECTED_MORPHS });
       updated = true;
     }
-    console.log(`  - ${mName}: ${vCount} verts, ${targetCount} morph targets, targetNames=${JSON.stringify((mesh.getExtras() || {}).targetNames)}`);
+    console.log(`  - ${mName}: ${vCount} verts, ${targetCount} morph targets, targetNames=${JSON.stringify((mesh.getExtras() || {}).targetNames || [])}`);
   }
 
   for (const req of EXPECTED_MESHES) {
