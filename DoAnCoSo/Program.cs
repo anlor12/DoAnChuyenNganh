@@ -25,6 +25,11 @@ if (args.Length >= 2 && args[0] == "--export-snapshot")
 // ==========================================
 var builder = WebApplication.CreateBuilder(args);
 
+// Cho phép nạp tệp cấu hình cục bộ không commit (appsettings.Local.json) và luôn ưu tiên Environment Variables trên Production
+builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+builder.Configuration.AddEnvironmentVariables();
+builder.Configuration.AddCommandLine(args);
+
 // Hỗ trợ biến môi trường PORT động cho các nền tảng PaaS (Railway, Render, Fly.io...)
 var portEnv = Environment.GetEnvironmentVariable("PORT");
 if (!string.IsNullOrWhiteSpace(portEnv) && int.TryParse(portEnv, out var parsedPort))
@@ -256,22 +261,26 @@ contentTypeProvider.Mappings[".gltf"] = "model/gltf+json";
 contentTypeProvider.Mappings[".hdr"] = "application/octet-stream";
 contentTypeProvider.Mappings[".task"] = "application/octet-stream";
 contentTypeProvider.Mappings[".wasm"] = "application/wasm";
-contentTypeProvider.Mappings[".mjs"] = "text/javascript";
+contentTypeProvider.Mappings[".mjs"] = "application/javascript";
 
 app.UseStaticFiles(new StaticFileOptions
 {
     ContentTypeProvider = contentTypeProvider,
     OnPrepareResponse = ctx =>
     {
-        if (!app.Environment.IsDevelopment())
+        var reqPath = ctx.Context.Request.Path;
+        var hasVersion = !string.IsNullOrWhiteSpace(ctx.Context.Request.Query["v"]);
+        if (reqPath.StartsWithSegments("/models") || reqPath.StartsWithSegments("/lib"))
         {
-            var reqPath = ctx.Context.Request.Path;
-            var maxAge = (reqPath.StartsWithSegments("/images")
-                       || reqPath.StartsWithSegments("/videos")
-                       || reqPath.StartsWithSegments("/lib")
-                       || reqPath.StartsWithSegments("/models"))
+            ctx.Context.Response.Headers["Cache-Control"] = hasVersion
+                ? "public,max-age=31536000,immutable"
+                : "public,max-age=3600,must-revalidate";
+        }
+        else if (!app.Environment.IsDevelopment())
+        {
+            var maxAge = (reqPath.StartsWithSegments("/images") || reqPath.StartsWithSegments("/videos"))
                 ? "public,max-age=2592000"
-                : "public,max-age=604800";
+                : (hasVersion ? "public,max-age=2592000" : "public,max-age=604800");
             ctx.Context.Response.Headers["Cache-Control"] = maxAge;
         }
     }

@@ -610,7 +610,12 @@
 
     @@media (max-width: 767.98px) {
         #outfit3dCanvasWrap {
-            height: 370px !important;
+            min-height: 380px !important;
+            max-height: 55vh !important;
+            height: 420px !important;
+        }
+        #tryOn3DStudioSection {
+            overflow-x: hidden;
         }
     }
 </style>
@@ -619,7 +624,8 @@
 <!-- ======================================================================
      3D MIX & MATCH STUDIO (MA-NƠ-CANH 3D THAM SỐ 360° + AI BODY SCANNER)
      ====================================================================== -->
-<section class="container-fluid px-3 px-lg-4 py-4" style="background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%); border-bottom: 1px solid #e2e8f0;">
+<section id="tryOn3DStudioSection" class="container-fluid px-3 px-lg-4 py-4" style="background: linear-gradient(180deg, #f8fafc 0%, #eef2f6 100%); border-bottom: 1px solid #e2e8f0;">
+    <div id="out3dTokenWrap" class="d-none">@Html.AntiForgeryToken()</div>
     <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
         <div>
             <span class="badge bg-dark text-white rounded-pill px-3 py-1 mb-1" style="font-size:10px; letter-spacing:1px;">3D MIX &amp; MATCH STUDIO</span>

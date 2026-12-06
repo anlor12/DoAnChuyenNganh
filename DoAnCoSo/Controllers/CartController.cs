@@ -783,6 +783,7 @@ namespace DoAnCoSo.Controllers
         /// Thêm đồng loạt các món phối trên Ma-nơ-canh 3D vào giỏ hàng, có kiểm tra tồn kho.
         /// </summary>
         [HttpPost("/api/tryon3d/add-outfit")]
+        [ValidateAntiForgeryToken]
         public async Task<IActionResult> AddTryOn3DOutfit([FromBody] List<TryOn3DOutfitItem>? items)
         {
             if (items == null || !items.Any(i => i.MaBienThe > 0 && i.SoLuong > 0))

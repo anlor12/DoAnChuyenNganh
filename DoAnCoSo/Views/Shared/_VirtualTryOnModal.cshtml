@@ -82,12 +82,13 @@
     .vton3d-col { overflow-y: auto; max-height: 100%; scrollbar-width: thin; }
     #vton3dCanvasWrap { width: 100%; height: 470px; border-radius: 10px; overflow: hidden; border: 1px solid #e2e8f0; background: #f1f5f9; }
     @@media (max-width: 991.98px) {
-        #vton3dCanvasWrap { height: 330px; }
-        #vtonModal .modal-body { overflow-y: auto !important; }
+        #vton3dCanvasWrap { min-height: 380px; max-height: 55vh; height: 400px; }
+        #vtonModal .modal-body { overflow-y: auto !important; overflow-x: hidden !important; }
     }
 </style>
 
 <div class="modal fade" id="vtonModal" tabindex="-1" aria-labelledby="vtonModalLabel" aria-hidden="true" data-bs-backdrop="static">
+    <div id="vton3dTokenWrap" class="d-none">@Html.AntiForgeryToken()</div>
     <div class="modal-dialog modal-dialog-centered modal-xl" style="max-width: 1240px;">
         <div class="modal-content overflow-hidden" style="height: 90vh; max-height: 820px; min-height: 600px;">
 

@@ -1,4 +1,4 @@
-﻿@inject DoAnCoSo.Services.StorefrontCacheService StoreCache
+@inject DoAnCoSo.Services.StorefrontCacheService StoreCache
 
 @{
     var zaloLink = await StoreCache.GetZaloLinkAsync();
@@ -46,7 +46,7 @@
     <script type="importmap">
     {
       "imports": {
-        "three": "/lib/three/build/three.module.js",
+        "three": "/lib/three/build/three.module.min.js",
         "three/addons/": "/lib/three/examples/jsm/",
         "mediapipe-vision": "/lib/mediapipe/vision_bundle.mjs"
       }

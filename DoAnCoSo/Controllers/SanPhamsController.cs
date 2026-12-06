@@ -181,7 +181,8 @@ namespace DoAnCoSo.Controllers
             bool removeImage2 = false,
             bool removeImage3 = false,
             bool removeImage4 = false,
-            IFormFile? customGlbFile = null)
+            IFormFile? customGlbFile = null,
+            bool removeCustomGlb = false)
         {
             if (id != model.MaSanPham) return NotFound();
 
@@ -301,7 +302,16 @@ namespace DoAnCoSo.Controllers
             if (customGlbFile != null && customGlbFile.Length > 0)
             {
                 var glbUrl = await _media.SaveModel3DAsync(customGlbFile);
-                if (glbUrl != null) sanPhamDb.CustomGlbUrl = glbUrl;
+                if (glbUrl != null)
+                {
+                    _media.DeleteLocalModel3D(sanPhamDb.CustomGlbUrl);
+                    sanPhamDb.CustomGlbUrl = glbUrl;
+                }
+            }
+            else if (removeCustomGlb)
+            {
+                _media.DeleteLocalModel3D(sanPhamDb.CustomGlbUrl);
+                sanPhamDb.CustomGlbUrl = null;
             }
             else if (!string.IsNullOrWhiteSpace(model.CustomGlbUrl))
             {
@@ -309,6 +319,7 @@ namespace DoAnCoSo.Controllers
             }
             else
             {
+                _media.DeleteLocalModel3D(sanPhamDb.CustomGlbUrl);
                 sanPhamDb.CustomGlbUrl = null;
             }
 

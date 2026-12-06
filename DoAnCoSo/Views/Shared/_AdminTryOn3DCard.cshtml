@@ -66,8 +66,14 @@
                     </div>
 
                     <div class="col-md-6">
-                        <label asp-for="CustomGlbUrl" class="form-label fw-semibold">URL file .GLB tùy chỉnh (tùy chọn)</label>
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <label asp-for="CustomGlbUrl" class="form-label fw-semibold mb-0">URL file .GLB tùy chỉnh (tùy chọn)</label>
+                            <button type="button" id="btnRemoveCustomGlb" class="btn btn-outline-danger btn-sm py-0 px-2 @(string.IsNullOrWhiteSpace(Model?.CustomGlbUrl) ? "d-none" : "")" style="font-size:11px;">
+                                <i class="bi bi-x-circle me-1"></i>Gỡ file GLB riêng (dùng lại phôi mặc định)
+                            </button>
+                        </div>
                         <input asp-for="CustomGlbUrl" id="CustomGlbUrl" class="form-control" placeholder="/uploads/3d/models/..." />
+                        <input type="hidden" name="removeCustomGlb" id="removeCustomGlbInput" value="false" />
                         <span asp-validation-for="CustomGlbUrl" class="text-danger small"></span>
                     </div>
 
@@ -116,7 +122,7 @@
                             <button type="button" class="btn btn-outline-secondary py-0 px-2" id="admin3dFemaleBtn" style="font-size:11px;">Nữ</button>
                         </div>
                     </div>
-                    <div id="adminLive3dCanvas" style="width:100%; height: 320px; border-radius: 8px; overflow: hidden; background:#f1f5f9;"></div>
+                    <div id="adminLive3dCanvas" style="width:100%; min-height: 360px; height: 360px; border-radius: 8px; overflow: hidden; background:#f1f5f9;"></div>
                 </div>
             </div>
         </div>
@@ -128,7 +134,13 @@
 
     let adminStudio = null;
     let previewGender = '@((Model?.GioiTinh == "Nữ" || Model?.GioiTinh == "Nu") ? "female" : "male")';
-    let localPreviewGlbUrl = null;
+    let selectedLocalGlbFile = null;
+
+    function updateRemoveGlbButtonState() {
+        const btn = document.getElementById('btnRemoveCustomGlb');
+        const hasVal = Boolean(selectedLocalGlbFile || document.getElementById('CustomGlbUrl')?.value?.trim());
+        if (btn) btn.classList.toggle('d-none', !hasVal);
+    }
 
     function updateAdminSizeHint() {
         const hintEl = document.getElementById('admin3dSizeHint');
@@ -147,6 +159,7 @@
 
     async function refreshAdminPreview(reloadAvatar = false) {
         updateAdminSizeHint();
+        updateRemoveGlbButtonState();
         if (!adminStudio) return;
         if (reloadAvatar) {
             await adminStudio.loadAvatar(previewGender);
@@ -156,20 +169,29 @@
         const fabric = document.getElementById('ChatLieuVai3D')?.value || 'cotton';
         const colorHex = document.getElementById('adminPreviewColorHex')?.value || '#1E3A5F';
         const texUrl = document.getElementById('adminPreviewTexUrl')?.value || null;
-        const customGlb = localPreviewGlbUrl || document.getElementById('CustomGlbUrl')?.value?.trim() || null;
+        const customUrlText = document.getElementById('CustomGlbUrl')?.value?.trim() || null;
 
-        await adminStudio.equipGarment({
-            slot,
-            baseMeshCode: mesh,
-            colorHex,
-            textureUrl: texUrl,
-            fabricType: fabric,
-            customGlbUrl: customGlb
-        });
+        let tempBlobUrl = null;
+        if (selectedLocalGlbFile) {
+            tempBlobUrl = URL.createObjectURL(selectedLocalGlbFile);
+        }
+        try {
+            await adminStudio.equipGarment({
+                slot,
+                baseMeshCode: mesh,
+                colorHex,
+                textureUrl: texUrl,
+                fabricType: fabric,
+                customGlbUrl: tempBlobUrl || customUrlText
+            });
+        } finally {
+            if (tempBlobUrl) URL.revokeObjectURL(tempBlobUrl);
+        }
     }
 
     document.addEventListener('DOMContentLoaded', async () => {
         updateAdminSizeHint();
+        updateRemoveGlbButtonState();
         const wrap = document.getElementById('adminLive3dCanvas');
         if (!wrap) return;
         adminStudio = new FittingRoom3D(wrap);
@@ -180,23 +202,36 @@
         ['ViTriMac3D', 'MaPhoi3D', 'ChatLieuVai3D', 'FormDang3D', 'CustomGlbUrl', 'adminPreviewColorHex', 'adminPreviewTexUrl'].forEach((id) => {
             const el = document.getElementById(id);
             el?.addEventListener('change', () => {
-                if (id === 'CustomGlbUrl' && localPreviewGlbUrl) {
-                    URL.revokeObjectURL(localPreviewGlbUrl);
-                    localPreviewGlbUrl = null;
+                if (id === 'CustomGlbUrl') {
+                    selectedLocalGlbFile = null;
+                    const rem = document.getElementById('removeCustomGlbInput');
+                    if (rem) rem.value = el.value.trim() ? 'false' : 'true';
                 }
                 refreshAdminPreview(false);
             });
-            el?.addEventListener('input', () => refreshAdminPreview(false));
+            el?.addEventListener('input', () => {
+                if (id === 'CustomGlbUrl') updateRemoveGlbButtonState();
+                refreshAdminPreview(false);
+            });
         });
 
-        document.getElementById('customGlbFileInput')?.addEventListener('change', (e) => {
+        document.getElementById('btnRemoveCustomGlb')?.addEventListener('click', () => {
+            selectedLocalGlbFile = null;
+            const fileInput = document.getElementById('customGlbFileInput');
+            if (fileInput) fileInput.value = '';
+            const urlInput = document.getElementById('CustomGlbUrl');
+            if (urlInput) urlInput.value = '';
+            const rem = document.getElementById('removeCustomGlbInput');
+            if (rem) rem.value = 'true';
+            document.getElementById('adminCustomGlbError')?.classList.add('d-none');
+            refreshAdminPreview(false);
+        });
+
+        document.getElementById('customGlbFileInput')?.addEventListener('change', async (e) => {
             const input = e.target;
             const errEl = document.getElementById('adminCustomGlbError');
             const file = input.files?.[0];
-            if (localPreviewGlbUrl) {
-                URL.revokeObjectURL(localPreviewGlbUrl);
-                localPreviewGlbUrl = null;
-            }
+            selectedLocalGlbFile = null;
             if (!file) {
                 errEl?.classList.add('d-none');
                 refreshAdminPreview(false);
@@ -219,9 +254,22 @@
                 input.value = '';
                 return;
             }
+            if (lower.endsWith('.glb')) {
+                const headBytes = new Uint8Array(await file.slice(0, 4).arrayBuffer());
+                if (headBytes.length < 4 || headBytes[0] !== 0x67 || headBytes[1] !== 0x6C || headBytes[2] !== 0x54 || headBytes[3] !== 0x46) {
+                    if (errEl) {
+                        errEl.textContent = 'Tệp .GLB không hợp lệ (thiếu magic header "glTF").';
+                        errEl.classList.remove('d-none');
+                    }
+                    input.value = '';
+                    return;
+                }
+            }
             errEl?.classList.add('d-none');
-            localPreviewGlbUrl = URL.createObjectURL(file);
-            refreshAdminPreview(false);
+            const rem = document.getElementById('removeCustomGlbInput');
+            if (rem) rem.value = 'false';
+            selectedLocalGlbFile = file;
+            await refreshAdminPreview(false);
         });
 
         document.getElementById('GioiTinh')?.addEventListener('change', async (e) => {
@@ -239,7 +287,7 @@
     });
 
     window.addEventListener('beforeunload', () => {
-        if (localPreviewGlbUrl) URL.revokeObjectURL(localPreviewGlbUrl);
+        selectedLocalGlbFile = null;
         try { adminStudio?.dispose?.(); } catch { }
     });
 </script>

@@ -97,7 +97,13 @@
                     <i class="bi bi-trash3 me-1"></i> Xóa tất cả
                 </button>
             }
-            <span class="font-mono text-muted" style="font-size: 11px;">Hiển thị <strong>@totalCount</strong> sản phẩm</span>
+            <div class="btn-group btn-group-sm" id="filter3dPills" role="group" aria-label="Lọc trạng thái 3D">
+                <button type="button" class="btn btn-sm btn-dark" data-filter3d-btn="all">Tất cả</button>
+                <button type="button" class="btn btn-sm btn-outline-primary" data-filter3d-btn="configured">Đã cấu hình 3D</button>
+                <button type="button" class="btn btn-sm btn-outline-success" data-filter3d-btn="custom">GLB riêng</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-filter3d-btn="unconfigured">Chưa cấu hình</button>
+            </div>
+            <span class="font-mono text-muted" style="font-size: 11px;">Hiển thị <strong id="visibleProdCount">@totalCount</strong>/@totalCount sản phẩm</span>
         </div>
     </div>
 
@@ -115,7 +121,12 @@
                     ? "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80"
                     : item.HinhAnh;
 
-                <div class="col-md-6 col-xl-4 product-item-card">
+                var filter3dStatus = (!item.ChoPhepThu3D || (string.IsNullOrWhiteSpace(item.MaPhoi3D) && string.IsNullOrWhiteSpace(item.CustomGlbUrl)))
+                    ? "unconfigured"
+                    : (!string.IsNullOrWhiteSpace(item.CustomGlbUrl) ? "custom" : "configured");
+                var badge3dText = filter3dStatus == "custom" ? "GLB riêng" : (filter3dStatus == "configured" ? item.MaPhoi3D : "Chưa cấu hình");
+                var badge3dBg = filter3dStatus == "custom" ? "#16a34a" : (filter3dStatus == "configured" ? "#2563eb" : "#64748b");
+                <div class="col-md-6 col-xl-4 product-item-card" data-filter3d="@filter3dStatus">
                     <div class="v22-popcard p-3 h-100 d-flex flex-column justify-content-between">
                         <div>
                             <!-- Fixed-Aspect Media Box -->
@@ -135,7 +146,10 @@
                                 }
                             </div>
 
-                            <h4 class="font-display fw-bold clamp-2 mb-1" style="font-size: 14.5px; min-height: 40px;">@item.TenSanPham</h4>
+                            <div class="d-flex align-items-center justify-content-between gap-2 mb-1">
+                                <h4 class="font-display fw-bold clamp-2 mb-0" style="font-size: 14.5px; min-height: 40px;">@item.TenSanPham</h4>
+                                <span class="badge rounded-pill flex-shrink-0 font-mono" style="background: @badge3dBg; font-size: 10px;" title="Trạng thái Thử đồ 3D">@badge3dText</span>
+                            </div>
                             <p class="text-muted clamp-2 mb-0" style="font-size: 12px; min-height: 34px;">@cleanDesc</p>
                         </div>
 
@@ -195,7 +209,12 @@
                                 ? "https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=300&q=80"
                                 : item.HinhAnh;
 
-                            <tr class="product-item-row">
+                            var filter3dStatus = (!item.ChoPhepThu3D || (string.IsNullOrWhiteSpace(item.MaPhoi3D) && string.IsNullOrWhiteSpace(item.CustomGlbUrl)))
+                                ? "unconfigured"
+                                : (!string.IsNullOrWhiteSpace(item.CustomGlbUrl) ? "custom" : "configured");
+                            var badge3dText = filter3dStatus == "custom" ? "GLB riêng" : (filter3dStatus == "configured" ? item.MaPhoi3D : "Chưa cấu hình");
+                            var badge3dBg = filter3dStatus == "custom" ? "#16a34a" : (filter3dStatus == "configured" ? "#2563eb" : "#64748b");
+                            <tr class="product-item-row" data-filter3d="@filter3dStatus">
                                 <td class="font-mono fw-bold" style="color: #047857;">#@item.MaSanPham</td>
                                 <td>
                                     <div class="d-flex align-items-center gap-2.5">
@@ -204,7 +223,10 @@
                                              alt="@item.TenSanPham"
                                              class="v22-thumb"
                                              style="width: 46px; height: 46px; object-fit: cover; border-radius: 12px; flex-shrink: 0;" />
-                                        <div class="fw-bold clamp-2" style="max-width: 210px;">@item.TenSanPham</div>
+                                        <div>
+                                            <div class="fw-bold clamp-2" style="max-width: 210px;">@item.TenSanPham</div>
+                                            <span class="badge rounded-pill font-mono mt-1" style="background: @badge3dBg; font-size: 9.5px;">@badge3dText</span>
+                                        </div>
                                     </div>
                                 </td>
                                 <td style="max-width: 300px;">
@@ -264,14 +286,44 @@
 
 @section Scripts {
     <script>
-        document.getElementById('searchInput')?.addEventListener('keyup', function () {
-            let filter = this.value.toLowerCase();
-            document.querySelectorAll('.product-item-card').forEach(card => {
-                card.style.display = card.innerText.toLowerCase().includes(filter) ? '' : 'none';
-            });
-            document.querySelectorAll('.product-item-row').forEach(row => {
-                row.style.display = row.innerText.toLowerCase().includes(filter) ? '' : 'none';
-            });
-        });
+        document.getElementById('searchInput')?.addEventListener('keyup', function () { applyProductFilters(); });
+        let active3dFilter = 'all';
+        function applyProductFilters() {
+            const q = (document.getElementById('searchInput')?.value || '').toLowerCase();
+            let visible = 0;
+            const matchesFilter = (el) => {
+                const st = el.getAttribute('data-filter3d') || 'unconfigured';
+                const fOk = active3dFilter === 'all'
+                    || (active3dFilter === 'configured' && (st === 'configured' || st === 'custom'))
+                    || (active3dFilter === 'custom' && st === 'custom')
+                    || (active3dFilter === 'unconfigured' && st === 'unconfigured');
+                return fOk && el.innerText.toLowerCase().includes(q);
+            };
+            document.querySelectorAll('.product-item-card').forEach(card => {
+                const show = matchesFilter(card);
+                card.style.display = show ? '' : 'none';
+                if (show) visible++;
+            });
+            document.querySelectorAll('.product-item-row').forEach(row => {
+                row.style.display = matchesFilter(row) ? '' : 'none';
+            });
+            const cntEl = document.getElementById('visibleProdCount');
+            if (cntEl) cntEl.textContent = String(visible);
+        }
+        document.querySelectorAll('[data-filter3d-btn]').forEach(btn => {
+            btn.addEventListener('click', function () {
+                active3dFilter = this.getAttribute('data-filter3d-btn') || 'all';
+                document.querySelectorAll('[data-filter3d-btn]').forEach(b => {
+                    const isAct = b === this;
+                    const key = b.getAttribute('data-filter3d-btn');
+                    if (key === 'all') b.className = `btn btn-sm ${isAct ? 'btn-dark' : 'btn-outline-dark'}`;
+                    else if (key === 'configured') b.className = `btn btn-sm ${isAct ? 'btn-primary' : 'btn-outline-primary'}`;
+                    else if (key === 'custom') b.className = `btn btn-sm ${isAct ? 'btn-success' : 'btn-outline-success'}`;
+                    else b.className = `btn btn-sm ${isAct ? 'btn-secondary' : 'btn-outline-secondary'}`;
+                });
+                applyProductFilters();
+            });
+        }););
+        }
     </script>
 }

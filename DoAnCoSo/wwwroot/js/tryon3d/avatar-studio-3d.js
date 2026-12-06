@@ -216,17 +216,69 @@ export class FittingRoom3D {
     this.camera = new THREE.PerspectiveCamera(34, initW / initH, 0.1, 40);
     this.camera.position.set(0, 1.05, 3.05);
 
-    this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+    containerEl.innerHTML = '';
+    if (getComputedStyle(containerEl).position === 'static') {
+      containerEl.style.position = 'relative';
+    }
+
+    const probeCanvas = document.createElement('canvas');
+    const hasGl = Boolean(
+      window.WebGLRenderingContext &&
+      (probeCanvas.getContext('webgl2') || probeCanvas.getContext('webgl') || probeCanvas.getContext('experimental-webgl'))
+    );
+
+    this.webglSupported = false;
+    this._contextLost = false;
+    this.renderer = null;
+    if (hasGl) {
+      try {
+        this.renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+        this.webglSupported = true;
+      } catch {
+        this.renderer = null;
+        this.webglSupported = false;
+      }
+    }
+
+    this.errorOverlay = document.createElement('div');
+    this.errorOverlay.style.cssText = 'position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;background:rgba(248,250,252,0.95);z-index:30;';
+    containerEl.appendChild(this.errorOverlay);
+
+    if (!this.webglSupported || !this.renderer) {
+      this._disposed = false;
+      this.slotMeshes = {
+        top: ['Top_TShirt', 'Top_Polo', 'Top_Shirt', 'Top_Hoodie'],
+        bottom: ['Bottom_Jeans', 'Bottom_Trousers', 'Bottom_Shorts'],
+        full_body: ['Full_Dress']
+      };
+      this.customMeshes = new Map();
+      this.originalStyles = new Map();
+      this.bumpTextures = new Map();
+      this._showWebGLError(
+        'Trình duyệt chưa hỗ trợ hoặc đang tắt tăng tốc đồ họa WebGL.',
+        'Vui lòng bật Hardware Acceleration trong cài đặt trình duyệt hoặc bấm tải lại khung 3D.'
+      );
+      return;
+    }
+
     this.renderer.setSize(initW, initH);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 0.96;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    containerEl.innerHTML = '';
-    if (getComputedStyle(containerEl).position === 'static') {
-      containerEl.style.position = 'relative';
-    }
+    this.renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      this._contextLost = true;
+      this._showWebGLError(
+        'Kết nối đồ họa 3D tạm thời bị gián đoạn (WebGL Context Lost).',
+        'Bấm nút bên dưới để khôi phục Ma-nơ-canh 3D.'
+      );
+    });
+    this.renderer.domElement.addEventListener('webglcontextrestored', () => {
+      this._contextLost = false;
+      this._hideWebGLError();
+    });
     containerEl.appendChild(this.renderer.domElement);
 
     this.loadingOverlay = document.createElement('div');
@@ -335,6 +387,29 @@ export class FittingRoom3D {
     this.resizeObserver.observe(containerEl);
     this._disposed = false;
     this._tick();
+  }
+
+  _showWebGLError(title, detail = '') {
+    if (!this.errorOverlay) return;
+    this.errorOverlay.style.display = 'flex';
+    this.errorOverlay.innerHTML = `
+      <div style="max-width:340px;background:#fff;border:1px solid #e2e8f0;border-radius:14px;padding:18px;box-shadow:0 10px 25px rgba(15,23,42,0.08);">
+        <div class="fw-bold text-dark mb-1" style="font-size:13.5px;"><i class="fas fa-exclamation-triangle text-warning me-1"></i>${title}</div>
+        ${detail ? `<div class="text-muted mb-3" style="font-size:12px;">${detail}</div>` : ''}
+        <button type="button" data-webgl-reload class="btn btn-dark btn-sm fw-bold px-3">
+          <i class="fas fa-rotate-right me-1"></i>Tải lại khung 3D
+        </button>
+      </div>
+    `;
+    this.errorOverlay.querySelector('[data-webgl-reload]')?.addEventListener('click', () => {
+      window.location.reload();
+    });
+  }
+
+  _hideWebGLError() {
+    if (this.errorOverlay) {
+      this.errorOverlay.style.display = 'none';
+    }
   }
 
   _getBumpTexture(fabricType) {
@@ -536,6 +611,7 @@ export class FittingRoom3D {
   }
 
   async loadAvatar(gender = 'male') {
+    if (!this.webglSupported || !this.renderer) return;
     const normGender = (gender === 'female' || gender === 'Nữ' || gender === 'Nu') ? 'female' : 'male';
     if (this.currentGender === normGender && this.avatarRoot) return;
     if (this.avatarRoot) {
@@ -893,6 +969,7 @@ export class FittingRoom3D {
   }
 
   setCameraPreset(preset = 'full') {
+    if (!this.webglSupported || !this.controls) return;
     if (preset === 'upper') { this.camera.position.set(0, 1.22, 1.75); this.controls.target.set(0, 1.15, 0); }
     else if (preset === 'side') { this.camera.position.set(1.95, 1.05, 2.15); this.controls.target.set(0, 0.92, 0); }
     else { this.camera.position.set(0, 1.05, 3.05); this.controls.target.set(0, 0.92, 0); }
@@ -900,6 +977,10 @@ export class FittingRoom3D {
   }
 
   downloadScreenshot(filename = 'outfit-3d.png', meta = null) {
+    if (!this.webglSupported || !this.renderer || this._contextLost) {
+      alert('Khung 3D chưa sẵn sàng để chụp ảnh.');
+      return;
+    }
     this.renderer.render(this.scene, this.camera);
     const srcCanvas = this.renderer.domElement;
     const outCanvas = document.createElement('canvas');
@@ -947,21 +1028,22 @@ export class FittingRoom3D {
   }
 
   _tick() {
-    if (this._disposed) return;
+    if (this._disposed || !this.webglSupported || !this.renderer) return;
     requestAnimationFrame(() => this._tick());
+    if (this._contextLost) return;
     const t = this.clock.getElapsedTime();
     if (this.avatarRoot) {
       this.avatarRoot.rotation.y += this.autoRotate ? 0.005 : 0;
       const breath = 1 + Math.sin(t * 2.1) * 0.003;
       this.avatarRoot.scale.x = (this.avatarRoot.scale.y * 0.985) * breath;
     }
-    this.controls.update();
+    this.controls?.update();
     this.renderer.render(this.scene, this.camera);
   }
 
   dispose() {
     this._disposed = true;
-    this.resizeObserver.disconnect();
+    this.resizeObserver?.disconnect();
     if (this.avatarRoot) {
       this.scene.remove(this.avatarRoot);
       this._disposeObject3D(this.avatarRoot);

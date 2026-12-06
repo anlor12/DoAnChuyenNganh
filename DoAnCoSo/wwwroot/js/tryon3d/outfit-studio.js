@@ -531,6 +531,9 @@ function bindEvents() {
     if (!file) return;
     const statusEl = document.getElementById('out3dScanStatus');
     const canvas = document.getElementById('out3dOverlayCanvas');
+    const uploadLabel = inputEl.closest('label');
+    inputEl.disabled = true;
+    if (uploadLabel) uploadLabel.classList.add('disabled', 'opacity-75');
     if (statusEl) statusEl.innerHTML = '<span class="text-primary"><i class="fas fa-spinner fa-spin me-1"></i>AI đang phân tích dáng người...</span>';
 
     const img = new Image();
@@ -554,17 +557,27 @@ function bindEvents() {
       } finally {
         URL.revokeObjectURL(objectUrl);
         inputEl.value = '';
+        inputEl.disabled = false;
+        if (uploadLabel) uploadLabel.classList.remove('disabled', 'opacity-75');
       }
     };
     img.onerror = () => {
       URL.revokeObjectURL(objectUrl);
       inputEl.value = '';
+      inputEl.disabled = false;
+      if (uploadLabel) uploadLabel.classList.remove('disabled', 'opacity-75');
       if (statusEl) statusEl.innerHTML = '<span class="text-danger">Không thể đọc tệp ảnh này. Vui lòng chọn ảnh JPG/PNG hợp lệ.</span>';
     };
     img.src = objectUrl;
   });
 
   document.getElementById('out3dSaveProfileBtn')?.addEventListener('click', async () => {
+    const saveBtn = document.getElementById('out3dSaveProfileBtn');
+    const origHtml = saveBtn ? saveBtn.innerHTML : '';
+    if (saveBtn) {
+      saveBtn.disabled = true;
+      saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang lưu...';
+    }
     const m = bodyState.measurements;
     const payload = {
       gioiTinh: bodyState.gender,
@@ -590,6 +603,11 @@ function bindEvents() {
       if (typeof showCartToast === 'function') showCartToast(data?.message || 'Đã lưu số đo!', Boolean(data?.success));
     } catch {
       if (typeof showCartToast === 'function') showCartToast('Đã lưu số đo trên trình duyệt này!', true);
+    } finally {
+      if (saveBtn) {
+        saveBtn.disabled = false;
+        saveBtn.innerHTML = origHtml;
+      }
     }
   });
 
@@ -654,11 +672,18 @@ function bindEvents() {
 
     const btn = document.getElementById('out3dBuyAllBtn');
     const feedback = document.getElementById('out3dCartFeedback');
-    if (btn) btn.disabled = true;
+    const origBtnHtml = btn ? btn.innerHTML : '';
+    const csrfToken = document.querySelector('#out3dTokenWrap input[name="__RequestVerificationToken"], input[name="__RequestVerificationToken"]')?.value || '';
+    if (btn) {
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span>Đang thêm vào giỏ...';
+    }
     try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (csrfToken) headers.RequestVerificationToken = csrfToken;
       const res = await fetch('/api/tryon3d/add-outfit', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers,
         body: JSON.stringify(items)
       });
       const data = await res.json();
@@ -690,7 +715,10 @@ function bindEvents() {
     } catch {
       if (typeof showCartToast === 'function') showCartToast('Lỗi kết nối khi thêm vào giỏ hàng.', false);
     } finally {
-      if (btn) btn.disabled = false;
+      if (btn) {
+        btn.disabled = false;
+        btn.innerHTML = origBtnHtml;
+      }
     }
   });
 }

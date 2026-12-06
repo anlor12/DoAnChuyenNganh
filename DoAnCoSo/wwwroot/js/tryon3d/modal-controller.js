@@ -455,9 +455,14 @@ function bindModal3DEvents() {
     if (!file) return;
     const statusEl = document.getElementById('vton3dScanStatus');
     const overlayCanvas = document.getElementById('vton3dOverlayCanvas');
+    const inputEl = e.target;
+    const uploadLabel = inputEl.closest('label');
+    inputEl.disabled = true;
+    if (uploadLabel) uploadLabel.classList.add('disabled', 'opacity-75');
     if (statusEl) statusEl.innerHTML = '<span class="text-primary"><i class="fas fa-spinner fa-spin me-1"></i>AI đang quét khung xương & số đo...</span>';
 
     const img = new Image();
+    const objectUrl = URL.createObjectURL(file);
     img.onload = async () => {
       try {
         const h = Number(document.getElementById('vton3dHeight')?.value || currentBodyState.heightCm);
@@ -477,10 +482,20 @@ function bindModal3DEvents() {
       } catch (err) {
         if (statusEl) statusEl.innerHTML = `<span class="text-danger">${err?.message || 'Không thể phân tích ảnh.'}</span>`;
       } finally {
-        URL.revokeObjectURL(img.src);
+        URL.revokeObjectURL(objectUrl);
+        inputEl.value = '';
+        inputEl.disabled = false;
+        if (uploadLabel) uploadLabel.classList.remove('disabled', 'opacity-75');
       }
     };
-    img.src = URL.createObjectURL(file);
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      inputEl.value = '';
+      inputEl.disabled = false;
+      if (uploadLabel) uploadLabel.classList.remove('disabled', 'opacity-75');
+      if (statusEl) statusEl.innerHTML = '<span class="text-danger">Không thể đọc tệp ảnh này. Vui lòng chọn ảnh JPG/PNG hợp lệ.</span>';
+    };
+    img.src = objectUrl;
   });
 
   document.getElementById('vton3dSaveProfileBtn')?.addEventListener('click', async () => {
@@ -578,22 +593,33 @@ function bindModal3DEvents() {
       return;
     }
 
-    const res = await fetch('/api/tryon3d/add-outfit', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify([{ maBienThe: variant.maBienThe, soLuong: 1 }])
-    });
-    const data = await res.json();
-    if (data.success) {
-      if (typeof showCartToast === 'function') showCartToast(`Đã thêm Size ${variant.kichThuoc} (${variant.mauSac}) vào giỏ hàng!`, true);
-      if (typeof updateCartBadge === 'function') updateCartBadge(data.cartCount);
-      const modalEl = document.getElementById('vtonModal');
-      if (modalEl) bootstrap.Modal.getInstance(modalEl)?.hide();
-    } else if (data.redirectUrl) {
-      if (typeof showCartToast === 'function') showCartToast(data.message, false);
-      setTimeout(() => { window.location.href = data.redirectUrl; }, 1200);
-    } else {
-      alert(data.message || 'Không thể thêm vào giỏ hàng.');
+    const cartBtn = document.getElementById('vton3dAddRecCartBtn');
+    const csrfToken = document.querySelector('#vton3dTokenWrap input[name="__RequestVerificationToken"], input[name="__RequestVerificationToken"]')?.value || '';
+    if (cartBtn) cartBtn.disabled = true;
+    try {
+      const headers = { 'Content-Type': 'application/json' };
+      if (csrfToken) headers.RequestVerificationToken = csrfToken;
+      const res = await fetch('/api/tryon3d/add-outfit', {
+        method: 'POST',
+        headers,
+        body: JSON.stringify([{ maBienThe: variant.maBienThe, soLuong: 1 }])
+      });
+      const data = await res.json();
+      if (data.success) {
+        if (typeof showCartToast === 'function') showCartToast(`Đã thêm Size ${variant.kichThuoc} (${variant.mauSac}) vào giỏ hàng!`, true);
+        if (typeof updateCartBadge === 'function') updateCartBadge(data.cartCount);
+        const modalEl = document.getElementById('vtonModal');
+        if (modalEl) bootstrap.Modal.getInstance(modalEl)?.hide();
+      } else if (data.redirectUrl) {
+        if (typeof showCartToast === 'function') showCartToast(data.message, false);
+        setTimeout(() => { window.location.href = data.redirectUrl; }, 1200);
+      } else {
+        alert(data.message || 'Không thể thêm vào giỏ hàng.');
+      }
+    } catch {
+      if (typeof showCartToast === 'function') showCartToast('Lỗi kết nối khi thêm vào giỏ hàng.', false);
+    } finally {
+      if (cartBtn) cartBtn.disabled = false;
     }
   });
 }

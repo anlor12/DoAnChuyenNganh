@@ -165,6 +165,37 @@ namespace DoAnCoSo.Services
             if (modelFile.Length > MaxModel3DSizeBytes)
                 return (false, "Dung lượng tệp 3D tối đa là 15 MB.");
 
+            try
+            {
+                using var stream = modelFile.OpenReadStream();
+                Span<byte> header = stackalloc byte[4];
+                int bytesRead = stream.Read(header);
+                if (extension == ".glb")
+                {
+                    // Magic header nhị phân chuẩn GLB là 4 byte ASCII "glTF" (0x67, 0x6C, 0x54, 0x46)
+                    if (bytesRead < 4 || header[0] != 0x67 || header[1] != 0x6C || header[2] != 0x54 || header[3] != 0x46)
+                        return (false, "Tệp .GLB không hợp lệ (thiếu magic header 'glTF'). Vui lòng kiểm tra lại.");
+                }
+                else
+                {
+                    // .gltf JSON bắt đầu bằng '{' (bỏ qua khoảng trắng/BOM)
+                    stream.Position = 0;
+                    using var sr = new StreamReader(stream);
+                    int ch;
+                    char firstChar = '\0';
+                    while ((ch = sr.Read()) != -1)
+                    {
+                        if (!char.IsWhiteSpace((char)ch)) { firstChar = (char)ch; break; }
+                    }
+                    if (firstChar != '{')
+                        return (false, "Tệp .GLTF không phải định dạng JSON hợp lệ.");
+                }
+            }
+            catch
+            {
+                return (false, "Không thể đọc nội dung tệp 3D để kiểm tra định dạng.");
+            }
+
             return (true, null);
         }
 
@@ -175,13 +206,45 @@ namespace DoAnCoSo.Services
                 return null;
 
             var extension = Path.GetExtension(modelFile.FileName).ToLowerInvariant();
+            var fileName = $"custom_{Guid.NewGuid()}{extension}";
+            var relativeObjectPath = $"models3d/{fileName}";
+
+            var serviceKey = await GetServiceKeyAsync();
+            if (!string.IsNullOrEmpty(SupabaseUrl) && !string.IsNullOrEmpty(serviceKey))
+            {
+                try
+                {
+                    await using var ms = new MemoryStream();
+                    await modelFile.CopyToAsync(ms);
+                    var bytes = ms.ToArray();
+
+                    var uploadUrl = $"{SupabaseUrl}/storage/v1/object/{Bucket}/{relativeObjectPath}";
+                    using var req = new HttpRequestMessage(HttpMethod.Post, uploadUrl);
+                    req.Headers.Authorization = new AuthenticationHeaderValue("Bearer", serviceKey);
+                    req.Headers.Add("apikey", serviceKey);
+                    req.Headers.Add("x-upsert", "true");
+                    req.Headers.Add("cache-control", "31536000");
+                    req.Content = new ByteArrayContent(bytes);
+                    req.Content.Headers.ContentType = new MediaTypeHeaderValue(MimeByExtension.GetValueOrDefault(extension, "application/octet-stream"));
+
+                    var resp = await _httpClient.SendAsync(req);
+                    if (resp.IsSuccessStatusCode)
+                    {
+                        return $"{PublicBaseUrl}/{relativeObjectPath}";
+                    }
+                }
+                catch
+                {
+                    // Tự động fallback về lưu thư mục cục bộ nếu upload cloud lỗi
+                }
+            }
+
             var webRoot = string.IsNullOrEmpty(_env.WebRootPath)
                 ? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")
                 : _env.WebRootPath;
             var folder = Path.Combine(webRoot, "uploads", "3d", "models");
             Directory.CreateDirectory(folder);
 
-            var fileName = $"custom_{Guid.NewGuid()}{extension}";
             var fullPath = Path.Combine(folder, fileName);
             using (var stream = new FileStream(fullPath, FileMode.Create))
             {
@@ -189,6 +252,25 @@ namespace DoAnCoSo.Services
             }
 
             return $"/uploads/3d/models/{fileName}";
+        }
+
+        public void DeleteLocalModel3D(string? modelPath)
+        {
+            if (string.IsNullOrWhiteSpace(modelPath)) return;
+            var trimmed = modelPath.Trim();
+            if (!trimmed.StartsWith("/uploads/3d/models/", StringComparison.OrdinalIgnoreCase)
+                && !trimmed.StartsWith("/models/custom/", StringComparison.OrdinalIgnoreCase))
+                return;
+
+            var webRoot = string.IsNullOrEmpty(_env.WebRootPath)
+                ? Path.Combine(Directory.GetCurrentDirectory(), "wwwroot")
+                : _env.WebRootPath;
+            var rel = trimmed.TrimStart('/').Replace('/', Path.DirectorySeparatorChar);
+            var fullPath = Path.Combine(webRoot, rel);
+            if (File.Exists(fullPath))
+            {
+                try { File.Delete(fullPath); } catch { }
+            }
         }
 
         public async Task DeleteImageAsync(string? imagePath)

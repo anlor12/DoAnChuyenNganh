@@ -139,7 +139,14 @@ namespace DoAnCoSo.Data
 
         public static void EnsureTryOn3DData(ApplicationDbContext context, bool resyncMisclassified = false)
         {
-            // 1. Phân loại 3D cho tất cả SanPham chưa có MaPhoi3D (hoặc đồng bộ lại sản phẩm phân loại nhầm khi khởi động)
+            const string resyncMarkerKey = "TryOn3D_SeedResynced_v4";
+            bool runOneTimeResync = false;
+            if (resyncMisclassified)
+            {
+                runOneTimeResync = !context.CauHinhHeThongs.AsNoTracking().Any(c => c.Key == resyncMarkerKey);
+            }
+
+            // 1. Phân loại 3D cho tất cả SanPham chưa có MaPhoi3D (chỉ re-sync các sản phẩm chưa có CustomGlbUrl đúng 1 lần theo marker)
             var products = context.SanPhams
                 .Include(s => s.LoaiSanPham)
                 .Include(s => s.BienTheSanPhams)
@@ -148,8 +155,8 @@ namespace DoAnCoSo.Data
             bool changed = false;
             foreach (var sp in products)
             {
-                bool needsInitial = string.IsNullOrWhiteSpace(sp.MaPhoi3D) && sp.ChoPhepThu3D;
-                bool canResync = resyncMisclassified && sp.ChoPhepThu3D && string.IsNullOrWhiteSpace(sp.CustomGlbUrl);
+                bool needsInitial = string.IsNullOrWhiteSpace(sp.MaPhoi3D) && sp.ChoPhepThu3D && string.IsNullOrWhiteSpace(sp.CustomGlbUrl);
+                bool canResync = runOneTimeResync && sp.ChoPhepThu3D && string.IsNullOrWhiteSpace(sp.CustomGlbUrl);
                 if (!needsInitial && !canResync) continue;
 
                 var (allow, slot, mesh, fabric, fit, stretch) = Classify(sp.TenSanPham, sp.LoaiSanPham?.TenLoaiSanPham, sp.MoTa);
@@ -173,6 +180,18 @@ namespace DoAnCoSo.Data
                     changed = true;
                 }
             }
+
+            if (runOneTimeResync)
+            {
+                context.CauHinhHeThongs.Add(new CauHinhHeThong
+                {
+                    Key = resyncMarkerKey,
+                    Value = DateTime.Now.ToString("O"),
+                    Description = "Đánh dấu đã đồng bộ phân loại 3D Giai đoạn 4, không ghi đè chỉnh sửa Admin"
+                });
+                changed = true;
+            }
+
             if (changed)
             {
                 context.SaveChanges();
